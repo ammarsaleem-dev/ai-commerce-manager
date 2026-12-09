@@ -8,7 +8,9 @@ interface AppLayoutProps {
 
 export default function AppLayout({ title, children }: AppLayoutProps) {
     const { t, locale, direction } = useTranslation();
-    const currentUrl = usePage().url;
+    const page = usePage();
+    const currentUrl = page.url;
+    const flash = (page.props as { flash?: { success?: string } }).flash;
     const menuItems = [
         { label: 'Dashboard', icon: '📊' },
         { label: 'Products', icon: '📦' },
@@ -98,6 +100,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     </header>
 
                     <section className="p-6">
+                        {flash?.success && (
+                            <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300" role="status">
+                                {t(flash.success)}
+                            </div>
+                        )}
                         {children}
                     </section>
                 </main>
