@@ -46,6 +46,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 Categories: '/categories',
                                 Suppliers: '/suppliers',
                                 Customers: '/customers',
+                                Orders: '/orders',
                             };
                             const href = menuRoutes[item.label] ?? null;
 
