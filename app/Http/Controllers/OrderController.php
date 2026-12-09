@@ -221,7 +221,7 @@ class OrderController extends Controller
                 'changed_by' => auth()->id(),
             ]);
 
-            return redirect()->route('orders.create');
+            return redirect()->route('orders.index')->with('success', 'Order created successfully');
         });
     }
 }
