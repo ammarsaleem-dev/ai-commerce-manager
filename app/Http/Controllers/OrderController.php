@@ -15,6 +15,31 @@ use Inertia\Inertia;
 
 class OrderController extends Controller
 {
+    public function index(Request $request)
+    {
+        $search = $request->input('search');
+
+        $orders = Order::query()
+            ->withCount('items')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('order_number', 'like', "%{$search}%")
+                        ->orWhere('customer_name', 'like', "%{$search}%")
+                        ->orWhere('customer_phone', 'like', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('orders/index', [
+            'orders' => $orders,
+            'filters' => [
+                'search' => $search,
+            ],
+        ]);
+    }
+
     public function create()
     {
         $customers = Customer::query()
