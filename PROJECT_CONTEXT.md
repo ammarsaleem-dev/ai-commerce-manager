@@ -745,11 +745,11 @@ class DashboardController extends Controller
 | Categories | Category::count() | فعلي |
 | Suppliers | Supplier::count() | فعلي |
 | Customers | Customer::count() | فعلي |
-| Orders | 0 | مؤقت |
+| Orders | القيمة ثابتة 0 في DashboardController حالياً؛ تحتاج ربطاً بـ Order::count() | غير محدثة |
 
 المستخدم أكد نجاح تحديث عدد العملاء.
 
-عدد الطلبات يبقى 0 حتى تنفيذ وحدة Orders.
+رغم تنفيذ الأساسيات في وحدة Orders، ما زال DashboardController يعرض `orders => 0` بشكل ثابت. يجب ربطه لاحقاً بـ `Order::count()` وتحديث الإحصائية بعد اختبار صفحة تفاصيل الطلب.
 
 ---
 
