@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+
+class OrderController extends Controller
+{
+    public function create()
+    {
+        $customers = Customer::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get([
+                'id',
+                'name',
+                'phone',
+                'alternate_phone',
+                'province',
+                'city',
+                'address',
+            ]);
+
+        $products = Product::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get([
+                'id',
+                'name',
+                'sku',
+                'selling_price',
+            ]);
+
+        return Inertia::render('orders/create', [
+            'customers' => $customers,
+            'products' => $products,
+        ]);
+    }
+
+    /**
+     * إنشاء طلب جديد
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'customer_id' => ['nullable', 'exists:customers,id'],
+
+            'customer_name' => ['required_without:customer_id', 'nullable', 'string', 'max:255'],
+            'customer_phone' => ['required_without:customer_id', 'nullable', 'string', 'max:50'],
+            'customer_alternate_phone' => ['nullable', 'string', 'max:50'],
+
+            'province' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'address' => ['nullable', 'string'],
+
+            'channel' => ['nullable', 'in:manual,whatsapp,instagram,store'],
+            'notes' => ['nullable', 'string'],
+
+            'discount_total' => ['nullable', 'numeric', 'min:0'],
+            'delivery_fee' => ['nullable', 'numeric', 'min:0'],
+
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $customer = null;
+
+        if (! empty($validated['customer_id'])) {
+            $customer = Customer::findOrFail($validated['customer_id']);
+        }
+
+        return DB::transaction(function () use ($validated, $customer) {
+
+            $subtotal = 0;
+            $itemsDiscount = 0;
+            $orderItems = [];
+
+            foreach ($validated['items'] as $item) {
+                $product = Product::findOrFail($item['product_id']);
+
+                $quantity = (float) $item['quantity'];
+                $unitPrice = (float) $item['unit_price'];
+                $discount = (float) ($item['discount_amount'] ?? 0);
+
+                $grossTotal = $quantity * $unitPrice;
+
+                if ($discount > $grossTotal) {
+                    throw ValidationException::withMessages([
+                        'items' => "خصم المنتج {$product->name} لا يمكن أن يتجاوز إجمالي سعره.",
+                    ]);
+                }
+
+                $lineTotal = $grossTotal - $discount;
+
+                $subtotal += $grossTotal;
+                $itemsDiscount += $discount;
+
+                $orderItems[] = [
+                    'product' => $product,
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'discount_amount' => $discount,
+                    'line_total' => $lineTotal,
+                ];
+            }
+
+            $orderDiscount = (float) ($validated['discount_total'] ?? 0);
+            $deliveryFee = (float) ($validated['delivery_fee'] ?? 0);
+
+            $totalDiscount = $itemsDiscount + $orderDiscount;
+
+            if ($totalDiscount > $subtotal) {
+                throw ValidationException::withMessages([
+                    'discount_total' => 'إجمالي الخصومات لا يمكن أن يتجاوز مجموع أسعار المنتجات.',
+                ]);
+            }
+
+            $grandTotal = $subtotal - $totalDiscount + $deliveryFee;
+
+            // إنشاء رقم طلب فريد
+            do {
+                $orderNumber = 'ORD-'.now()->format('Ymd').'-'.strtoupper(Str::random(6));
+            } while (Order::where('order_number', $orderNumber)->exists());
+            // إنشاء عميل جديد إذا لم يتم اختيار عميل موجود
+            if (! $customer) {
+                $customer = Customer::create([
+                    'name' => $validated['customer_name'],
+                    'phone' => $validated['customer_phone'],
+                    'alternate_phone' => $validated['customer_alternate_phone'] ?? null,
+                    'province' => $validated['province'] ?? null,
+                    'city' => $validated['city'] ?? null,
+                    'address' => $validated['address'] ?? null,
+                    'is_active' => true,
+                ]);
+            }
+            // إنشاء الطلب
+            $order = Order::create([
+                'order_number' => $orderNumber,
+
+                'customer_id' => $customer?->id,
+
+                'channel' => $validated['channel'] ?? 'manual',
+                'status' => 'new',
+
+                'customer_name' => $customer?->name ?? $validated['customer_name'],
+                'customer_phone' => $customer?->phone ?? $validated['customer_phone'],
+                'customer_alternate_phone' => $validated['customer_alternate_phone'] ?? $customer?->alternate_phone,
+
+                'province' => $validated['province'] ?? $customer?->province,
+                'city' => $validated['city'] ?? $customer?->city,
+                'address' => $validated['address'] ?? $customer?->address,
+
+                'currency' => 'IQD',
+
+                'subtotal' => $subtotal,
+                'discount_total' => $totalDiscount,
+                'delivery_fee' => $deliveryFee,
+                'grand_total' => $grandTotal,
+
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => auth()->id(),
+            ]);
+
+            // حفظ تفاصيل المنتجات
+            foreach ($orderItems as $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $item['product']->id,
+                    'product_name' => $item['product']->name,
+                    'product_sku' => $item['product']->sku,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'discount_amount' => $item['discount_amount'],
+                    'line_total' => $item['line_total'],
+                ]);
+            }
+
+            // تسجيل الحالة الأولية
+            OrderStatusHistory::create([
+                'order_id' => $order->id,
+                'old_status' => null,
+                'new_status' => 'new',
+                'notes' => 'تم إنشاء الطلب.',
+                'changed_by' => auth()->id(),
+            ]);
+
+            return redirect()->route('orders.create');
+        });
+    }
+}

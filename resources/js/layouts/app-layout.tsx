@@ -1,0 +1,106 @@
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useTranslation } from '../hooks/use-translation';
+
+interface AppLayoutProps {
+    title: string;
+    children: React.ReactNode;
+}
+
+export default function AppLayout({ title, children }: AppLayoutProps) {
+    const { t, locale, direction } = useTranslation();
+    const currentUrl = usePage().url;
+    const menuItems = [
+        { label: 'Dashboard', icon: '📊' },
+        { label: 'Products', icon: '📦' },
+        { label: 'Categories', icon: '🗂️' },
+        { label: 'Suppliers', icon: '🏭' },
+        { label: 'Customers', icon: '👥' },
+        { label: 'Orders', icon: '🛒' },
+        { label: 'Shipments', icon: '🚚' },
+        { label: 'Reports', icon: '📈' },
+        { label: 'Settings', icon: '⚙️' },
+    ];
+
+    const switchLanguage = () => {
+        router.post(`/language/${locale === 'ar' ? 'en' : 'ar'}`);
+    };
+
+    return (
+        <>
+            <Head title={title} />
+
+            <div
+                dir={direction}
+                className="flex min-h-screen bg-gray-100 text-gray-800 dark:bg-gray-950 dark:text-gray-100"
+            >
+                <aside className="w-64 shrink-0 border-e border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+                    <h1 className="mb-8 text-xl font-bold text-blue-600">
+                        AI Commerce
+                    </h1>
+
+                    <nav className="space-y-2">
+                        {menuItems.map((item) => {
+                            const menuRoutes: Record<string, string> = {
+                                Dashboard: '/dashboard',
+                                Products: '/products',
+                                Categories: '/categories',
+                                Suppliers: '/suppliers',
+                                Customers: '/customers',
+                            };
+                            const href = menuRoutes[item.label] ?? null;
+
+                            const isActive = href !== null &&
+                                (currentUrl === href || currentUrl.startsWith(`${href}/`));
+
+                            const className = `flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition ${isActive
+                                ? 'bg-blue-50 text-blue-600 dark:bg-gray-800'
+                                : 'hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-gray-800'
+                                }`;
+
+                            if (href) {
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={href}
+                                        className={className}
+                                    >
+                                        <span>{item.icon}</span>
+                                        <span>{t(item.label)}</span>
+                                    </Link>
+                                );
+                            }
+
+                            return (
+                                <div
+                                    key={item.label}
+                                    className={`${className} cursor-not-allowed text-gray-400`}
+                                >
+                                    <span>{item.icon}</span>
+                                    <span>{t(item.label)}</span>
+                                </div>
+                            );
+                        })}
+                    </nav>
+                </aside>
+
+                <main className="min-w-0 flex-1">
+                    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 dark:border-gray-800 dark:bg-gray-900">
+                        <h2 className="font-semibold">{title}</h2>
+
+                        <button
+                            type="button"
+                            onClick={switchLanguage}
+                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
+                        >
+                            {locale === 'ar' ? 'English' : 'العربية'}
+                        </button>
+                    </header>
+
+                    <section className="p-6">
+                        {children}
+                    </section>
+                </main>
+            </div>
+        </>
+    );
+}
