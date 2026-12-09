@@ -168,7 +168,7 @@ export default function OrdersIndex({ orders, filters }: Props) {
                                     {orders.data.map((order) => (
                                         <tr key={order.id} className="text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-800/50">
                                             <td className="px-3 py-4 font-semibold text-blue-600 dark:text-blue-400">
-                                                {order.order_number}
+                                                <Link href={`/orders/${order.id}`} className="hover:underline">{order.order_number}</Link>
                                             </td>
                                             <td className="px-3 py-4">
                                                 <div className="font-medium text-gray-900 dark:text-white">{order.customer_name}</div>
