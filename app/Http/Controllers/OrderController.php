@@ -40,6 +40,18 @@ class OrderController extends Controller
         ]);
     }
 
+    public function show(Order $order)
+    {
+        $order->load([
+            'items',
+            'statusHistories' => fn ($query) => $query->with('changedBy')->orderBy('created_at'),
+        ]);
+
+        return Inertia::render('orders/show', [
+            'order' => $order,
+        ]);
+    }
+
     public function create()
     {
         $customers = Customer::query()
