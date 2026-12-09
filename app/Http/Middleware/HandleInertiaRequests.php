@@ -56,6 +56,10 @@ class HandleInertiaRequests extends Middleware
             'direction' => $locale === 'ar' ? 'rtl' : 'ltr',
 
             'translations' => $translations,
+
+            'flash' => [
+                'success' => fn () => $request->session()->get('success'),
+            ],
         ];
     }
 }
