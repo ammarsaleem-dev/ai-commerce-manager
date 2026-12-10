@@ -89,5 +89,12 @@
     "Province": "المحافظة",
     "Alternate Phone": "رقم هاتف بديل",
     "Status History": "سجل الحالات",
-    "No status history": "لا يوجد سجل للحالات"
+    "No status history": "لا يوجد سجل للحالات",
+    "Update Order Status": "تحديث حالة الطلب",
+    "New Status": "الحالة الجديدة",
+    "Status Notes": "ملاحظات الحالة",
+    "Add an optional note about this status change": "أضف ملاحظة اختيارية حول تغيير الحالة",
+    "Updating...": "جارٍ التحديث...",
+    "Order status updated successfully": "تم تحديث حالة الطلب بنجاح",
+    "No further status changes allowed": "لا توجد تغييرات أخرى مسموحة على حالة هذا الطلب"
 }
