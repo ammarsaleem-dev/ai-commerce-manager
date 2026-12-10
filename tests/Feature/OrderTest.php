@@ -1,9 +1,9 @@
 <?php
 
-use App\\Models\\Customer;
-use App\\Models\\Order;
-use App\\Models\\OrderStatusHistory;
-use App\\Models\\Product;
+use App\Models\Customer;
+use App\Models\Order;
+use App\Models\OrderStatusHistory;
+use App\Models\Product;
 
 test('it creates an order with calculated totals and an initial status history', function () {
     $customer = Customer::create([
