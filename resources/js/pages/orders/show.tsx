@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
 
@@ -44,6 +44,29 @@ interface Order {
 
 export default function OrderShow({ order }: { order: Order }) {
     const { t } = useTranslation();
+    const nextStatuses: Record<string, string[]> = {
+        new: ['awaiting_confirmation', 'confirmed', 'cancelled'],
+        awaiting_confirmation: ['confirmed', 'cancelled'],
+        confirmed: ['preparing', 'cancelled'],
+        preparing: ['ready_to_ship', 'cancelled'],
+        ready_to_ship: ['shipped', 'cancelled'],
+        shipped: ['completed', 'returned'],
+        completed: ['returned'],
+        cancelled: [],
+        returned: [],
+    };
+    const availableStatuses = nextStatuses[order.status] ?? [];
+    const statusForm = useForm({
+        status: availableStatuses[0] ?? '',
+        notes: '',
+    });
+    const submitStatus = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        statusForm.patch(`/orders/${order.id}/status`, {
+            preserveScroll: true,
+            onSuccess: () => statusForm.reset('notes'),
+        });
+    };
     const money = (value: string | number) => `${Number(value).toLocaleString()} د.ع`;
     const date = (value: string) => new Date(value).toLocaleString();
     const statuses: Record<string, string> = {
@@ -121,6 +144,50 @@ export default function OrderShow({ order }: { order: Order }) {
                     <div className="flex justify-between"><span className="text-gray-500">{t('Delivery Fee')}</span><span>{money(order.delivery_fee)}</span></div>
                     <div className="flex justify-between border-t border-gray-200 pt-3 text-lg font-bold dark:border-gray-700"><span>{t('Grand Total')}</span><span className="text-blue-600 dark:text-blue-400">{money(order.grand_total)}</span></div>
                 </div>
+            </section>
+
+            <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">{t('Update Order Status')}</h2>
+                {availableStatuses.length > 0 ? (
+                    <form onSubmit={submitStatus} className="space-y-4">
+                        <div>
+                            <label htmlFor="status" className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('New Status')}</label>
+                            <select
+                                id="status"
+                                value={statusForm.data.status}
+                                onChange={(event) => statusForm.setData('status', event.target.value)}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            >
+                                {availableStatuses.map(status => (
+                                    <option key={status} value={status}>{t(statuses[status] ?? status)}</option>
+                                ))}
+                            </select>
+                            {statusForm.errors.status && <p className="mt-1 text-sm text-red-600">{statusForm.errors.status}</p>}
+                        </div>
+                        <div>
+                            <label htmlFor="status-notes" className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('Status Notes')}</label>
+                            <textarea
+                                id="status-notes"
+                                value={statusForm.data.notes}
+                                onChange={(event) => statusForm.setData('notes', event.target.value)}
+                                rows={3}
+                                maxLength={1000}
+                                placeholder={t('Add an optional note about this status change')}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                            />
+                            {statusForm.errors.notes && <p className="mt-1 text-sm text-red-600">{statusForm.errors.notes}</p>}
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={statusForm.processing || !statusForm.data.status}
+                            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {statusForm.processing ? t('Updating...') : t('Update Status')}
+                        </button>
+                    </form>
+                ) : (
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{t('No further status changes allowed')}</p>
+                )}
             </section>
 
             <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
