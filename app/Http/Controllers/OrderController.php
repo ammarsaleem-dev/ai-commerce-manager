@@ -15,6 +15,17 @@ use Inertia\Inertia;
 
 class OrderController extends Controller
 {
+    private const STATUS_TRANSITIONS = [
+        'new' => ['awaiting_confirmation', 'confirmed', 'cancelled'],
+        'awaiting_confirmation' => ['confirmed', 'cancelled'],
+        'confirmed' => ['preparing', 'cancelled'],
+        'preparing' => ['ready_to_ship', 'cancelled'],
+        'ready_to_ship' => ['shipped', 'cancelled'],
+        'shipped' => ['completed', 'returned'],
+        'completed' => ['returned'],
+        'cancelled' => [],
+        'returned' => [],
+    ];
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -50,6 +61,45 @@ class OrderController extends Controller
         return Inertia::render('orders/show', [
             'order' => $order,
         ]);
+    }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($order, $validated) {
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            $allowedStatuses = self::STATUS_TRANSITIONS[$lockedOrder->status] ?? [];
+
+            if (! in_array($validated['status'], $allowedStatuses, true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'لا يمكن الانتقال من حالة الطلب الحالية إلى الحالة المحددة.',
+                ]);
+            }
+
+            $oldStatus = $lockedOrder->status;
+            $lockedOrder->update([
+                'status' => $validated['status'],
+            ]);
+
+            OrderStatusHistory::create([
+                'order_id' => $lockedOrder->id,
+                'old_status' => $oldStatus,
+                'new_status' => $validated['status'],
+                'notes' => $validated['notes'] ?? null,
+                'changed_by' => auth()->id(),
+            ]);
+        });
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('success', 'Order status updated successfully');
     }
 
     public function create()
