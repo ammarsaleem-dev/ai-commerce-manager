@@ -71,6 +71,9 @@ Route::get('/orders', [OrderController::class, 'index'])
 Route::get('/orders/create', [OrderController::class, 'create'])
     ->name('orders.create');
 
+Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+    ->name('orders.status.update');
+
 Route::get('/orders/{order}', [OrderController::class, 'show'])
     ->name('orders.show');
 
