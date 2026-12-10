@@ -89,5 +89,12 @@
     "Province": "Province",
     "Alternate Phone": "Alternate Phone",
     "Status History": "Status History",
-    "No status history": "No status history"
+    "No status history": "No status history",
+    "Update Order Status": "Update Order Status",
+    "New Status": "New Status",
+    "Status Notes": "Status Notes",
+    "Add an optional note about this status change": "Add an optional note about this status change",
+    "Updating...": "Updating...",
+    "Order status updated successfully": "Order status updated successfully",
+    "No further status changes allowed": "No further status changes allowed"
 }
