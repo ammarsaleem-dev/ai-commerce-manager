@@ -129,5 +129,6 @@
     "Delivery rate created successfully.": "Delivery rate created successfully.",
     "Delivery rate updated successfully.": "Delivery rate updated successfully.",
     "Province default": "Province default",
-    "A city-specific rate overrides the province default.": "A city-specific rate overrides the province default."
+    "A city-specific rate overrides the province default.": "A city-specific rate overrides the province default.",
+    "Leave empty to set a default price for the entire province.": "Leave empty to set a default price for the entire province."
 }
