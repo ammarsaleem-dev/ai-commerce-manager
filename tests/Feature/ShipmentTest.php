@@ -108,7 +108,7 @@ test('it requires a manual shipping fee when no active rate exists', function ()
 
     $order = makeShipmentTestOrder();
 
-    $response = $this->from(route('shipments.create', $order))
+    $response = $this->from(route('orders.show', $order))
         ->post(route('shipments.store', $order), [
             'delivery_company_id' => $company->id,
         ]);
