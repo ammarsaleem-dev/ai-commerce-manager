@@ -27,7 +27,7 @@ class ShipmentController extends Controller
         $deliveryRates = DeliveryRate::query()
             ->where('is_active', true)
             ->where('province', $order->province)
-            ->whereIn('city', array_values(array_unique(array_filter([$order->city, '']))))
+            ->whereIn('city', array_values(array_unique([$order->city ?? '', ''])))
             ->get(['id', 'delivery_company_id', 'province', 'city', 'fee']);
 
         return Inertia::render('shipments/create', [
