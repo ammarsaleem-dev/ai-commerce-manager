@@ -67,8 +67,8 @@
     "Ready to Ship": "جاهز للشحن",
     "Shipped": "تم الشحن",
     "Completed": "مكتمل",
-    "Cancelled": "ملغاة",
-    "Returned": "تم إرجاع الشحنة",
+    "Cancelled": "ملغي",
+    "Returned": "مرتجع",
     "Manual": "يدوي",
     "Online Store": "المتجر الإلكتروني",
     "Order created successfully": "تم إنشاء الطلب بنجاح",
@@ -156,5 +156,7 @@
     "Delivery Failed": "تعذر التسليم",
     "Delivered": "تم التسليم",
     "Update Shipment Status": "تحديث حالة الشحنة",
-    "Shipment status updated successfully.": "تم تحديث حالة الشحنة بنجاح."
+    "Shipment status updated successfully.": "تم تحديث حالة الشحنة بنجاح.",
+    "Shipment Returned": "تم إرجاع الشحنة",
+    "Shipment Cancelled": "تم إلغاء الشحنة"
 }
