@@ -1,31 +1,18 @@
 <?php
 
-namespace App\\Console\\Commands;
+namespace App\Console\Commands;
 
-use App\\Models\\User;
-use Illuminate\\Console\\Command;
-use Laravel\\Prompts\\password;
-use Laravel\\Prompts\\text;
+use App\Models\User;
+use Illuminate\Console\Command;
+use Laravel\Prompts\password;
+use Laravel\Prompts\text;
 
 class CreateAdminUser extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'app:create-admin-user';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Create the first administrator account interactively';
 
-    /**
-     * Execute the console command.
-     */
     public function handle(): int
     {
         if (User::query()->exists()) {
