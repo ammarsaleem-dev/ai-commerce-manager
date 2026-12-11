@@ -25,7 +25,7 @@ test('it creates an order with calculated totals and an initial status history',
     $response = $this->post(route('orders.store'), [
         'customer_id' => $customer->id,
         'channel' => 'manual',
-        'discount_total' => 1000,
+        'order_discount_total' => 1000,
         // Legacy client input must not be added to COD under the free-delivery policy.
         'delivery_fee' => 5000,
         'items' => [
@@ -44,6 +44,8 @@ test('it creates an order with calculated totals and an initial status history',
         'customer_id' => $customer->id,
         'status' => 'new',
         'subtotal' => 30000,
+        'items_discount_total' => 2000,
+        'order_discount_total' => 1000,
         'discount_total' => 3000,
         'delivery_fee' => 0,
         'grand_total' => 27000,
