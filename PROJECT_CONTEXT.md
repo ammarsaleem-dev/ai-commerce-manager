@@ -1922,3 +1922,4 @@ php artisan test --filter=ShipmentTest
 - Updated `OrderController::show` to eager-load shipments, carrier names, and shipment status history. Updated `resources/js/pages/orders/show.tsx` to list each shipment, status, tracking, COD, shipping fee, creation time, and status history, with a create-shipment action.
 - Added Arabic and English translations for the shipment UI.
 - Next: user pulls changes and runs `npm run build`; then checks the order details page and creates a test shipment in the browser. Do not implement shipment status transitions or delivery attempts until user confirms this UI works.
+- Corrected the shipment form rate lookup to retain the empty-city province-default rate alongside the order's city-specific rate; PHP `array_filter` would otherwise remove the empty string and hide province-wide rates from the form. Fix commit: `b7909d08566858ec69e5bc3efb67cc43c35aa2b6`.
