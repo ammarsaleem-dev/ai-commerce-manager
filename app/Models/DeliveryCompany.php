@@ -24,6 +24,11 @@ class DeliveryCompany extends Model
         ];
     }
 
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
     public function rates(): HasMany
     {
         return $this->hasMany(DeliveryRate::class);
