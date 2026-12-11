@@ -112,3 +112,6 @@ Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'crea
 
 Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])
     ->name('shipments.store');
+
+Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])
+    ->name('shipments.status.update');
