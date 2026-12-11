@@ -1,6 +1,6 @@
 # AI Commerce Manager — Project Context
 
-> آخر تحديث: 2026-12-11 (اكتمال اختبارات Orders واعتماد نطاق MVP لوحدة Shipments)  
+> آخر تحديث: 2026-12-11 (تنفيذ CRUD أولي لشركات التوصيل ضمن وحدة Shipments)  
 > الغرض: هذا الملف هو المرجع الأساسي لاستعادة سياق المشروع ومتابعة العمل في محادثات ChatGPT الجديدة.
 
 ---
@@ -1453,7 +1453,7 @@ ACM-000001
 | Categories | ✅ مكتملة وتمت معاينتها بشكل صحيح |
 | Customers | ✅ مكتملة وظيفياً ومختبرة |
 | Orders | ✅ MVP مكتمل أساسياً؛ إنشاء الطلب والقائمة والتفاصيل وتحديث الحالة وسجل الحالات تعمل، والاختبارات الآلية الثلاثة نجحت حسب تأكيد المستخدم بتاريخ 2026-12-11 |
-| Shipments | 🟡 نطاق MVP وقرارات التصميم معتمدة؛ التنفيذ البرمجي لم يبدأ |
+| Shipments | 🟡 تنفيذ إدارة شركات التوصيل (CRUD) على GitHub؛ بانتظار سحب التعديلات والبناء والمعاينة |
 | Delivery Routes / Planning | ⏳ لم تبدأ |
 | Inventory | ⏳ لم تبدأ |
 | Stock Movements | ⏳ لم تبدأ |
@@ -1634,3 +1634,54 @@ http://localhost:8000
 - ابدأ بالحد الأدنى القابل للاستخدام، مع الحفاظ على سجل الشحنات التاريخي.
 - لا تستخدم `php artisan migrate:fresh` أو `migrate:refresh`.
 - بعد أي تعديل على React أو TypeScript أو CSS اطلب `npm run build`.
+
+
+---
+
+# 22. آخر تقدم تنفيذي — إدارة شركات التوصيل (2026-12-11)
+
+**الحالة: تم إنشاء الملفات والتعديلات على GitHub؛ لم يؤكد المستخدم بعد سحبها أو اختبارها محلياً.**
+
+## ما تم إنجازه
+
+- تم إنشاء `app/Http/Controllers/DeliveryCompanyController.php` ويتضمن:
+  - `index()`: عرض الشركات مع البحث بالاسم والهاتف والشخص المسؤول وPagination.
+  - `create()`: عرض نموذج الإضافة.
+  - `store()`: التحقق من البيانات وإنشاء الشركة.
+  - `edit()`: عرض نموذج التعديل.
+  - `update()`: التحقق من البيانات وتحديث الشركة.
+- تمت إضافة خمسة مسارات لشركات التوصيل في `routes/web.php`.
+- تم إنشاء صفحات React:
+  - `resources/js/pages/delivery-companies/index.tsx`
+  - `resources/js/pages/delivery-companies/create.tsx`
+  - `resources/js/pages/delivery-companies/edit.tsx`
+- تمت إضافة رابط Delivery Companies إلى القائمة الجانبية في `resources/js/layouts/app-layout.tsx`.
+- تمت إضافة مفاتيح الترجمة العربية والإنجليزية في `lang/ar.json` و`lang/en.json`، بما في ذلك رسائل النجاح.
+
+## الحقول المدعومة
+
+- name
+- phone
+- email
+- contact_person
+- address
+- notes
+- is_active
+
+## الخطوة التالية
+
+على المستخدم تنفيذ:
+```bash
+cd /home/ammar/Projects2/ai-commerce-manager
+git pull
+npm run build
+```
+
+ثم معاينة:
+- `http://localhost:8000/delivery-companies`
+- إضافة شركة تجريبية.
+- تعديل بيانات الشركة.
+- تجربة البحث.
+- تجربة تبديل اللغة إلى الإنجليزية ثم العربية.
+
+لا تبدأ وحدة أسعار التوصيل قبل تأكيد نجاح البناء والمعاينة. لا يوجد حالياً حذف لشركات التوصيل؛ تعطيل الشركة هو الأسلوب الآمن للحفاظ على ارتباط الشحنات التاريخية بها.
