@@ -158,5 +158,12 @@
     "Update Shipment Status": "Update Shipment Status",
     "Shipment status updated successfully.": "Shipment status updated successfully.",
     "Shipment Returned": "Shipment returned",
-    "Shipment Cancelled": "Shipment cancelled"
+    "Shipment Cancelled": "Shipment cancelled",
+    "Sign in to your account": "Sign in to your account",
+    "Username": "Username",
+    "Password": "Password",
+    "Remember me": "Remember me",
+    "Login": "Login",
+    "Signing in...": "Signing in...",
+    "Invalid username or password.": "Invalid username or password."
 }
