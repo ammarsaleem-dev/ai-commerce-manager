@@ -1914,3 +1914,11 @@ php artisan test --filter=ShipmentTest
 
 - Follow-up correction: the inactive-company test still contained one stale `route('shipments.create')` assertion (line 136); it now asserts redirect to the existing `orders.show` route, matching its `from()` origin and current controller behavior. Controller intentionally has no `create()` method yet; that will be introduced with the shipment form UI.
 - Test correction commit: 2fed075ab64c33edeeff4b9a74e3c5df4e006578.
+
+### Shipment creation UI (2026-12-11)
+- Added `ShipmentController::create(Order $order)` to provide the selected order, active delivery companies, and active delivery rates matching the order province (city-specific and province-default).
+- Added GET `/orders/{order}/shipments/create` named `shipments.create`.
+- Added React page `resources/js/pages/shipments/create.tsx`: displays recipient/order address snapshot, active carrier selection, tracking number, COD amount defaulted to order grand total, rate-based shipping fee or manual fee when no matching rate exists, and notes.
+- Updated `OrderController::show` to eager-load shipments, carrier names, and shipment status history. Updated `resources/js/pages/orders/show.tsx` to list each shipment, status, tracking, COD, shipping fee, creation time, and status history, with a create-shipment action.
+- Added Arabic and English translations for the shipment UI.
+- Next: user pulls changes and runs `npm run build`; then checks the order details page and creates a test shipment in the browser. Do not implement shipment status transitions or delivery attempts until user confirms this UI works.
