@@ -113,7 +113,7 @@ test('it requires a manual shipping fee when no active rate exists', function ()
             'delivery_company_id' => $company->id,
         ]);
 
-    $response->assertRedirect(route('shipments.create', $order));
+    $response->assertRedirect(route('orders.show', $order));
     $response->assertSessionHasErrors('shipping_fee');
 
     expect(Shipment::query()->count())->toBe(0);
@@ -127,7 +127,7 @@ test('it rejects inactive delivery companies', function () {
 
     $order = makeShipmentTestOrder();
 
-    $response = $this->from(route('shipments.create', $order))
+    $response = $this->from(route('orders.show', $order))
         ->post(route('shipments.store', $order), [
             'delivery_company_id' => $company->id,
             'shipping_fee' => 5000,
