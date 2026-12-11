@@ -566,15 +566,8 @@ export default function OrderCreate({ customers, products }: Props) {
                                             min="0"
                                             step="0.01"
                                             value={item.unit_price}
-                                            onChange={(e) =>
-                                                updateItem(
-                                                    index,
-                                                    'unit_price',
-                                                    Number(e.target.value),
-                                                )
-                                            }
-                                            className={inputClass}
-                                            required
+                                            className={`${inputClass} cursor-not-allowed opacity-80`}
+                                            readOnly
                                         />
                                     </div>
 
