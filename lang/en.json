@@ -96,5 +96,17 @@
     "Add an optional note about this status change": "Add an optional note about this status change",
     "Updating...": "Updating...",
     "Order status updated successfully": "Order status updated successfully",
-    "No further status changes allowed": "No further status changes allowed"
+    "No further status changes allowed": "No further status changes allowed",
+    "Delivery Companies": "Delivery Companies",
+    "Manage your delivery companies": "Manage your delivery companies",
+    "Add Delivery Company": "Add Delivery Company",
+    "Edit Delivery Company": "Edit Delivery Company",
+    "Delivery Company Name": "Delivery Company Name",
+    "Back to Delivery Companies": "Back to Delivery Companies",
+    "Enter delivery company information": "Enter delivery company information",
+    "Search delivery companies...": "Search delivery companies...",
+    "No delivery companies found": "No delivery companies found",
+    "Save Delivery Company": "Save Delivery Company",
+    "Update Delivery Company": "Update Delivery Company",
+    "Name": "Name"
 }
