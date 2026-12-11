@@ -108,5 +108,7 @@
     "No delivery companies found": "لا توجد شركات توصيل",
     "Save Delivery Company": "حفظ شركة التوصيل",
     "Update Delivery Company": "تحديث شركة التوصيل",
-    "Name": "الاسم"
+    "Name": "الاسم",
+    "Delivery company created successfully.": "تم إنشاء شركة التوصيل بنجاح.",
+    "Delivery company updated successfully.": "تم تحديث شركة التوصيل بنجاح."
 }
