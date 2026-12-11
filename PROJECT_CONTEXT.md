@@ -1,6 +1,6 @@
 # AI Commerce Manager — Project Context
 
-> آخر تحديث: 2026-12-11 (تنفيذ CRUD أولي لشركات التوصيل ضمن وحدة Shipments)  
+> آخر تحديث: 2026-12-11 (إضافة أساس تسعير شركات التوصيل وتصحيح namespace declarations)  
 > الغرض: هذا الملف هو المرجع الأساسي لاستعادة سياق المشروع ومتابعة العمل في محادثات ChatGPT الجديدة.
 
 ---
@@ -1453,7 +1453,7 @@ ACM-000001
 | Categories | ✅ مكتملة وتمت معاينتها بشكل صحيح |
 | Customers | ✅ مكتملة وظيفياً ومختبرة |
 | Orders | ✅ MVP مكتمل أساسياً؛ إنشاء الطلب والقائمة والتفاصيل وتحديث الحالة وسجل الحالات تعمل، والاختبارات الآلية الثلاثة نجحت حسب تأكيد المستخدم بتاريخ 2026-12-11 |
-| Shipments | 🟡 تنفيذ إدارة شركات التوصيل (CRUD) على GitHub؛ بانتظار سحب التعديلات والبناء والمعاينة |
+| Shipments | 🟡 إدارة شركات التوصيل (CRUD) وأساس جدول أسعار التوصيل وModels موجودة على GitHub؛ التحقق المحلي ما زال مطلوباً |
 | Delivery Routes / Planning | ⏳ لم تبدأ |
 | Inventory | ⏳ لم تبدأ |
 | Stock Movements | ⏳ لم تبدأ |
@@ -1640,7 +1640,7 @@ http://localhost:8000
 
 # 22. آخر تقدم تنفيذي — إدارة شركات التوصيل (2026-12-11)
 
-**الحالة: تم إنشاء الملفات والتعديلات على GitHub؛ لم يؤكد المستخدم بعد سحبها أو اختبارها محلياً.**
+**الحالة: CRUD شركات التوصيل موجود على GitHub، وقد أكد المستخدم تعديل تصحيحات namespace محلياً وطلب اعتمادها. لا يزال التحقق المحلي الشامل من CRUD مطلوباً.**
 
 ## ما تم إنجازه
 
@@ -1690,3 +1690,50 @@ npm run build
 - Standardized Edit action buttons across Categories, Customers, Delivery Companies, Products, and Suppliers index pages.
 - Explicit hover background and text colors now prevent the label from becoming white/invisible; keyboard focus and dark-mode states are also defined.
 - Next local verification: `git pull` then `npm run build`, and hover over Edit buttons in all five modules.
+
+
+---
+
+# 23. أسعار شركات التوصيل وتصحيحات Namespace (2026-12-11)
+
+**الحالة: أساس قاعدة البيانات والـ Models موجود على GitHub؛ لم تُنفذ بعد واجهة إدارة الأسعار أو Controller الخاص بها، ولم يؤكد المستخدم تشغيل Migration محلياً.**
+
+## الملفات المعنية
+
+- `database/migrations/2026_12_11_010000_create_delivery_rates_table.php`
+  - ينشئ جدول `delivery_rates`.
+  - الحقول: `delivery_company_id`, `province`, `city`, `fee`, `is_active`, timestamps.
+  - `city` افتراضياً نص فارغ `''` للدلالة على سعر المحافظة بالكامل.
+  - قيد Unique على الشركة والمحافظة والمدينة.
+  - `delivery_company_id` يستخدم `restrictOnDelete()` للحفاظ على الأسعار المرتبطة بالشركة.
+
+- `app/Models/DeliveryRate.php`
+  - Model داخل namespace `App\\Models`.
+  - fillable: الشركة والمحافظة والمدينة والأجرة والحالة.
+  - casts: `fee` integer و`is_active` boolean.
+  - علاقة `deliveryCompany(): BelongsTo`.
+
+- `app/Models/DeliveryCompany.php`
+  - علاقة `rates(): HasMany` مع `DeliveryRate::class`.
+  - كلا الـ Models ضمن `App\\Models`، لذلك لا يحتاج DeliveryCompany إلى import منفصل لـ DeliveryRate.
+
+## تصحيحات Namespace المعتمدة
+
+- عولجت مشكلة كتابة backslashes مضاعفة في namespace declarations وuse statements في ملفات DeliveryRate وDeliveryCompany والـ Migration.
+- أزيل السطر غير الصحيح `use App\\DeliveryRate;` من `app/Models/DeliveryCompany.php`؛ لأن DeliveryRate في namespace نفسه `App\\Models`.
+- Commit إزالة الاستيراد غير الصحيح: `0077a4bf0fd71f0cadb5446203ddd44614b671b8`.
+- يجب المحافظة على صيغة PHP الطبيعية ذات backslash واحد في ملفات المصدر، مثل `use Illuminate\\Database\\Eloquent\\Model;`.
+
+## قرار التسعير المعتمد
+
+- السعر يرتبط بشركة التوصيل والمحافظة والمدينة.
+- سجل المدينة الفارغة يمثل السعر الافتراضي للمحافظة.
+- سعر المدينة المحددة يتقدم على سعر المحافظة عند البحث عن أجرة التوصيل.
+- يجب حفظ أجرة الشحن الفعلية كقيمة تاريخية داخل سجل الشحنة عند إنشائها، حتى لا تتغير الشحنات السابقة بتعديل جدول الأسعار.
+
+## الخطوة التالية
+
+1. على المستخدم سحب آخر التعديلات باستخدام `git pull`.
+2. تشغيل `php artisan migrate` فقط، دون استخدام `migrate:fresh` أو `migrate:refresh`.
+3. بعد تأكيد نجاح Migration، نبدأ خطوة واحدة تالية: بناء Controller وواجهات CRUD لإدارة أسعار التوصيل.
+4. لا تعتبر واجهة إدارة الأسعار أو التسعير التلقائي في الطلبات/الشحنات مكتملة بعد.
