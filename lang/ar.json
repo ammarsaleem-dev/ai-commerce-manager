@@ -96,5 +96,17 @@
     "Add an optional note about this status change": "أضف ملاحظة اختيارية حول تغيير الحالة",
     "Updating...": "جارٍ التحديث...",
     "Order status updated successfully": "تم تحديث حالة الطلب بنجاح",
-    "No further status changes allowed": "لا توجد تغييرات أخرى مسموحة على حالة هذا الطلب"
+    "No further status changes allowed": "لا توجد تغييرات أخرى مسموحة على حالة هذا الطلب",
+    "Delivery Companies": "شركات التوصيل",
+    "Manage your delivery companies": "إدارة شركات التوصيل",
+    "Add Delivery Company": "إضافة شركة توصيل",
+    "Edit Delivery Company": "تعديل شركة التوصيل",
+    "Delivery Company Name": "اسم شركة التوصيل",
+    "Back to Delivery Companies": "العودة إلى شركات التوصيل",
+    "Enter delivery company information": "أدخل معلومات شركة التوصيل",
+    "Search delivery companies...": "ابحث عن شركة توصيل...",
+    "No delivery companies found": "لا توجد شركات توصيل",
+    "Save Delivery Company": "حفظ شركة التوصيل",
+    "Update Delivery Company": "تحديث شركة التوصيل",
+    "Name": "الاسم"
 }
