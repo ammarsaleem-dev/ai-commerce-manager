@@ -16,6 +16,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         { label: 'Products', icon: '📦' },
         { label: 'Categories', icon: '🗂️' },
         { label: 'Suppliers', icon: '🏭' },
+        { label: 'Delivery Companies', icon: '🚚' },
         { label: 'Customers', icon: '👥' },
         { label: 'Orders', icon: '🛒' },
         { label: 'Shipments', icon: '🚚' },
@@ -47,6 +48,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 Products: '/products',
                                 Categories: '/categories',
                                 Suppliers: '/suppliers',
+                                'Delivery Companies': '/delivery-companies',
                                 Customers: '/customers',
                                 Orders: '/orders',
                             };
