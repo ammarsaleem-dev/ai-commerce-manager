@@ -108,5 +108,7 @@
     "No delivery companies found": "No delivery companies found",
     "Save Delivery Company": "Save Delivery Company",
     "Update Delivery Company": "Update Delivery Company",
-    "Name": "Name"
+    "Name": "Name",
+    "Delivery company created successfully.": "Delivery company created successfully.",
+    "Delivery company updated successfully.": "Delivery company updated successfully."
 }
