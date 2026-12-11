@@ -133,7 +133,7 @@ test('it rejects inactive delivery companies', function () {
             'shipping_fee' => 5000,
         ]);
 
-    $response->assertRedirect(route('shipments.create', $order));
+    $response->assertRedirect(route('orders.show', $order));
     $response->assertSessionHasErrors('delivery_company_id');
 
     expect(ShipmentStatusHistory::query()->count())->toBe(0);
