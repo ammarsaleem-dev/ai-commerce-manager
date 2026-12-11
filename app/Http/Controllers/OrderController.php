@@ -155,7 +155,6 @@ class OrderController extends Controller
             'notes' => ['nullable', 'string'],
 
             'discount_total' => ['nullable', 'numeric', 'min:0'],
-            'delivery_fee' => ['nullable', 'numeric', 'min:0'],
 
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
@@ -206,7 +205,6 @@ class OrderController extends Controller
             }
 
             $orderDiscount = (float) ($validated['discount_total'] ?? 0);
-            $deliveryFee = (float) ($validated['delivery_fee'] ?? 0);
 
             $totalDiscount = $itemsDiscount + $orderDiscount;
 
@@ -216,7 +214,8 @@ class OrderController extends Controller
                 ]);
             }
 
-            $grandTotal = $subtotal - $totalDiscount + $deliveryFee;
+            // Delivery is included in product pricing; courier cost is recorded on the shipment.
+            $grandTotal = $subtotal - $totalDiscount;
 
             // إنشاء رقم طلب فريد
             do {
@@ -255,7 +254,8 @@ class OrderController extends Controller
 
                 'subtotal' => $subtotal,
                 'discount_total' => $totalDiscount,
-                'delivery_fee' => $deliveryFee,
+                // Retained for legacy records; new orders do not charge delivery separately.
+                'delivery_fee' => 0,
                 'grand_total' => $grandTotal,
 
                 'notes' => $validated['notes'] ?? null,
