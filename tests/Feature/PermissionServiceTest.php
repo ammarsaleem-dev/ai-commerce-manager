@@ -1,9 +1,9 @@
 <?php
 
-use App\\Models\\Permission;
-use App\\Models\\Role;
-use App\\Models\\User;
-use App\\Services\\PermissionService;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
+use App\Services\PermissionService;
 
 function makePermissionServicePermission(): Permission
 {
