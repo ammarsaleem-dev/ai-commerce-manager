@@ -129,5 +129,6 @@
     "Delivery rate created successfully.": "تمت إضافة سعر التوصيل بنجاح.",
     "Delivery rate updated successfully.": "تم تحديث سعر التوصيل بنجاح.",
     "Province default": "سعر عام للمحافظة",
-    "A city-specific rate overrides the province default.": "السعر المحدد للمدينة يتقدم على السعر العام للمحافظة."
+    "A city-specific rate overrides the province default.": "السعر المحدد للمدينة يتقدم على السعر العام للمحافظة.",
+    "Leave empty to set a default price for the entire province.": "اترك الحقل فارغاً لتحديد سعر افتراضي لجميع مدن المحافظة."
 }
