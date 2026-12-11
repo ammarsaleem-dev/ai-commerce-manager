@@ -21,6 +21,8 @@ class Order extends Model
         'address',
         'currency',
         'subtotal',
+        'items_discount_total',
+        'order_discount_total',
         'discount_total',
         'delivery_fee',
         'grand_total',
@@ -32,6 +34,8 @@ class Order extends Model
     {
         return [
             'subtotal' => 'decimal:2',
+            'items_discount_total' => 'decimal:2',
+            'order_discount_total' => 'decimal:2',
             'discount_total' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'grand_total' => 'decimal:2',
