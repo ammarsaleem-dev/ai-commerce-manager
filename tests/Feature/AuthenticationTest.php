@@ -15,6 +15,45 @@ class AuthenticationTest extends TestCase
         $this->get(route('login'))->assertOk();
     }
 
+    public function test_guest_is_redirected_to_login_from_administration_pages(): void
+    {
+        $routes = [
+            'dashboard',
+            'products.index',
+            'suppliers.index',
+            'categories.index',
+            'customers.index',
+            'delivery-companies.index',
+            'delivery-rates.index',
+            'orders.index',
+        ];
+
+        foreach ($routes as $routeName) {
+            $this->get(route($routeName))
+                ->assertRedirect(route('login'));
+        }
+    }
+
+    public function test_authenticated_user_can_access_administration_pages(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk();
+
+        $this->get(route('products.index'))
+            ->assertOk();
+    }
+
+    public function test_guest_cannot_logout(): void
+    {
+        $this->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertGuest();
+    }
+
     public function test_user_can_login_with_username_and_password(): void
     {
         $user = User::factory()->create([
