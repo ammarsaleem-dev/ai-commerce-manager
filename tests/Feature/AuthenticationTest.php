@@ -112,16 +112,18 @@ class AuthenticationTest extends TestCase
         ]);
 
         for ($attempt = 1; $attempt <= 6; $attempt++) {
-            $this->post(route('login.store'), [
-                'username' => 'store_admin',
-                'password' => 'wrong-password',
-            ])->assertRedirect(route('login'));
+            $this->from(route('login'))
+                ->post(route('login.store'), [
+                    'username' => 'store_admin',
+                    'password' => 'wrong-password',
+                ])->assertRedirect(route('login'));
         }
 
-        $this->post(route('login.store'), [
-            'username' => 'store_admin',
-            'password' => 'wrong-password',
-        ])->assertTooManyRequests();
+        $this->from(route('login'))
+            ->post(route('login.store'), [
+                'username' => 'store_admin',
+                'password' => 'wrong-password',
+            ])->assertTooManyRequests();
 
         $this->assertGuest();
     }
