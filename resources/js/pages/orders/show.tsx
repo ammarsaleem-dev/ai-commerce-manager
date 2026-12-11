@@ -62,6 +62,97 @@ interface Order {
     shipments: Shipment[];
 }
 
+const shipmentNextStatuses: Record<string, string[]> = {
+    pending: ['picked_up', 'cancelled'],
+    picked_up: ['in_transit', 'delivery_failed', 'returned'],
+    in_transit: ['out_for_delivery', 'delivery_failed', 'returned'],
+    out_for_delivery: ['delivered', 'delivery_failed', 'returned'],
+    delivery_failed: ['out_for_delivery', 'returned', 'cancelled'],
+    delivered: [],
+    returned: [],
+    cancelled: [],
+};
+
+function ShipmentStatusEditor({ shipment }: { shipment: Shipment }) {
+    const { t } = useTranslation();
+    const availableStatuses = shipmentNextStatuses[shipment.status] ?? [];
+    const statusForm = useForm({
+        status: availableStatuses[0] ?? '',
+        notes: '',
+    });
+
+    const submitStatus = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        statusForm.patch(`/shipments/${shipment.id}/status`, {
+            preserveScroll: true,
+            onSuccess: () => statusForm.reset('notes'),
+        });
+    };
+
+    const labels: Record<string, string> = {
+        pending: 'Pending Pickup',
+        picked_up: 'Picked Up',
+        in_transit: 'In Transit',
+        out_for_delivery: 'Out for Delivery',
+        delivery_failed: 'Delivery Failed',
+        delivered: 'Delivered',
+        returned: 'Returned',
+        cancelled: 'Cancelled',
+    };
+
+    if (availableStatuses.length === 0) {
+        return (
+            <p className="mt-4 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:bg-gray-950 dark:text-gray-400">
+                {t('No further status changes allowed')}
+            </p>
+        );
+    }
+
+    return (
+        <form onSubmit={submitStatus} className="mt-4 space-y-3 border-t border-gray-100 pt-4 dark:border-gray-700">
+            <h3 className="text-sm font-semibold text-gray-900 dark:text-white">{t('Update Shipment Status')}</h3>
+            <div>
+                <label htmlFor={`shipment-status-${shipment.id}`} className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {t('New Status')}
+                </label>
+                <select
+                    id={`shipment-status-${shipment.id}`}
+                    value={statusForm.data.status}
+                    onChange={(event) => statusForm.setData('status', event.target.value)}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                >
+                    {availableStatuses.map((status) => (
+                        <option key={status} value={status}>{t(labels[status] ?? status)}</option>
+                    ))}
+                </select>
+                {statusForm.errors.status && <p className="mt-1 text-sm text-red-600">{statusForm.errors.status}</p>}
+            </div>
+            <div>
+                <label htmlFor={`shipment-notes-${shipment.id}`} className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {t('Status Notes')}
+                </label>
+                <textarea
+                    id={`shipment-notes-${shipment.id}`}
+                    value={statusForm.data.notes}
+                    onChange={(event) => statusForm.setData('notes', event.target.value)}
+                    rows={2}
+                    maxLength={2000}
+                    placeholder={t('Add an optional note about this status change')}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                />
+                {statusForm.errors.notes && <p className="mt-1 text-sm text-red-600">{statusForm.errors.notes}</p>}
+            </div>
+            <button
+                type="submit"
+                disabled={statusForm.processing || !statusForm.data.status}
+                className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+                {statusForm.processing ? t('Updating...') : t('Update Status')}
+            </button>
+        </form>
+    );
+}
+
 export default function OrderShow({ order }: { order: Order }) {
     const { t } = useTranslation();
     const nextStatuses: Record<string, string[]> = {
@@ -214,6 +305,7 @@ export default function OrderShow({ order }: { order: Order }) {
                                         </ol>
                                     </div>
                                 )}
+                                <ShipmentStatusEditor key={`${shipment.id}-${shipment.status}`} shipment={shipment} />
                             </div>
                         ))}
                     </div>
