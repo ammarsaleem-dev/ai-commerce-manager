@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use App\\Models\\User;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Tests\\TestCase;
 
 class AuthenticationTest extends TestCase
 {
@@ -69,6 +69,23 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_session_id_is_regenerated_after_login(): void
+    {
+        User::factory()->create([
+            'username' => 'store_admin',
+            'password' => 'secret-password',
+        ]);
+
+        $oldSessionId = $this->app['session']->driver()->getId();
+
+        $this->post(route('login.store'), [
+            'username' => 'store_admin',
+            'password' => 'secret-password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertNotSame($oldSessionId, $this->app['session']->driver()->getId());
+    }
+
     public function test_invalid_credentials_are_rejected(): void
     {
         User::factory()->create([
@@ -87,6 +104,28 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_login_is_rate_limited_after_six_attempts(): void
+    {
+        User::factory()->create([
+            'username' => 'store_admin',
+            'password' => 'secret-password',
+        ]);
+
+        for ($attempt = 1; $attempt <= 6; $attempt++) {
+            $this->post(route('login.store'), [
+                'username' => 'store_admin',
+                'password' => 'wrong-password',
+            ])->assertRedirect(route('login'));
+        }
+
+        $this->post(route('login.store'), [
+            'username' => 'store_admin',
+            'password' => 'wrong-password',
+        ])->assertTooManyRequests();
+
+        $this->assertGuest();
+    }
+
     public function test_authenticated_user_can_logout(): void
     {
         $user = User::factory()->create();
@@ -95,6 +134,21 @@ class AuthenticationTest extends TestCase
             ->post(route('logout'))
             ->assertRedirect(route('login'));
 
+        $this->assertGuest();
+    }
+
+    public function test_session_id_is_regenerated_after_logout(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user);
+
+        $oldSessionId = $this->app['session']->driver()->getId();
+
+        $this->post(route('logout'))
+            ->assertRedirect(route('login'));
+
+        $this->assertNotSame($oldSessionId, $this->app['session']->driver()->getId());
         $this->assertGuest();
     }
 }
