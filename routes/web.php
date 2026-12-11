@@ -14,6 +14,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [\\App\\Http\\Controllers\\Auth\\LoginController::class, 'create'])
+        ->name('login');
+
+    Route::post('/login', [\\App\\Http\\Controllers\\Auth\\LoginController::class, 'store'])
+        ->middleware('throttle:6,1')
+        ->name('login.store');
+});
+
+Route::post('/logout', [\\App\\Http\\Controllers\\Auth\\LoginController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
+
 Route::post('/language/{locale}', function (Request $request, string $locale) {
     abort_unless(in_array($locale, ['ar', 'en'], true), 404);
 
