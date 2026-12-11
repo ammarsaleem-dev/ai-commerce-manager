@@ -2,6 +2,11 @@
 
 use App\Models\DeliveryCompany;
 use App\Models\DeliveryRate;
+use App\Models\User;
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
+
 
 test('it creates province-wide and city-specific delivery rates', function () {
     $company = DeliveryCompany::create([
