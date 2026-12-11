@@ -1805,3 +1805,60 @@ php artisan test --filter=DeliveryRateTest
 \`\`\`
 
 ثم يختبر صفحة \`http://localhost:8000/delivery-rates\` بإضافة سعر عام للمحافظة وسعر خاص لمدينة وتعديلهما. إذا ظهرت أخطاء، اطلب نص الخطأ كاملاً وعالجها قبل الانتقال إلى خطوة إنشاء الشحنات.
+
+---
+
+# 25. تأسيس قاعدة بيانات الشحنات (2026-12-11)
+
+**الحالة: تمت إضافة Migrations وModels والعلاقات إلى GitHub؛ بانتظار سحب التغييرات وتشغيل Migrations والاختبارات الأولية محلياً.**
+
+## الجداول المنشأة
+
+- `shipments`: يرتبط بالطلب وشركة التوصيل، ويرتبط اختيارياً بسعر التوصيل، ويحفظ رقم التتبع والحالة ونسخة بيانات المستلم والعنوان ومبلغ COD وأجرة الشحن والملاحظات ومنشئ السجل.
+- `shipment_status_histories`: يحفظ الحالة السابقة والجديدة والملاحظات والمستخدم الذي غيّر الحالة.
+- `shipment_attempts`: يحفظ رقم المحاولة ووقتها ونتيجتها وسبب الفشل والملاحظات ومنشئ السجل.
+
+## Models والعلاقات
+
+- `Shipment` مع علاقات الطلب وشركة التوصيل وسعر التوصيل وسجل الحالات والمحاولات والمنشئ.
+- `ShipmentStatusHistory` مع الشحنة والمستخدم الذي غيّر الحالة.
+- `ShipmentAttempt` مع الشحنة ومنشئ المحاولة.
+- تمت إضافة `Order::shipments()` و`DeliveryCompany::shipments()` و`DeliveryRate::shipments()`.
+
+## قرارات سلامة البيانات
+
+- يمكن أن يحتوي الطلب على عدة شحنات.
+- لا يسمح بحذف الطلب أو شركة التوصيل المرتبطة بشحنة.
+- حذف الشحنة يحذف سجل حالاتها ومحاولاتها التابعة؛ لا توجد حالياً واجهة حذف للشحنات.
+- حذف سعر التوصيل لا يحذف الشحنة؛ يصبح مرجع السعر فارغاً، بينما تبقى أجرة الشحن المحفوظة داخل الشحنة كما هي.
+- الحقول المالية Decimal(15,2) لتتوافق مع مبالغ الطلبات.
+- الحالة الابتدائية للشحنة `pending`.
+- لم تنفذ بعد واجهات CRUD أو إنشاء الشحنة أو انتقالات الحالات أو منطق تسجيل المحاولات.
+
+## الملفات المضافة
+
+- `database/migrations/2026_12_11_020000_create_shipments_table.php`
+- `database/migrations/2026_12_11_020001_create_shipment_status_histories_table.php`
+- `database/migrations/2026_12_11_020002_create_shipment_attempts_table.php`
+- `app/Models/Shipment.php`
+- `app/Models/ShipmentStatusHistory.php`
+- `app/Models/ShipmentAttempt.php`
+
+## الملفات المعدلة
+
+- `app/Models/Order.php`
+- `app/Models/DeliveryCompany.php`
+- `app/Models/DeliveryRate.php`
+
+## الخطوة التالية
+
+على المستخدم تنفيذ:
+
+```bash
+cd /home/ammar/Projects2/ai-commerce-manager
+git pull
+php artisan migrate
+php artisan test
+```
+
+لا تستخدم `migrate:fresh` أو `migrate:refresh`. بعد نجاح الترحيلات والاختبارات نتابع إلى الخطوة التالية: منطق إنشاء الشحنة من طلب موجود وحفظ snapshots واختيار أجرة التوصيل.
