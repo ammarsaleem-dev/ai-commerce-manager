@@ -159,7 +159,6 @@ class OrderController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
             'items.*.quantity' => ['required', 'numeric', 'gt:0'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
             'items.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -176,10 +175,14 @@ class OrderController extends Controller
             $orderItems = [];
 
             foreach ($validated['items'] as $item) {
-                $product = Product::findOrFail($item['product_id']);
+                $product = Product::query()
+                    ->whereKey($item['product_id'])
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
                 $quantity = (float) $item['quantity'];
-                $unitPrice = (float) $item['unit_price'];
+                // Always use the current database price; never trust the client value.
+                $unitPrice = (float) $product->selling_price;
                 $discount = (float) ($item['discount_amount'] ?? 0);
 
                 $grossTotal = $quantity * $unitPrice;
