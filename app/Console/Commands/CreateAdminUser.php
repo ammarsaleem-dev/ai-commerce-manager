@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Illuminate\Console\Command;
-use Laravel\Prompts\password;
-use Laravel\Prompts\text;
+use function Laravel\Prompts\password;
+use function Laravel\Prompts\text;
 
 class CreateAdminUser extends Command
 {
