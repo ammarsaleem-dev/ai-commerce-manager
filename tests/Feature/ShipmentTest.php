@@ -138,3 +138,89 @@ test('it rejects inactive delivery companies', function () {
 
     expect(ShipmentStatusHistory::query()->count())->toBe(0);
 });
+
+
+test('it updates a shipment status and records its history', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Status Test Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'picked_up',
+        'notes' => 'استلمت شركة التوصيل الشحنة.',
+    ])->assertRedirect(route('orders.show', $order));
+
+    expect($shipment->fresh()->status)->toBe('picked_up');
+
+    $this->assertDatabaseHas('shipment_status_histories', [
+        'shipment_id' => $shipment->id,
+        'from_status' => 'pending',
+        'to_status' => 'picked_up',
+        'notes' => 'استلمت شركة التوصيل الشحنة.',
+    ]);
+});
+
+test('it rejects a shipment status transition that is not allowed', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Invalid Transition Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ]);
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $response = $this->from(route('orders.show', $order))
+        ->patch(route('shipments.status.update', $shipment), [
+            'status' => 'delivered',
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('status');
+
+    expect($shipment->fresh()->status)->toBe('pending')
+        ->and($shipment->statusHistories()->count())->toBe(1);
+});
+
+test('it does not allow changing a terminal shipment status', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Terminal Status Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ]);
+
+    $shipment = Shipment::query()->firstOrFail();
+    $shipment->update(['status' => 'delivered']);
+
+    $response = $this->from(route('orders.show', $order))
+        ->patch(route('shipments.status.update', $shipment), [
+            'status' => 'out_for_delivery',
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('status');
+
+    expect($shipment->fresh()->status)->toBe('delivered')
+        ->and($shipment->statusHistories()->count())->toBe(1);
+});
