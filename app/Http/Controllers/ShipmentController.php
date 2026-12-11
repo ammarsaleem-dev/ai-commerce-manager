@@ -17,6 +17,17 @@ use Inertia\Inertia;
 
 class ShipmentController extends Controller
 {
+    private const STATUS_TRANSITIONS = [
+        'pending' => ['picked_up', 'cancelled'],
+        'picked_up' => ['in_transit', 'delivery_failed', 'returned'],
+        'in_transit' => ['out_for_delivery', 'delivery_failed', 'returned'],
+        'out_for_delivery' => ['delivered', 'delivery_failed', 'returned'],
+        'delivery_failed' => ['out_for_delivery', 'returned', 'cancelled'],
+        'delivered' => [],
+        'returned' => [],
+        'cancelled' => [],
+    ];
+
     public function create(Order $order): Response
     {
         $deliveryCompanies = DeliveryCompany::query()
@@ -119,5 +130,45 @@ class ShipmentController extends Controller
         return redirect()
             ->route('orders.show', $order)
             ->with('success', 'Shipment created successfully.');
+    }
+
+    public function updateStatus(Request $request, Shipment $shipment): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', 'string', Rule::in(array_keys(self::STATUS_TRANSITIONS))],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        DB::transaction(function () use ($shipment, $validated) {
+            $lockedShipment = Shipment::query()
+                ->lockForUpdate()
+                ->findOrFail($shipment->id);
+
+            $allowedTransitions = self::STATUS_TRANSITIONS[$lockedShipment->status] ?? [];
+
+            if (! in_array($validated['status'], $allowedTransitions, true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'انتقال حالة الشحنة غير مسموح من الحالة الحالية.',
+                ]);
+            }
+
+            $previousStatus = $lockedShipment->status;
+
+            $lockedShipment->update([
+                'status' => $validated['status'],
+            ]);
+
+            ShipmentStatusHistory::create([
+                'shipment_id' => $lockedShipment->id,
+                'from_status' => $previousStatus,
+                'to_status' => $validated['status'],
+                'notes' => $validated['notes'] ?? null,
+                'changed_by' => auth()->id(),
+            ]);
+        });
+
+        return redirect()
+            ->route('orders.show', $shipment->order_id)
+            ->with('success', 'Shipment status updated successfully.');
     }
 }
