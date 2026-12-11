@@ -5,6 +5,11 @@ use App\Models\DeliveryRate;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Models\ShipmentStatusHistory;
+use App\Models\User;
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
+
 
 function makeShipmentTestOrder(): Order
 {
