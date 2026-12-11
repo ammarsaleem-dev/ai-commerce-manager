@@ -96,8 +96,8 @@ function ShipmentStatusEditor({ shipment }: { shipment: Shipment }) {
         out_for_delivery: 'Out for Delivery',
         delivery_failed: 'Delivery Failed',
         delivered: 'Delivered',
-        returned: 'Returned',
-        cancelled: 'Cancelled',
+        returned: 'Shipment Returned',
+        cancelled: 'Shipment Cancelled',
     };
 
     if (availableStatuses.length === 0) {
