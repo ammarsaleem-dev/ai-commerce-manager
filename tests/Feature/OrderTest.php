@@ -32,7 +32,8 @@ test('it creates an order with calculated totals and an initial status history',
             [
                 'product_id' => $product->id,
                 'quantity' => 2,
-                'unit_price' => 15000,
+                // A forged client price must be ignored in favor of products.selling_price.
+                'unit_price' => 99999,
                 'discount_amount' => 2000,
             ],
         ],
@@ -58,6 +59,7 @@ test('it creates an order with calculated totals and an initial status history',
         'product_id' => $product->id,
         'product_name' => 'Test Product',
         'quantity' => 2,
+        'unit_price' => 15000,
         'line_total' => 28000,
     ]);
 
