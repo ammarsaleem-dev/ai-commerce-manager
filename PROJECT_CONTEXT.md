@@ -1708,21 +1708,21 @@ npm run build
   - `delivery_company_id` يستخدم `restrictOnDelete()` للحفاظ على الأسعار المرتبطة بالشركة.
 
 - `app/Models/DeliveryRate.php`
-  - Model داخل namespace `App\\Models`.
+  - Model داخل namespace `App\Models`.
   - fillable: الشركة والمحافظة والمدينة والأجرة والحالة.
   - casts: `fee` integer و`is_active` boolean.
   - علاقة `deliveryCompany(): BelongsTo`.
 
 - `app/Models/DeliveryCompany.php`
   - علاقة `rates(): HasMany` مع `DeliveryRate::class`.
-  - كلا الـ Models ضمن `App\\Models`، لذلك لا يحتاج DeliveryCompany إلى import منفصل لـ DeliveryRate.
+  - كلا الـ Models ضمن `App\Models`، لذلك لا يحتاج DeliveryCompany إلى import منفصل لـ DeliveryRate.
 
 ## تصحيحات Namespace المعتمدة
 
 - عولجت مشكلة كتابة backslashes مضاعفة في namespace declarations وuse statements في ملفات DeliveryRate وDeliveryCompany والـ Migration.
-- أزيل السطر غير الصحيح `use App\\DeliveryRate;` من `app/Models/DeliveryCompany.php`؛ لأن DeliveryRate في namespace نفسه `App\\Models`.
+- أزيل السطر غير الصحيح `use App\DeliveryRate;` من `app/Models/DeliveryCompany.php`؛ لأن DeliveryRate في namespace نفسه `App\Models`.
 - Commit إزالة الاستيراد غير الصحيح: `0077a4bf0fd71f0cadb5446203ddd44614b671b8`.
-- يجب المحافظة على صيغة PHP الطبيعية ذات backslash واحد في ملفات المصدر، مثل `use Illuminate\\Database\\Eloquent\\Model;`.
+- يجب المحافظة على صيغة PHP الطبيعية ذات backslash واحد في ملفات المصدر، مثل `use Illuminate\Database\Eloquent\Model;`.
 
 ## قرار التسعير المعتمد
 
