@@ -1685,3 +1685,8 @@ npm run build
 - تجربة تبديل اللغة إلى الإنجليزية ثم العربية.
 
 لا تبدأ وحدة أسعار التوصيل قبل تأكيد نجاح البناء والمعاينة. لا يوجد حالياً حذف لشركات التوصيل؛ تعطيل الشركة هو الأسلوب الآمن للحفاظ على ارتباط الشحنات التاريخية بها.
+
+## Latest UI consistency fix (2026-12-11)
+- Standardized Edit action buttons across Categories, Customers, Delivery Companies, Products, and Suppliers index pages.
+- Explicit hover background and text colors now prevent the label from becoming white/invisible; keyboard focus and dark-mode states are also defined.
+- Next local verification: `git pull` then `npm run build`, and hover over Edit buttons in all five modules.
