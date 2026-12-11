@@ -1,6 +1,6 @@
-# AI Commerce Manager — Project Context
+# AI Commerce Manager — ملف سياق المشروع
 
-> آخر تحديث: 2026-12-11 (إضافة أساس تسعير شركات التوصيل وتصحيح namespace declarations)  
+> آخر تحديث: 2026-12-11 (تحديث وحدة الشحنات وتوحيد المصطلحات التقنية)  
 > الغرض: هذا الملف هو المرجع الأساسي لاستعادة سياق المشروع ومتابعة العمل في محادثات ChatGPT الجديدة.
 
 ---
@@ -109,7 +109,7 @@ Laravel هو المسؤول عن:
 
 # 3. التقنيات وبيئة التطوير
 
-## Stack
+## التقنيات المعتمدة (Tech Stack)
 
 | التقنية | الإصدار |
 |---|---|
@@ -1686,10 +1686,10 @@ npm run build
 
 لا تبدأ وحدة أسعار التوصيل قبل تأكيد نجاح البناء والمعاينة. لا يوجد حالياً حذف لشركات التوصيل؛ تعطيل الشركة هو الأسلوب الآمن للحفاظ على ارتباط الشحنات التاريخية بها.
 
-## Latest UI consistency fix (2026-12-11)
-- Standardized Edit action buttons across Categories, Customers, Delivery Companies, Products, and Suppliers index pages.
-- Explicit hover background and text colors now prevent the label from becoming white/invisible; keyboard focus and dark-mode states are also defined.
-- Next local verification: `git pull` then `npm run build`, and hover over Edit buttons in all five modules.
+## توحيد تصميم أزرار التعديل (2026-12-11)
+- تم توحيد تصميم أزرار التعديل (Edit) في صفحات الفهرس الخاصة بالتصنيفات والعملاء وشركات التوصيل والمنتجات والموردين.
+- تمت إضافة ألوان واضحة للخلفية والنص عند مرور المؤشر (Hover)، لمنع اختفاء النص أو تحوله إلى اللون الأبيض، مع دعم حالات التركيز بلوحة المفاتيح والوضع الداكن (Dark Mode).
+- التحقق المحلي التالي: تنفيذ `git pull` ثم `npm run build`، وبعدها معاينة أزرار التعديل في الوحدات الخمس.
 
 
 ---
@@ -1905,21 +1905,68 @@ php artisan test --filter=ShipmentTest
 
 ثم أرسل النتيجة. لا تنتقل إلى واجهة React قبل نجاح اختبارات هذه الخطوة.
 
-### Shipment test route correction (2026-12-11)
-- The first local run of `php artisan test --filter=ShipmentTest` failed before assertions because `routes/web.php` did not actually contain the shipment POST route, despite the controller being present.
-- Added `POST /orders/{order}/shipments` named `shipments.store`.
-- The test file had stale expectations for a not-yet-built `shipments.create` page. Updated validation-failure tests to originate from and redirect to the existing `orders.show` route. A dedicated shipment-create page/GET route will be added later with the React UI.
-- GitHub commits: route registration `9008b0505b283283f2850667725ef96571f73131`; test redirect alignment `33bc2ae65edc0ca54296bd4a348b23b1ce9361cc`.
+### تصحيح مسارات اختبارات الشحنات (2026-12-11)
+- فشل التشغيل المحلي الأول للأمر `php artisan test --filter=ShipmentTest` قبل الوصول إلى Assertions؛ لأن ملف `routes/web.php` لم يكن يحتوي فعلياً على مسار POST الخاص بإنشاء الشحنة، رغم وجود الـ Controller.
+- تمت إضافة المسار `POST /orders/{order}/shipments` بالاسم `shipments.store`.
+- احتوى ملف الاختبارات على توقعات قديمة تشير إلى صفحة `shipments.create` التي لم تكن قد أُنشئت حينها. تم تعديل اختبارات فشل التحقق لتبدأ من المسار الموجود `orders.show` وتعود إليه. أُضيف مسار GET وصفحة إنشاء الشحنة لاحقاً بالتزامن مع واجهة React.
+- معرّفات Commits على GitHub: إضافة المسار `9008b0505b283283f2850667725ef96571f73131`، وتصحيح وجهة إعادة التوجيه في الاختبارات `33bc2ae65edc0ca54296bd4a348b23b1ce9361cc`.
 - Next action: user pulls latest changes and reruns `php artisan test --filter=ShipmentTest`. Do not begin shipment UI until these tests pass.
 
-- Follow-up correction: the inactive-company test still contained one stale `route('shipments.create')` assertion (line 136); it now asserts redirect to the existing `orders.show` route, matching its `from()` origin and current controller behavior. Controller intentionally has no `create()` method yet; that will be introduced with the shipment form UI.
+- تصحيح لاحق: بقي في اختبار الشركة غير النشطة Assertion واحد يستخدم `route('shipments.create')` (السطر 136). تم تغييره ليختبر إعادة التوجيه إلى المسار الموجود `orders.show`، بما يتوافق مع `from()` وسلوك الـ Controller آنذاك. لم تكن دالة `create()` موجودة في تلك المرحلة، ثم أُضيفت لاحقاً عند تنفيذ نموذج الشحنة.
 - Test correction commit: 2fed075ab64c33edeeff4b9a74e3c5df4e006578.
 
-### Shipment creation UI (2026-12-11)
-- Added `ShipmentController::create(Order $order)` to provide the selected order, active delivery companies, and active delivery rates matching the order province (city-specific and province-default).
-- Added GET `/orders/{order}/shipments/create` named `shipments.create`.
-- Added React page `resources/js/pages/shipments/create.tsx`: displays recipient/order address snapshot, active carrier selection, tracking number, COD amount defaulted to order grand total, rate-based shipping fee or manual fee when no matching rate exists, and notes.
-- Updated `OrderController::show` to eager-load shipments, carrier names, and shipment status history. Updated `resources/js/pages/orders/show.tsx` to list each shipment, status, tracking, COD, shipping fee, creation time, and status history, with a create-shipment action.
-- Added Arabic and English translations for the shipment UI.
-- Next: user pulls changes and runs `npm run build`; then checks the order details page and creates a test shipment in the browser. Do not implement shipment status transitions or delivery attempts until user confirms this UI works.
-- Corrected the shipment form rate lookup to retain the empty-city province-default rate alongside the order's city-specific rate; PHP `array_filter` would otherwise remove the empty string and hide province-wide rates from the form. Fix commit: `b7909d08566858ec69e5bc3efb67cc43c35aa2b6`.
+### تنفيذ واجهة إنشاء الشحنة (2026-12-11)
+- أُضيفت الدالة `ShipmentController::create(Order $order)` لتوفير بيانات الطلب المحدد، وشركات التوصيل النشطة، وأسعار التوصيل النشطة المطابقة لمحافظة الطلب، سواء السعر الخاص بالمدينة أو السعر العام للمحافظة.
+- أُضيف مسار GET `/orders/{order}/shipments/create` بالاسم `shipments.create`.
+- أُضيفت صفحة React في `resources/js/pages/shipments/create.tsx`. تعرض بيانات المستلم وعنوان الطلب المحفوظة كنسخة ثابتة (Snapshot)، وتتيح اختيار شركة توصيل نشطة، وإدخال رقم التتبع، وتحديد مبلغ التحصيل عند التسليم (COD) الذي يبدأ بإجمالي الطلب، وتحديد أجرة الشحن من جدول الأسعار أو إدخالها يدوياً عند عدم وجود سعر مطابق، مع حقل للملاحظات.
+- تم تحديث `OrderController::show` لتحميل الشحنات مسبقاً (Eager Loading) مع أسماء شركات التوصيل وسجل حالات الشحنة. كما تم تحديث `resources/js/pages/orders/show.tsx` لعرض الشحنات وحالاتها وأرقام التتبع ومبالغ COD وأجور الشحن وتواريخ الإنشاء وسجل الحالات، مع زر لإنشاء شحنة جديدة.
+- أُضيفت مفاتيح الترجمة العربية والإنجليزية الخاصة بواجهة الشحنات.
+- الخطوة التالية: يسحب المستخدم التحديثات عبر `git pull` ثم يشغّل `npm run build`، وبعدها يعاين صفحة تفاصيل الطلب وينشئ شحنة تجريبية من المتصفح. لا تبدأ تنفيذ انتقالات حالات الشحنة أو محاولات التسليم قبل تأكيد المستخدم أن الواجهة تعمل.
+- تم تصحيح استعلام أسعار التوصيل في نموذج الشحنة ليُبقي السعر العام للمحافظة (حيث تكون قيمة المدينة فارغة) إلى جانب السعر الخاص بمدينة الطلب. استخدام PHP `array_filter` كان سيحذف النص الفارغ، وبالتالي يخفي سعر المحافظة العام من النموذج. معرّف Commit الإصلاح: `b7909d08566858ec69e5bc3efb67cc43c35aa2b6`.
+
+---
+
+# 27. أسلوب كتابة وتوثيق المشروع
+
+اعتمدت العربية لغةً أساسية لجميع الشروحات والتوثيق وملف سياق المشروع، مع الإبقاء على المصطلحات الإنجليزية عند الحاجة التقنية أو عندما يكون الاسم الإنجليزي هو الأكثر دقة وشيوعاً.
+
+## قواعد المصطلحات
+
+- يُكتب الشرح بالعربية الواضحة والمنظمة.
+- يُذكر المصطلح العربي أولاً، ثم المقابل الإنجليزي بين قوسين عند أول ظهور، مثل: واجهة برمجة التطبيقات (API)، وعمليات الترحيل (Migrations)، والتحقق من البيانات (Validation).
+- تُحفظ أسماء التقنيات والأطر والمكتبات كما هي: Laravel, React, Inertia.js, Tailwind CSS, MySQL, PHP, TypeScript, GitHub.
+- تُحفظ أسماء الملفات والمسارات والجداول والأعمدة والدوال والـ Classes والـ Routes وأوامر Terminal كما هي دون ترجمة أو تعديل.
+- تُحفظ أسماء الحالات والقيم المخزنة في قاعدة البيانات كما هي، مثل `pending` و`delivered`، مع شرح معناها بالعربية.
+- تُترك رسائل الأخطاء والنصوص البرمجية الأصلية باللغة الإنجليزية عندما تكون مطلوبة للتشخيص أو النسخ والتنفيذ.
+- تُستخدم عناوين عربية موحدة، مع إضافة المصطلح الإنجليزي عند الحاجة فقط، وتُتجنب الفقرات الإنجليزية التي لا تضيف قيمة تقنية.
+- يجب أن يظل التوثيق دقيقاً: لا تُغيّر حالة ميزة أو نتيجة اختبار أو قرار سابق لمجرد تحسين الصياغة.
+
+## المصطلحات المعتمدة
+
+| المصطلح | المقابل العربي المستخدم |
+|---|---|
+| Backend | الواجهة الخلفية |
+| Frontend | الواجهة الأمامية |
+| CRUD | عمليات الإنشاء والعرض والتعديل والحذف |
+| Migration | ملف ترحيل قاعدة البيانات |
+| Model | النموذج |
+| Controller | المتحكم |
+| Route | المسار |
+| Middleware | البرمجية الوسيطة |
+| Validation | التحقق من صحة البيانات |
+| Authentication | المصادقة |
+| Authorization | التفويض والصلاحيات |
+| Relationship | العلاقة بين النماذج |
+| Eager Loading | التحميل المسبق للعلاقات |
+| Snapshot | نسخة ثابتة من البيانات وقت تنفيذ العملية |
+| Pagination | تقسيم النتائج إلى صفحات |
+| Feature Test | اختبار وظيفي |
+| Build | عملية بناء الواجهة والتحقق من ملفاتها |
+| Commit | تسجيل مجموعة تغييرات في Git |
+| Pull | سحب آخر التحديثات من المستودع |
+| Push | رفع التغييرات إلى المستودع |
+| COD | الدفع عند الاستلام |
+| RTL / LTR | اتجاه الكتابة من اليمين لليسار / من اليسار لليمين |
+| MVP | الحد الأدنى القابل للاستخدام من المنتج |
+
+هذه القواعد تنطبق على التوثيق المستقبلي، مع الحفاظ على المحتوى التاريخي والقرارات التقنية كما هي.
