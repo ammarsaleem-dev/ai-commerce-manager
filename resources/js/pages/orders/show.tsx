@@ -52,6 +52,8 @@ interface Order {
     channel: string;
     status: string;
     subtotal: string;
+    items_discount_total: string;
+    order_discount_total: string;
     discount_total: string;
     delivery_fee: string;
     grand_total: string;
@@ -256,7 +258,8 @@ export default function OrderShow({ order }: { order: Order }) {
                 </div>
                 <div className="ms-auto mt-6 max-w-sm space-y-3 text-sm">
                     <div className="flex justify-between"><span className="text-gray-500">{t('Subtotal')}</span><span>{money(order.subtotal)}</span></div>
-                    <div className="flex justify-between"><span className="text-gray-500">{t('Items Discount')}</span><span>{money(order.discount_total)}</span></div>
+                    <div className="flex justify-between"><span className="text-gray-500">{t('Items Discount')}</span><span>{money(order.items_discount_total ?? order.discount_total)}</span></div>
+                    <div className="flex justify-between"><span className="text-gray-500">{t('Order Discount')}</span><span>{money(order.order_discount_total ?? 0)}</span></div>
                     {Number(order.delivery_fee) > 0 && <div className="flex justify-between"><span className="text-gray-500">{t('Delivery Fee')}</span><span>{money(order.delivery_fee)}</span></div>}
                     <div className="flex justify-between border-t border-gray-200 pt-3 text-lg font-bold dark:border-gray-700"><span>{t('Grand Total')}</span><span className="text-blue-600 dark:text-blue-400">{money(order.grand_total)}</span></div>
                 </div>
