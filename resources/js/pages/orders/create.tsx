@@ -38,7 +38,6 @@ interface OrderFormData {
     channel: string;
     notes: string;
     discount_total: number;
-    delivery_fee: number;
     items: OrderItem[];
 }
 
@@ -66,7 +65,6 @@ export default function OrderCreate({ customers, products }: Props) {
             channel: 'manual',
             notes: '',
             discount_total: 0,
-            delivery_fee: 0,
             items: [
                 {
                     product_id: '',
@@ -98,8 +96,7 @@ export default function OrderCreate({ customers, products }: Props) {
 
     const totalDiscount = itemsDiscount + data.discount_total;
 
-    const grandTotal =
-        subtotal - totalDiscount + data.delivery_fee;
+    const grandTotal = subtotal - totalDiscount;
 
     const handleCustomerChange = (customerId: string) => {
         const customer = customers.find(
@@ -457,25 +454,6 @@ export default function OrderCreate({ customers, products }: Props) {
                             </select>
                         </div>
 
-                        <div>
-                            <label className={labelClass}>
-                                {t('Delivery Fee')}
-                            </label>
-
-                            <input
-                                type="number"
-                                min="0"
-                                value={data.delivery_fee}
-                                onChange={(e) =>
-                                    setData(
-                                        'delivery_fee',
-                                        Number(e.target.value),
-                                    )
-                                }
-                                className={inputClass}
-                            />
-                        </div>
-
                     </div>
                 </div>
 
@@ -712,11 +690,6 @@ export default function OrderCreate({ customers, products }: Props) {
                                     }
                                     className={inputClass}
                                 />
-                            </div>
-
-                            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-300">
-                                <span>{t('Delivery Fee')}</span>
-                                <span>{formatPrice(data.delivery_fee)}</span>
                             </div>
 
                             <div className="border-t border-gray-200 pt-4 dark:border-gray-700">
