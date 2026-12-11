@@ -158,5 +158,12 @@
     "Update Shipment Status": "تحديث حالة الشحنة",
     "Shipment status updated successfully.": "تم تحديث حالة الشحنة بنجاح.",
     "Shipment Returned": "تم إرجاع الشحنة",
-    "Shipment Cancelled": "تم إلغاء الشحنة"
+    "Shipment Cancelled": "تم إلغاء الشحنة",
+    "Sign in to your account": "سجّل الدخول إلى حسابك",
+    "Username": "اسم المستخدم",
+    "Password": "كلمة المرور",
+    "Remember me": "تذكرني",
+    "Login": "تسجيل الدخول",
+    "Signing in...": "جارٍ تسجيل الدخول...",
+    "Invalid username or password.": "اسم المستخدم أو كلمة المرور غير صحيحة."
 }
