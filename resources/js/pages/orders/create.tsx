@@ -37,7 +37,7 @@ interface OrderFormData {
     address: string;
     channel: string;
     notes: string;
-    discount_total: number;
+    order_discount_total: number;
     items: OrderItem[];
 }
 
@@ -64,7 +64,7 @@ export default function OrderCreate({ customers, products }: Props) {
             address: '',
             channel: 'manual',
             notes: '',
-            discount_total: 0,
+            order_discount_total: 0,
             items: [
                 {
                     product_id: '',
@@ -94,7 +94,7 @@ export default function OrderCreate({ customers, products }: Props) {
         0,
     );
 
-    const totalDiscount = itemsDiscount + data.discount_total;
+    const totalDiscount = itemsDiscount + data.order_discount_total;
 
     const grandTotal = subtotal - totalDiscount;
 
@@ -681,15 +681,20 @@ export default function OrderCreate({ customers, products }: Props) {
                                     type="number"
                                     min="0"
                                     step="0.01"
-                                    value={data.discount_total}
+                                    value={data.order_discount_total}
                                     onChange={(e) =>
                                         setData(
-                                            'discount_total',
+                                            'order_discount_total',
                                             Number(e.target.value),
                                         )
                                     }
                                     className={inputClass}
                                 />
+                                {errors.order_discount_total && (
+                                    <p className="mt-1 text-sm text-red-600">
+                                        {errors.order_discount_total}
+                                    </p>
+                                )}
                             </div>
 
                             <div className="border-t border-gray-200 pt-4 dark:border-gray-700">
