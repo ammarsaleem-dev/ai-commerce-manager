@@ -154,5 +154,7 @@
     "In Transit": "In Transit",
     "Out for Delivery": "Out for Delivery",
     "Delivery Failed": "Delivery Failed",
-    "Delivered": "Delivered"
+    "Delivered": "Delivered",
+    "Update Shipment Status": "Update Shipment Status",
+    "Shipment status updated successfully.": "Shipment status updated successfully."
 }
