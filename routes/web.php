@@ -46,6 +46,18 @@ Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
 Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])
     ->name('suppliers.update');
 
+// Delivery Companies
+Route::get('/delivery-companies', [DeliveryCompanyController::class, 'index'])
+    ->name('delivery-companies.index');
+Route::get('/delivery-companies/create', [DeliveryCompanyController::class, 'create'])
+    ->name('delivery-companies.create');
+Route::post('/delivery-companies', [DeliveryCompanyController::class, 'store'])
+    ->name('delivery-companies.store');
+Route::get('/delivery-companies/{deliveryCompany}/edit', [DeliveryCompanyController::class, 'edit'])
+    ->name('delivery-companies.edit');
+Route::put('/delivery-companies/{deliveryCompany}', [DeliveryCompanyController::class, 'update'])
+    ->name('delivery-companies.update');
+
 // Categories
 Route::get('/categories', [CategoryController::class, 'index'])
     ->name('categories.index');
