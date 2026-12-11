@@ -59,6 +59,18 @@ Route::get('/delivery-companies/{deliveryCompany}/edit', [DeliveryCompanyControl
 Route::put('/delivery-companies/{deliveryCompany}', [DeliveryCompanyController::class, 'update'])
     ->name('delivery-companies.update');
 
+// Delivery Rates
+Route::get('/delivery-rates', [DeliveryRateController::class, 'index'])
+    ->name('delivery-rates.index');
+Route::get('/delivery-rates/create', [DeliveryRateController::class, 'create'])
+    ->name('delivery-rates.create');
+Route::post('/delivery-rates', [DeliveryRateController::class, 'store'])
+    ->name('delivery-rates.store');
+Route::get('/delivery-rates/{deliveryRate}/edit', [DeliveryRateController::class, 'edit'])
+    ->name('delivery-rates.edit');
+Route::put('/delivery-rates/{deliveryRate}', [DeliveryRateController::class, 'update'])
+    ->name('delivery-rates.update');
+
 // Categories
 Route::get('/categories', [CategoryController::class, 'index'])
     ->name('categories.index');
