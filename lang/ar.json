@@ -67,8 +67,8 @@
     "Ready to Ship": "جاهز للشحن",
     "Shipped": "تم الشحن",
     "Completed": "مكتمل",
-    "Cancelled": "ملغي",
-    "Returned": "مرتجع",
+    "Cancelled": "ملغاة",
+    "Returned": "تم إرجاع الشحنة",
     "Manual": "يدوي",
     "Online Store": "المتجر الإلكتروني",
     "Order created successfully": "تم إنشاء الطلب بنجاح",
@@ -154,5 +154,7 @@
     "In Transit": "قيد النقل",
     "Out for Delivery": "خرجت للتسليم",
     "Delivery Failed": "تعذر التسليم",
-    "Delivered": "تم التسليم"
+    "Delivered": "تم التسليم",
+    "Update Shipment Status": "تحديث حالة الشحنة",
+    "Shipment status updated successfully.": "تم تحديث حالة الشحنة بنجاح."
 }
