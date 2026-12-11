@@ -13,21 +13,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Inertia\Response;
 
 class ShipmentController extends Controller
 {
-    public function create(Order $order): Response
-    {
-        return Inertia::render('shipments/create', [
-            'order' => $order,
-            'deliveryCompanies' => DeliveryCompany::query()
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(['id', 'name']),
-        ]);
-    }
-
     public function store(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
