@@ -154,7 +154,7 @@ class OrderController extends Controller
             'channel' => ['nullable', 'in:manual,whatsapp,instagram,store'],
             'notes' => ['nullable', 'string'],
 
-            'discount_total' => ['nullable', 'numeric', 'min:0'],
+            'order_discount_total' => ['nullable', 'numeric', 'min:0'],
 
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'exists:products,id'],
@@ -204,13 +204,13 @@ class OrderController extends Controller
                 ];
             }
 
-            $orderDiscount = (float) ($validated['discount_total'] ?? 0);
+            $orderDiscount = (float) ($validated['order_discount_total'] ?? 0);
 
             $totalDiscount = $itemsDiscount + $orderDiscount;
 
             if ($totalDiscount > $subtotal) {
                 throw ValidationException::withMessages([
-                    'discount_total' => 'إجمالي الخصومات لا يمكن أن يتجاوز مجموع أسعار المنتجات.',
+                    'order_discount_total' => 'إجمالي الخصومات لا يمكن أن يتجاوز مجموع أسعار المنتجات.',
                 ]);
             }
 
@@ -253,6 +253,9 @@ class OrderController extends Controller
                 'currency' => 'IQD',
 
                 'subtotal' => $subtotal,
+                'items_discount_total' => $itemsDiscount,
+                'order_discount_total' => $orderDiscount,
+                // Kept as the combined total for legacy compatibility.
                 'discount_total' => $totalDiscount,
                 // Retained for legacy records; new orders do not charge delivery separately.
                 'delivery_fee' => 0,
