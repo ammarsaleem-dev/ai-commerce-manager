@@ -36,96 +36,100 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
     return back();
 })->name('language.switch');
 
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->name('dashboard');
+// All administration pages and actions require an authenticated user.
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
-// Products
-Route::get('/products', [ProductController::class, 'index'])
-    ->name('products.index');
-Route::get('/products/create', [ProductController::class, 'create'])
-    ->name('products.create');
-Route::post('/products', [ProductController::class, 'store'])
-    ->name('products.store');
-Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
-    ->name('products.edit');
-Route::put('/products/{product}', [ProductController::class, 'update'])
-    ->name('products.update');
+    // Products
+    Route::get('/products', [ProductController::class, 'index'])
+        ->name('products.index');
+    Route::get('/products/create', [ProductController::class, 'create'])
+        ->name('products.create');
+    Route::post('/products', [ProductController::class, 'store'])
+        ->name('products.store');
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
+        ->name('products.edit');
+    Route::put('/products/{product}', [ProductController::class, 'update'])
+        ->name('products.update');
 
-// Suppliers
-Route::get('/suppliers', [SupplierController::class, 'index'])
-    ->name('suppliers.index');
-Route::get('/suppliers/create', [SupplierController::class, 'create'])
-    ->name('suppliers.create');
-Route::post('/suppliers', [SupplierController::class, 'store'])
-    ->name('suppliers.store');
-Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
-    ->name('suppliers.edit');
-Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])
-    ->name('suppliers.update');
+    // Suppliers
+    Route::get('/suppliers', [SupplierController::class, 'index'])
+        ->name('suppliers.index');
+    Route::get('/suppliers/create', [SupplierController::class, 'create'])
+        ->name('suppliers.create');
+    Route::post('/suppliers', [SupplierController::class, 'store'])
+        ->name('suppliers.store');
+    Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
+        ->name('suppliers.edit');
+    Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])
+        ->name('suppliers.update');
 
-// Delivery Companies
-Route::get('/delivery-companies', [DeliveryCompanyController::class, 'index'])
-    ->name('delivery-companies.index');
-Route::get('/delivery-companies/create', [DeliveryCompanyController::class, 'create'])
-    ->name('delivery-companies.create');
-Route::post('/delivery-companies', [DeliveryCompanyController::class, 'store'])
-    ->name('delivery-companies.store');
-Route::get('/delivery-companies/{deliveryCompany}/edit', [DeliveryCompanyController::class, 'edit'])
-    ->name('delivery-companies.edit');
-Route::put('/delivery-companies/{deliveryCompany}', [DeliveryCompanyController::class, 'update'])
-    ->name('delivery-companies.update');
+    // Delivery Companies
+    Route::get('/delivery-companies', [DeliveryCompanyController::class, 'index'])
+        ->name('delivery-companies.index');
+    Route::get('/delivery-companies/create', [DeliveryCompanyController::class, 'create'])
+        ->name('delivery-companies.create');
+    Route::post('/delivery-companies', [DeliveryCompanyController::class, 'store'])
+        ->name('delivery-companies.store');
+    Route::get('/delivery-companies/{deliveryCompany}/edit', [DeliveryCompanyController::class, 'edit'])
+        ->name('delivery-companies.edit');
+    Route::put('/delivery-companies/{deliveryCompany}', [DeliveryCompanyController::class, 'update'])
+        ->name('delivery-companies.update');
 
-// Delivery Rates
-Route::get('/delivery-rates', [DeliveryRateController::class, 'index'])
-    ->name('delivery-rates.index');
-Route::get('/delivery-rates/create', [DeliveryRateController::class, 'create'])
-    ->name('delivery-rates.create');
-Route::post('/delivery-rates', [DeliveryRateController::class, 'store'])
-    ->name('delivery-rates.store');
-Route::get('/delivery-rates/{deliveryRate}/edit', [DeliveryRateController::class, 'edit'])
-    ->name('delivery-rates.edit');
-Route::put('/delivery-rates/{deliveryRate}', [DeliveryRateController::class, 'update'])
-    ->name('delivery-rates.update');
+    // Delivery Rates
+    Route::get('/delivery-rates', [DeliveryRateController::class, 'index'])
+        ->name('delivery-rates.index');
+    Route::get('/delivery-rates/create', [DeliveryRateController::class, 'create'])
+        ->name('delivery-rates.create');
+    Route::post('/delivery-rates', [DeliveryRateController::class, 'store'])
+        ->name('delivery-rates.store');
+    Route::get('/delivery-rates/{deliveryRate}/edit', [DeliveryRateController::class, 'edit'])
+        ->name('delivery-rates.edit');
+    Route::put('/delivery-rates/{deliveryRate}', [DeliveryRateController::class, 'update'])
+        ->name('delivery-rates.update');
 
-// Categories
-Route::get('/categories', [CategoryController::class, 'index'])
-    ->name('categories.index');
-Route::get('/categories/create', [CategoryController::class, 'create'])
-    ->name('categories.create');
-Route::post('/categories', [CategoryController::class, 'store'])
-    ->name('categories.store');
-Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])
-    ->name('categories.edit');
-Route::put('/categories/{category}', [CategoryController::class, 'update'])
-    ->name('categories.update');
-Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
-    ->name('categories.destroy');
+    // Categories
+    Route::get('/categories', [CategoryController::class, 'index'])
+        ->name('categories.index');
+    Route::get('/categories/create', [CategoryController::class, 'create'])
+        ->name('categories.create');
+    Route::post('/categories', [CategoryController::class, 'store'])
+        ->name('categories.store');
+    Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])
+        ->name('categories.edit');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])
+        ->name('categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
+        ->name('categories.destroy');
 
-// Customers
-Route::resource('customers', CustomerController::class)
-    ->except(['show']);
+    // Customers
+    Route::resource('customers', CustomerController::class)
+        ->except(['show']);
 
-// Orders
-Route::get('/orders', [OrderController::class, 'index'])
-    ->name('orders.index');
+    // Orders
+    Route::get('/orders', [OrderController::class, 'index'])
+        ->name('orders.index');
 
-Route::get('/orders/create', [OrderController::class, 'create'])
-    ->name('orders.create');
+    Route::get('/orders/create', [OrderController::class, 'create'])
+        ->name('orders.create');
 
-Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
-    ->name('orders.status.update');
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+        ->name('orders.status.update');
 
-Route::get('/orders/{order}', [OrderController::class, 'show'])
-    ->name('orders.show');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->name('orders.show');
 
-Route::post('/orders', [OrderController::class, 'store'])
-    ->name('orders.store');
+    Route::post('/orders', [OrderController::class, 'store'])
+        ->name('orders.store');
 
-Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'create'])
-    ->name('shipments.create');
+    // Shipments
+    Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'create'])
+        ->name('shipments.create');
 
-Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])
-    ->name('shipments.store');
+    Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])
+        ->name('shipments.store');
 
-Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])
-    ->name('shipments.status.update');
+    Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])
+        ->name('shipments.status.update');
+});
