@@ -1,0 +1,114 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\DeliveryCompany;
+use App\Models\DeliveryRate;
+use App\Models\Order;
+use App\Models\Shipment;
+use App\Models\ShipmentStatusHistory;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ShipmentController extends Controller
+{
+    public function create(Order $order): Response
+    {
+        return Inertia::render('shipments/create', [
+            'order' => $order,
+            'deliveryCompanies' => DeliveryCompany::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name']),
+        ]);
+    }
+
+    public function store(Request $request, Order $order): RedirectResponse
+    {
+        $validated = $request->validate([
+            'delivery_company_id' => [
+                'required',
+                'integer',
+                Rule::exists('delivery_companies', 'id')->where('is_active', true),
+            ],
+            'tracking_number' => ['nullable', 'string', 'max:255'],
+            'cod_amount' => ['nullable', 'numeric', 'min:0'],
+            'shipping_fee' => ['nullable', 'numeric', 'min:0'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $shipment = DB::transaction(function () use ($validated, $order) {
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            $company = DeliveryCompany::query()
+                ->where('is_active', true)
+                ->findOrFail($validated['delivery_company_id']);
+
+            $rate = null;
+
+            if ($lockedOrder->province) {
+                $rates = DeliveryRate::query()
+                    ->where('delivery_company_id', $company->id)
+                    ->where('province', $lockedOrder->province)
+                    ->where('is_active', true);
+
+                if ($lockedOrder->city) {
+                    $rate = (clone $rates)
+                        ->where('city', $lockedOrder->city)
+                        ->first();
+                }
+
+                if (! $rate) {
+                    $rate = (clone $rates)
+                        ->where('city', '')
+                        ->first();
+                }
+            }
+
+            if (! $rate && ! array_key_exists('shipping_fee', $validated)) {
+                throw ValidationException::withMessages([
+                    'shipping_fee' => 'لا يوجد سعر توصيل مسجل لهذه المنطقة. أدخل أجرة الشحن يدوياً.',
+                ]);
+            }
+
+            $shipment = Shipment::create([
+                'order_id' => $lockedOrder->id,
+                'delivery_company_id' => $company->id,
+                'delivery_rate_id' => $rate?->id,
+                'tracking_number' => $validated['tracking_number'] ?? null,
+                'status' => 'pending',
+                'recipient_name' => $lockedOrder->customer_name,
+                'recipient_phone' => $lockedOrder->customer_phone,
+                'recipient_alternate_phone' => $lockedOrder->customer_alternate_phone,
+                'province' => $lockedOrder->province,
+                'city' => $lockedOrder->city,
+                'address' => $lockedOrder->address,
+                'cod_amount' => $validated['cod_amount'] ?? $lockedOrder->grand_total,
+                'shipping_fee' => $rate?->fee ?? $validated['shipping_fee'],
+                'notes' => $validated['notes'] ?? null,
+                'created_by' => auth()->id(),
+            ]);
+
+            ShipmentStatusHistory::create([
+                'shipment_id' => $shipment->id,
+                'from_status' => null,
+                'to_status' => 'pending',
+                'notes' => 'تم إنشاء الشحنة.',
+                'changed_by' => auth()->id(),
+            ]);
+
+            return $shipment;
+        });
+
+        return redirect()
+            ->route('orders.show', $order)
+            ->with('success', 'Shipment created successfully.');
+    }
+}
