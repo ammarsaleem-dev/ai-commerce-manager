@@ -1911,3 +1911,6 @@ php artisan test --filter=ShipmentTest
 - The test file had stale expectations for a not-yet-built `shipments.create` page. Updated validation-failure tests to originate from and redirect to the existing `orders.show` route. A dedicated shipment-create page/GET route will be added later with the React UI.
 - GitHub commits: route registration `9008b0505b283283f2850667725ef96571f73131`; test redirect alignment `33bc2ae65edc0ca54296bd4a348b23b1ce9361cc`.
 - Next action: user pulls latest changes and reruns `php artisan test --filter=ShipmentTest`. Do not begin shipment UI until these tests pass.
+
+- Follow-up correction: the inactive-company test still contained one stale `route('shipments.create')` assertion (line 136); it now asserts redirect to the existing `orders.show` route, matching its `from()` origin and current controller behavior. Controller intentionally has no `create()` method yet; that will be introduced with the shipment form UI.
+- Test correction commit: 2fed075ab64c33edeeff4b9a74e3c5df4e006578.
