@@ -56,6 +56,8 @@ class OrderController extends Controller
         $order->load([
             'items',
             'statusHistories' => fn ($query) => $query->with('changedBy')->orderBy('created_at'),
+            'shipments.deliveryCompany',
+            'shipments.statusHistories' => fn ($query) => $query->orderBy('created_at'),
         ]);
 
         return Inertia::render('orders/show', [
