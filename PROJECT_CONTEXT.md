@@ -1904,3 +1904,10 @@ php artisan test --filter=ShipmentTest
 ```
 
 ثم أرسل النتيجة. لا تنتقل إلى واجهة React قبل نجاح اختبارات هذه الخطوة.
+
+### Shipment test route correction (2026-12-11)
+- The first local run of `php artisan test --filter=ShipmentTest` failed before assertions because `routes/web.php` did not actually contain the shipment POST route, despite the controller being present.
+- Added `POST /orders/{order}/shipments` named `shipments.store`.
+- The test file had stale expectations for a not-yet-built `shipments.create` page. Updated validation-failure tests to originate from and redirect to the existing `orders.show` route. A dedicated shipment-create page/GET route will be added later with the React UI.
+- GitHub commits: route registration `9008b0505b283283f2850667725ef96571f73131`; test redirect alignment `33bc2ae65edc0ca54296bd4a348b23b1ce9361cc`.
+- Next action: user pulls latest changes and reruns `php artisan test --filter=ShipmentTest`. Do not begin shipment UI until these tests pass.
