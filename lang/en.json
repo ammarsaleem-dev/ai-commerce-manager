@@ -156,5 +156,7 @@
     "Delivery Failed": "Delivery Failed",
     "Delivered": "Delivered",
     "Update Shipment Status": "Update Shipment Status",
-    "Shipment status updated successfully.": "Shipment status updated successfully."
+    "Shipment status updated successfully.": "Shipment status updated successfully.",
+    "Shipment Returned": "Shipment returned",
+    "Shipment Cancelled": "Shipment cancelled"
 }
