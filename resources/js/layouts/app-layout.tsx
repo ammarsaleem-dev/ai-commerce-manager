@@ -10,7 +10,17 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     const { t, locale, direction } = useTranslation();
     const page = usePage();
     const currentUrl = page.url;
-    const flash = (page.props as { flash?: { success?: string } }).flash;
+    const props = page.props as {
+        auth?: {
+            user?: {
+                name?: string;
+                username?: string;
+            } | null;
+        };
+        flash?: { success?: string };
+    };
+    const user = props.auth?.user;
+    const flash = props.flash;
     const menuItems = [
         { label: 'Dashboard', icon: '📊' },
         { label: 'Products', icon: '📦' },
@@ -94,13 +104,34 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                     <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 dark:border-gray-800 dark:bg-gray-900">
                         <h2 className="font-semibold">{title}</h2>
 
-                        <button
-                            type="button"
-                            onClick={switchLanguage}
-                            className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
-                        >
-                            {locale === 'ar' ? 'English' : 'العربية'}
-                        </button>
+                        <div className="flex items-center gap-3">
+                            {user && (
+                                <div className="hidden text-end sm:block">
+                                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                                        {user.name}
+                                    </p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        @{user.username}
+                                    </p>
+                                </div>
+                            )}
+
+                            <button
+                                type="button"
+                                onClick={() => router.post('/logout')}
+                                className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+                            >
+                                {t('Logout')}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={switchLanguage}
+                                className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
+                            >
+                                {locale === 'ar' ? 'English' : 'العربية'}
+                            </button>
+                        </div>
                     </header>
 
                     <section className="p-6">
