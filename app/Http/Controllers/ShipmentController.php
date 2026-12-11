@@ -9,6 +9,7 @@ use App\Models\Shipment;
 use App\Models\ShipmentStatusHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Inertia\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -16,6 +17,26 @@ use Inertia\Inertia;
 
 class ShipmentController extends Controller
 {
+    public function create(Order $order): Response
+    {
+        $deliveryCompanies = DeliveryCompany::query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $deliveryRates = DeliveryRate::query()
+            ->where('is_active', true)
+            ->where('province', $order->province)
+            ->whereIn('city', array_values(array_unique(array_filter([$order->city, '']))))
+            ->get(['id', 'delivery_company_id', 'province', 'city', 'fee']);
+
+        return Inertia::render('shipments/create', [
+            'order' => $order,
+            'deliveryCompanies' => $deliveryCompanies,
+            'deliveryRates' => $deliveryRates,
+        ]);
+    }
+
     public function store(Request $request, Order $order): RedirectResponse
     {
         $validated = $request->validate([
