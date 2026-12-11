@@ -1,0 +1,140 @@
+<?php
+
+use App\Models\DeliveryCompany;
+use App\Models\DeliveryRate;
+use App\Models\Order;
+use App\Models\Shipment;
+use App\Models\ShipmentStatusHistory;
+
+function makeShipmentTestOrder(): Order
+{
+    return Order::create([
+        'order_number' => 'ORD-SHIP-'.strtoupper(uniqid()),
+        'channel' => 'manual',
+        'status' => 'ready_to_ship',
+        'customer_name' => 'Test Recipient',
+        'customer_phone' => '07700000000',
+        'customer_alternate_phone' => '07800000000',
+        'province' => 'Babil',
+        'city' => 'Hilla',
+        'address' => 'Test Street',
+        'currency' => 'IQD',
+        'subtotal' => 30000,
+        'discount_total' => 0,
+        'delivery_fee' => 5000,
+        'grand_total' => 35000,
+    ]);
+}
+
+test('it creates a shipment using the city rate and order snapshots', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Test Delivery',
+        'is_active' => true,
+    ]);
+
+    DeliveryRate::create([
+        'delivery_company_id' => $company->id,
+        'province' => 'Babil',
+        'city' => '',
+        'fee' => 6000,
+        'is_active' => true,
+    ]);
+
+    $cityRate = DeliveryRate::create([
+        'delivery_company_id' => $company->id,
+        'province' => 'Babil',
+        'city' => 'Hilla',
+        'fee' => 4000,
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $response = $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'tracking_number' => 'TRK-001',
+    ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    expect($shipment->delivery_rate_id)->toBe($cityRate->id)
+        ->and((float) $shipment->shipping_fee)->toBe(4000.0)
+        ->and((float) $shipment->cod_amount)->toBe(35000.0)
+        ->and($shipment->recipient_name)->toBe('Test Recipient')
+        ->and($shipment->province)->toBe('Babil')
+        ->and($shipment->city)->toBe('Hilla')
+        ->and($shipment->status)->toBe('pending');
+
+    $this->assertDatabaseHas('shipment_status_histories', [
+        'shipment_id' => $shipment->id,
+        'from_status' => null,
+        'to_status' => 'pending',
+    ]);
+});
+
+test('it falls back to province rate when city rate is unavailable', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Province Delivery',
+        'is_active' => true,
+    ]);
+
+    $provinceRate = DeliveryRate::create([
+        'delivery_company_id' => $company->id,
+        'province' => 'Babil',
+        'city' => '',
+        'fee' => 5500,
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    expect($shipment->delivery_rate_id)->toBe($provinceRate->id)
+        ->and((float) $shipment->shipping_fee)->toBe(5500.0);
+});
+
+test('it requires a manual shipping fee when no active rate exists', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'No Rate Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $response = $this->from(route('shipments.create', $order))
+        ->post(route('shipments.store', $order), [
+            'delivery_company_id' => $company->id,
+        ]);
+
+    $response->assertRedirect(route('shipments.create', $order));
+    $response->assertSessionHasErrors('shipping_fee');
+
+    expect(Shipment::query()->count())->toBe(0);
+});
+
+test('it rejects inactive delivery companies', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Inactive Delivery',
+        'is_active' => false,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $response = $this->from(route('shipments.create', $order))
+        ->post(route('shipments.store', $order), [
+            'delivery_company_id' => $company->id,
+            'shipping_fee' => 5000,
+        ]);
+
+    $response->assertRedirect(route('shipments.create', $order));
+    $response->assertSessionHasErrors('delivery_company_id');
+
+    expect(ShipmentStatusHistory::query()->count())->toBe(0);
+});
