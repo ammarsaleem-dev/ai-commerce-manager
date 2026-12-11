@@ -21,6 +21,25 @@ interface StatusHistory {
     changed_by?: { name: string } | null;
 }
 
+interface ShipmentHistory {
+    id: number;
+    from_status: string | null;
+    to_status: string;
+    notes: string | null;
+    created_at: string;
+}
+
+interface Shipment {
+    id: number;
+    tracking_number: string | null;
+    status: string;
+    cod_amount: string;
+    shipping_fee: string;
+    created_at: string;
+    delivery_company: { name: string } | null;
+    status_histories: ShipmentHistory[];
+}
+
 interface Order {
     id: number;
     order_number: string;
@@ -40,6 +59,7 @@ interface Order {
     created_at: string;
     items: OrderItem[];
     status_histories: StatusHistory[];
+    shipments: Shipment[];
 }
 
 export default function OrderShow({ order }: { order: Order }) {
@@ -79,6 +99,11 @@ export default function OrderShow({ order }: { order: Order }) {
         completed: 'Completed',
         cancelled: 'Cancelled',
         returned: 'Returned',
+    };
+    const shipmentStatuses: Record<string, string> = {
+        pending: 'Pending Pickup', picked_up: 'Picked Up', in_transit: 'In Transit',
+        out_for_delivery: 'Out for Delivery', delivery_failed: 'Delivery Failed',
+        delivered: 'Delivered', returned: 'Returned', cancelled: 'Cancelled',
     };
 
     return (
@@ -144,6 +169,55 @@ export default function OrderShow({ order }: { order: Order }) {
                     <div className="flex justify-between"><span className="text-gray-500">{t('Delivery Fee')}</span><span>{money(order.delivery_fee)}</span></div>
                     <div className="flex justify-between border-t border-gray-200 pt-3 text-lg font-bold dark:border-gray-700"><span>{t('Grand Total')}</span><span className="text-blue-600 dark:text-blue-400">{money(order.grand_total)}</span></div>
                 </div>
+            </section>
+
+
+            <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('Shipments')}</h2>
+                        <p className="mt-1 text-sm text-gray-500">{t('Shipment records linked to this order')}</p>
+                    </div>
+                    <Link href={`/orders/${order.id}/shipments/create`} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+                        + {t('Create Shipment')}
+                    </Link>
+                </div>
+                {order.shipments.length === 0 ? (
+                    <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-950 dark:text-gray-400">{t('No shipments created for this order yet.')}</p>
+                ) : (
+                    <div className="space-y-4">
+                        {order.shipments.map((shipment) => (
+                            <div key={shipment.id} className="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+                                <div className="flex flex-wrap items-start justify-between gap-3">
+                                    <div>
+                                        <p className="font-semibold text-gray-900 dark:text-white">{shipment.delivery_company?.name ?? '—'}</p>
+                                        <p className="mt-1 text-xs text-gray-500">{t('Tracking Number')}: {shipment.tracking_number || '—'}</p>
+                                    </div>
+                                    <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">{t(shipmentStatuses[shipment.status] ?? shipment.status)}</span>
+                                </div>
+                                <div className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+                                    <div><p className="text-gray-500">{t('COD Amount')}</p><p className="mt-1 font-medium">{money(shipment.cod_amount)}</p></div>
+                                    <div><p className="text-gray-500">{t('Shipping Fee')}</p><p className="mt-1 font-medium">{money(shipment.shipping_fee)}</p></div>
+                                    <div><p className="text-gray-500">{t('Created At')}</p><p className="mt-1 font-medium">{date(shipment.created_at)}</p></div>
+                                </div>
+                                {shipment.status_histories.length > 0 && (
+                                    <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
+                                        <p className="mb-2 text-xs font-semibold text-gray-500">{t('Shipment Status History')}</p>
+                                        <ol className="space-y-2">
+                                            {shipment.status_histories.map((history) => (
+                                                <li key={history.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                                    <span className="font-medium text-gray-800 dark:text-gray-200">{t(shipmentStatuses[history.to_status] ?? history.to_status)}</span>
+                                                    <span className="text-gray-500">{date(history.created_at)}</span>
+                                                    {history.notes && <span className="text-gray-500">{history.notes}</span>}
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
             </section>
 
             <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
