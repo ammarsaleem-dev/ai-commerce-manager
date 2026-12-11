@@ -107,5 +107,8 @@ Route::get('/orders/{order}', [OrderController::class, 'show'])
 Route::post('/orders', [OrderController::class, 'store'])
     ->name('orders.store');
 
+Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'create'])
+    ->name('shipments.create');
+
 Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])
     ->name('shipments.store');
