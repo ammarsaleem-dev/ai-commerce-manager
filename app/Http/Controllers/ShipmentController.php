@@ -72,7 +72,7 @@ class ShipmentController extends Controller
                 }
             }
 
-            if (! $rate && ! array_key_exists('shipping_fee', $validated)) {
+            if (! $rate && ! isset($validated['shipping_fee'])) {
                 throw ValidationException::withMessages([
                     'shipping_fee' => 'لا يوجد سعر توصيل مسجل لهذه المنطقة. أدخل أجرة الشحن يدوياً.',
                 ]);
