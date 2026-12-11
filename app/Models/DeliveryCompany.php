@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\\Database\\Eloquent\\Model;
+use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
 
 class DeliveryCompany extends Model
 {
@@ -21,5 +22,10 @@ class DeliveryCompany extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    public function rates(): HasMany
+    {
+        return $this->hasMany(DeliveryRate::class);
     }
 }
