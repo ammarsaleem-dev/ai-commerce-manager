@@ -17,7 +17,7 @@ interface PasswordForm {
     password_confirmation: string;
 }
 
-export default function AcceptInvitation({ invitation }: AcceptInvitationProps) {
+export default function AcceptInvitation({ token, invitation }: AcceptInvitationProps) {
     const { t, direction } = useTranslation();
     const { data, setData, post, processing, errors } = useForm<PasswordForm>({
         password: '',
@@ -26,7 +26,7 @@ export default function AcceptInvitation({ invitation }: AcceptInvitationProps) 
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
-        post('/invitations/' + window.location.pathname.split('/').pop());
+        post('/invitations/' + token);
     };
 
     const inputClass =
