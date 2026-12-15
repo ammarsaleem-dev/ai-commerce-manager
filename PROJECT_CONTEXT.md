@@ -748,7 +748,6 @@ class DashboardController extends Controller
 المستخدم أكد نجاح تحديث عدد العملاء.
 
 رغم تنفيذ الأساسيات في وحدة Orders، ما زال DashboardController يعرض `orders => 0` بشكل ثابت. يجب ربطه لاحقاً بـ `Order::count()` وتحديث الإحصائية بعد اختبار صفحة تفاصيل الطلب.
-
 ---
 
 # 11. Layout والقائمة الجانبية
@@ -1497,7 +1496,6 @@ ACM-000001
 ```bash
 cd /home/ammar/Projects2/ai-commerce-manager
 ```
-
 ## تفعيل PHP
 
 ```bash
@@ -2256,3 +2254,26 @@ Commits:
 **الحالة المحلية:** لم يؤكد المستخدم سحب هذه التغييرات أو تشغيل الاختبارات. لا تدّعِ نجاح الاختبارات محلياً.
 
 **الخطوة التالية:** يسحب المستخدم هذه التغييرات ويشغّل `php artisan test --filter=EmployeeInvitationTest`. بعد مراجعة النتيجة، نتابع واجهة إنشاء الدعوة وإظهار الرابط القابل للنسخ، ثم صفحة قبول الدعوة وإنشاء كلمة المرور.
+
+## 30.6 إصلاح اختبارات دعوات الموظفين — منشور على GitHub
+
+شغّل المستخدم:
+`php artisan test --filter=EmployeeInvitationTest`
+وكانت النتيجة اختبارين ناجحين واختبارين فاشلين بسبب:
+`UNIQUE constraint failed: roles.slug`.
+
+السبب: دوال المساعدة في الاختبار كانت تستخدم `Role::create()` لإنشاء أدوار `admin` و`super-admin`، ثم تعيد إنشاء الدور نفسه كدور مستهدف داخل الاختبار. تكرر الأمر لأن الدور الذي يستخدمه الممثل قد يكون هو نفسه الدور المراد اختبار منعه.
+
+تم تعديل `tests/Feature/EmployeeInvitationTest.php` على GitHub:
+- استبدال إنشاء الأدوار في `actorWithPermission()` بـ `Role::firstOrCreate()`.
+- استبدال إنشاء صلاحية `users.create` بـ `Permission::firstOrCreate()` لتكون دالة المساعدة متوافقة أيضاً مع وجود صلاحية مسبقة.
+- استبدال إنشاء الدور المستهدف في `targetRole()` بـ `Role::firstOrCreate()`.
+
+Commit:
+- `7b0c18f817e350b4f8743d4ddfd3e5f36c93a204`
+
+**الحالة المحلية:** لم يؤكد المستخدم سحب الإصلاح أو إعادة تشغيل الاختبارات. لا تسجل نجاح الاختبارات بعد.
+
+**الخطوة التالية:** يسحب المستخدم التحديث ويعيد تشغيل:
+`php artisan test --filter=EmployeeInvitationTest`.
+لا حاجة إلى `npm run build` لأن التعديل يخص اختبارات Backend فقط.
