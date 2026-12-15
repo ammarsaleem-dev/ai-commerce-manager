@@ -186,5 +186,12 @@
     "Copied": "تم النسخ",
     "Admin": "مدير النظام",
     "Manager": "مدير",
-    "Staff": "موظف"
+    "Staff": "موظف",
+    "Accept Employee Invitation": "قبول دعوة الموظف",
+    "Set a password to activate your employee account.": "أنشئ كلمة مرور لتفعيل حساب الموظف.",
+    "Create Password": "إنشاء كلمة المرور",
+    "Confirm Password": "تأكيد كلمة المرور",
+    "Accept Invitation": "قبول الدعوة",
+    "Setting up account...": "جارٍ إعداد الحساب...",
+    "Your account has been created. You can now sign in.": "تم إنشاء حسابك بنجاح. يمكنك تسجيل الدخول الآن."
 }
