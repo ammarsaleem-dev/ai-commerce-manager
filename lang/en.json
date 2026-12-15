@@ -186,5 +186,12 @@
     "Copied": "Copied",
     "Admin": "Admin",
     "Manager": "Manager",
-    "Staff": "Staff"
+    "Staff": "Staff",
+    "Accept Employee Invitation": "Accept Employee Invitation",
+    "Set a password to activate your employee account.": "Set a password to activate your employee account.",
+    "Create Password": "Create Password",
+    "Confirm Password": "Confirm Password",
+    "Accept Invitation": "Accept Invitation",
+    "Setting up account...": "Setting up account...",
+    "Your account has been created. You can now sign in.": "Your account has been created. You can now sign in."
 }
