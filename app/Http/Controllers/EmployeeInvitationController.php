@@ -20,6 +20,7 @@ class EmployeeInvitationController extends Controller
         $invitation = $this->findUsableInvitation($token);
 
         return Inertia::render('invitations/accept', [
+            'token' => $token,
             'invitation' => [
                 'name' => $invitation->name,
                 'username' => $invitation->username,
