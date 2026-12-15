@@ -180,7 +180,7 @@ export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
                             >
                                 {roles.map((role) => (
                                     <option key={role.id} value={role.id}>
-                                        {role.name}
+                                        {t(role.name)}
                                     </option>
                                 ))}
                             </select>
