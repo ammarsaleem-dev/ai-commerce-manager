@@ -173,5 +173,18 @@
     "Primary Role": "الدور الرئيسي",
     "Expiration Date": "تاريخ انتهاء الصلاحية",
     "Never": "بدون تاريخ انتهاء",
-    "No employees found": "لا يوجد موظفون"
+    "No employees found": "لا يوجد موظفون",
+    "Invite Employee": "دعوة موظف",
+    "Create an invitation link for a new employee": "إنشاء رابط دعوة لموظف جديد",
+    "Employee Name": "اسم الموظف",
+    "Role": "الدور",
+    "Create Invitation": "إنشاء الدعوة",
+    "Creating invitation...": "جارٍ إنشاء الدعوة...",
+    "Invitation created successfully": "تم إنشاء الدعوة بنجاح",
+    "This link expires in 7 days and can only be used once.": "تنتهي صلاحية هذا الرابط خلال 7 أيام ويمكن استخدامه مرة واحدة فقط.",
+    "Copy Link": "نسخ الرابط",
+    "Copied": "تم النسخ",
+    "Admin": "مدير النظام",
+    "Manager": "مدير",
+    "Staff": "موظف"
 }
