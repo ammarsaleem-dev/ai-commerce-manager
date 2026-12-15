@@ -165,5 +165,13 @@
     "Remember me": "Remember me",
     "Login": "Login",
     "Signing in...": "Signing in...",
-    "Invalid username or password.": "Invalid username or password."
+    "Invalid username or password.": "Invalid username or password.",
+    "Employees": "Employees",
+    "Manage employee accounts": "Manage employee accounts",
+    "Search employees...": "Search by name, username or email...",
+    "Employee": "Employee",
+    "Primary Role": "Primary Role",
+    "Expiration Date": "Expiration Date",
+    "Never": "Never",
+    "No employees found": "No employees found"
 }
