@@ -1,6 +1,6 @@
 # AI Commerce Manager — ملف سياق المشروع
 
-> آخر تحديث: 2026-12-11 (توثيق اكتمال حماية أسعار الطلبات واعتماد بدء المصادقة)  
+> آخر تحديث: 2026-12-15 (تحديث RBAC وإدارة دورة حياة حساب الموظف)  
 > الغرض: هذا الملف هو المرجع الأساسي لاستعادة سياق المشروع ومتابعة العمل في محادثات ChatGPT الجديدة.
 
 ---
@@ -2036,3 +2036,101 @@ php artisan test --filter=ShipmentTest
 لا تفترض بنية Laravel القديمة ولا تفترض وجود `app/Http/Kernel.php`. حدّد أولاً آلية المصادقة المناسبة لبنية Laravel 13 الحالية، ثم نفّذ خطوة واحدة وانتظر تحقق المستخدم قبل المتابعة.
 
 **الحالة الحالية:** المرحلة التالية معتمدة من المستخدم، لكن لم يُجرَ أي تعديل برمجي للمصادقة بعد.
+
+---
+
+# 29. استئناف المشروع — RBAC وإدارة حسابات الموظفين (2026-12-15)
+
+> هذا القسم أحدث من حالات الاستئناف القديمة الواردة في الأقسام السابقة، ويُعتمد عند متابعة العمل.
+
+## 29.1 بيئة العمل
+
+- المستودع: `ammarsaleem-dev/ai-commerce-manager`.
+- الفرع: `feature/rbac-foundation`.
+- المسار المحلي: `/home/ammar/Projects2/ai-commerce-manager`.
+- آخر تحقق من المستخدم: الفرع متزامن مع `origin/feature/rbac-foundation` وWorking Tree نظيف.
+- راجع ملفات GitHub مباشرة قبل كل تعديل، واعمل خطوة واحدة في كل مرة، وانتظر تأكيد المستخدم.
+
+## 29.2 المصادقة الحالية
+
+- تسجيل الدخول اليدوي باستخدام `username` و`password` في `LoginController`.
+- تسجيل الخروج يبطل الجلسة ويجدد CSRF token.
+- صفحات الإدارة محمية حالياً بـ `auth`.
+- لا تستخدم Breeze أو Jetstream.
+- لا يوجد حتى الآن فحص لحالة تعطيل الحساب أو انتهاء صلاحيته.
+
+## 29.3 RBAC — الأساس منفذ
+
+تم إنشاء وتشغيل الترحيلات التالية محلياً حسب تأكيد المستخدم:
+
+1. `2026_12_11_050000_create_roles_table.php`
+2. `2026_12_11_050100_create_permissions_table.php`
+3. `2026_12_11_050200_create_role_user_table.php`
+4. `2026_12_11_050300_create_permission_role_table.php`
+5. `2026_12_11_050400_create_user_permissions_table.php`
+6. `2026_12_11_050500_add_primary_role_id_to_users_table.php`
+
+الملفات والخدمات المنفذة:
+- `app/Models/Role.php`, `app/Models/Permission.php`, وتحديث `app/Models/User.php`.
+- `app/Services/PermissionService.php).
+- `app/Http/Middleware/CheckPermission.php)، مع alias باسم `permission` في `bootstrap/app.php`.
+- `tests/Feature/PermissionServiceTest.php`: ستة اختبارات ناجحة حسب تأكيد المستخدم.
+- `tests/Feature/CheckPermissionMiddlewareTest.php`: ثلاثة اختبارات ناجحة حسب تأكيد المستخدم.
+- `database/seeders/PermissionSeeder.php` و`RoleSeeder.php`؛ المستخدم أكد نجاح تشغيلهما.
+- الأدوار النظامية: `super-admin`, `admin`, `manager`, `staff`.
+- مسار الاختبار المعزول `/_test/permission-check` للاختبار فقط. لم تُحمَ مسارات الإدارة الفعلية بصلاحيات RBAC بعد.
+
+أولوية الصلاحيات المعتمدة:
+1. direct deny.
+2. direct allow.
+3. أي role deny.
+4. role allow.
+5. default deny.
+
+السماح المباشر يتقدم على منع الأدوار وفق قرار المستخدم الصريح. لا تغيّر هذه الأولوية دون مناقشة.
+
+## 29.4 إدارة الموظفين — الترحيل الجاري
+
+تم فحص الملفات الحالية مباشرة من GitHub: `User.php`, `LoginController.php`, ترحيلات users وusername وprimary_role_id، `routes/web.php`, `HandleInertiaRequests.php`, صفحة login و`AppLayout`، وترحيلات الأدوار وSeeders.
+
+نتيجة الفحص:
+- لا يوجد `UserController` أو واجهة لإدارة الموظفين.
+- `User` يدعم الأدوار المتعددة والدور الأساسي والصلاحيات المباشرة.
+- تسجيل الدخول يستخدم username/password.
+- لا توجد حقول لتعطيل الحساب أو انتهاء صلاحيته، ولا يوجد منع للحساب المعطّل من تسجيل الدخول بعد.
+
+وافق المستخدم على إضافة حقول دورة حياة الحساب. أُضيف الملف:
+`database/migrations/2026_12_15_000000_add_account_lifecycle_fields_to_users_table.php`
+
+الأعمدة:
+- `is_active`: حالة الحساب، افتراضياً true للمحافظة على الحسابات الحالية.
+- `expires_at`: تاريخ انتهاء اختياري.
+- `deactivated_at`: وقت آخر تعطيل.
+- `deactivated_by`: المستخدم الإداري الذي نفذ آخر تعطيل.
+- `reactivated_at`: وقت آخر إعادة تفعيل.
+- `reactivated_by`: المستخدم الإداري الذي نفذ آخر إعادة تفعيل.
+
+حقلا `deactivated_by` و`reactivated_by` مفتاحان أجنبيان إلى users مع `nullOnDelete`. أضيفت فهارس إلى `is_active` و`expires_at`. تحفظ هذه الأعمدة آخر حدث تعطيل وإعادة تفعيل فقط؛ التاريخ الكامل لكل الأحداث سيعالج لاحقاً عبر Activity Log.
+
+Commits:
+- إنشاء الترحيل: `d3e13169832eb9d72ae2a0bac31d19728e61a483`.
+- مراجعة وتصحيح الترحيل: `821d2a129439f938886dca50d160a1a6446bb16c`.
+
+تمت إعادة جلب الملف من GitHub بعد التصحيح ومراجعة Namespaces و`up()` و`down()`. لم يسحب المستخدم الترحيل محلياً ولم يؤكد تشغيله بعد. لا توجد تعديلات على User Model أو LoginController أو routes في هذه الخطوة.
+
+### الخطوة التالية
+
+نفّذ محلياً:
+
+```bash
+cd /home/ammar/Projects2/ai-commerce-manager
+git pull
+php artisan migrate
+php artisan db:table users
+```
+
+أرسل الناتج. لا تستخدم `migrate:fresh` أو `migrate:refresh`. لا تبدأ تعديل User Model أو LoginController قبل تأكيد نجاح الترحيل وفحص الأعمدة.
+
+## 29.5 تحديث ملف السياق
+
+في نهاية كل محادثة عمل على المشروع، حدّث هذا الملف بما تحقق فعلياً، وسجّل الملفات وCommits والاختبارات والخطوة التالية. ميّز بين ما نُفذ على GitHub وما أكده المستخدم محلياً، ولا تسجل التنفيذ المحلي كمكتمل دون تأكيد.
