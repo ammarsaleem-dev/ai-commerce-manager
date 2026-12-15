@@ -1,11 +1,17 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use App\\Models\\EmployeeInvitation;
+use App\\Models\\Role;
+use Illuminate\\Http\\RedirectResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Carbon;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Str;
+use Illuminate\\Validation\\Rule;
+use Inertia\\Inertia;
+use Inertia\\Response;
 
 class UserController extends Controller
 {
@@ -14,7 +20,7 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
-        $users = User::query()
+        $users = \\App\\Models\\User::query()
             ->with(['primaryRole:id,name,slug'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim()->toString();
@@ -35,5 +41,62 @@ class UserController extends Controller
                 'search' => $request->input('search', ''),
             ],
         ]);
+    }
+
+    /**
+     * Create a one-time employee invitation and return its copyable URL.
+     */
+    public function storeInvitation(Request $request): RedirectResponse
+    {
+        $actor = $request->user();
+        $isSuperAdmin = $actor->roles()->where('slug', 'super-admin')->exists();
+
+        $assignableRoleSlugs = $isSuperAdmin
+            ? ['admin', 'manager', 'staff']
+            : ['manager', 'staff'];
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                'alpha_dash',
+                Rule::unique('users', 'username'),
+                Rule::unique('employee_invitations', 'username')
+                    ->whereNull('accepted_at')
+                    ->where('expires_at', '>', now()),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email'),
+                Rule::unique('employee_invitations', 'email')
+                    ->whereNull('accepted_at')
+                    ->where('expires_at', '>', now()),
+            ],
+            'role_id' => [
+                'required',
+                'integer',
+                Rule::exists('roles', 'id')->whereIn('slug', $assignableRoleSlugs),
+            ],
+        ]);
+
+        $plainToken = Str::random(64);
+
+        $invitation = DB::transaction(function () use ($validated, $actor, $plainToken) {
+            return EmployeeInvitation::create([
+                'name' => $validated['name'],
+                'username' => $validated['username'],
+                'email' => strtolower($validated['email']),
+                'role_id' => $validated['role_id'],
+                'token' => hash('sha256', $plainToken),
+                'expires_at' => Carbon::now()->addDays(7),
+                'invited_by' => $actor->id,
+            ]);
+        });
+
+        return back()->with('invitation_url', url('/invitations/'.$plainToken));
     }
 }
