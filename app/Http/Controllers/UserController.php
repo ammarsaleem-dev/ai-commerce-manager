@@ -64,8 +64,7 @@ class UserController extends Controller
                 'alpha_dash',
                 Rule::unique('users', 'username'),
                 Rule::unique('employee_invitations', 'username')
-                    ->whereNull('accepted_at')
-                    ->where('expires_at', '>', now()),
+                    ->where(fn ($query) => $query->whereNull('accepted_at')->where('expires_at', '>', now())),
             ],
             'email' => [
                 'required',
@@ -73,8 +72,7 @@ class UserController extends Controller
                 'max:255',
                 Rule::unique('users', 'email'),
                 Rule::unique('employee_invitations', 'email')
-                    ->whereNull('accepted_at')
-                    ->where('expires_at', '>', now()),
+                    ->where(fn ($query) => $query->whereNull('accepted_at')->where('expires_at', '>', now())),
             ],
             'role_id' => [
                 'required',
