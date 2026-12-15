@@ -1,4 +1,4 @@
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { useTranslation } from '../../hooks/use-translation';
 
 type LoginForm = {
@@ -9,6 +9,8 @@ type LoginForm = {
 
 export default function Login() {
     const { t, direction } = useTranslation();
+    const page = usePage();
+    const success = (page.props as { flash?: { success?: string } }).flash?.success;
     const { data, setData, post, processing, errors } = useForm<LoginForm>({
         username: '',
         password: '',
@@ -40,6 +42,12 @@ export default function Login() {
                             {t('Sign in to your account')}
                         </p>
                     </div>
+
+                    {success && (
+                        <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300">
+                            {t(success)}
+                        </div>
+                    )}
 
                     <form onSubmit={submit} className="space-y-5">
                         <div>
