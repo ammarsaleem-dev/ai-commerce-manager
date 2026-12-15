@@ -1,17 +1,17 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\EmployeeInvitation;
-use App\\Models\\Role;
-use Illuminate\\Http\\RedirectResponse;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Carbon;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rule;
-use Inertia\\Inertia;
-use Inertia\\Response;
+use App\Models\EmployeeInvitation;
+use App\Models\Role;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class UserController extends Controller
 {
@@ -20,7 +20,7 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
-        $users = \\App\\Models\\User::query()
+        $users = \App\Models\User::query()
             ->with(['primaryRole:id,name,slug'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim()->toString();
@@ -61,7 +61,7 @@ class UserController extends Controller
                 'required',
                 'string',
                 'max:255',
-                'alpha_dash',
+                'regex:/^[A-Za-z0-9._-]+$/',
                 Rule::unique('users', 'username'),
                 Rule::unique('employee_invitations', 'username')
                     ->where(fn ($query) => $query->whereNull('accepted_at')->where('expires_at', '>', now())),
@@ -83,7 +83,7 @@ class UserController extends Controller
 
         $plainToken = Str::random(64);
 
-        $invitation = DB::transaction(function () use ($validated, $actor, $plainToken) {
+        DB::transaction(function () use ($validated, $actor, $plainToken) {
             return EmployeeInvitation::create([
                 'name' => $validated['name'],
                 'username' => $validated['username'],
