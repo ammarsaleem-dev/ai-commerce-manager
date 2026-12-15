@@ -1,18 +1,18 @@
 <?php
 
-use App\\Http\\Controllers\\CategoryController;
-use App\\Http\\Controllers\\CustomerController;
-use App\\Http\\Controllers\\DashboardController;
-use App\\Http\\Controllers\\DeliveryCompanyController;
-use App\\Http\\Controllers\\DeliveryRateController;
-use App\\Http\\Controllers\\OrderController;
-use App\\Http\\Controllers\\ProductController;
-use App\\Http\\Controllers\\SupplierController;
-use App\\Http\\Controllers\\UserController;
-use App\\Http\\Controllers\\ShipmentController;
-use App\\Http\\Controllers\\Auth\\LoginController;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Route;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeliveryCompanyController;
+use App\Http\Controllers\DeliveryRateController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\Auth\LoginController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
