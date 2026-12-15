@@ -1,0 +1,114 @@
+<?php
+
+namespace Tests\\Feature;
+
+use App\\Models\\EmployeeInvitation;
+use App\\Models\\Permission;
+use App\\Models\\Role;
+use App\\Models\\User;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Tests\\TestCase;
+
+class EmployeeInvitationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function actorWithPermission(string $roleSlug): User
+    {
+        $role = Role::create([
+            'name' => str($roleSlug)->headline(),
+            'slug' => $roleSlug,
+            'is_system' => true,
+        ]);
+
+        $permission = Permission::create([
+            'name' => 'users.create',
+            'module' => 'users',
+            'action' => 'create',
+        ]);
+
+        $role->permissions()->attach($permission, ['effect' => 'allow']);
+
+        $user = User::factory()->create();
+        $user->roles()->attach($role);
+
+        return $user;
+    }
+
+    private function targetRole(string $slug): Role
+    {
+        return Role::create([
+            'name' => str($slug)->headline(),
+            'slug' => $slug,
+            'is_system' => $slug !== 'custom-role',
+        ]);
+    }
+
+    public function test_super_admin_can_create_a_hashed_seven_day_employee_invitation(): void
+    {
+        $actor = $this->actorWithPermission('super-admin');
+        $role = $this->targetRole('manager');
+
+        $response = $this->actingAs($actor)->post(route('users.invitations.store'), [
+            'name' => 'New Employee',
+            'username' => 'new.employee',
+            'email' => 'new.employee@example.com',
+            'role_id' => $role->id,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('invitation_url');
+
+        $invitation = EmployeeInvitation::firstOrFail();
+        $plainToken = basename(parse_url(session('invitation_url'), PHP_URL_PATH));
+
+        $this->assertSame(hash('sha256', $plainToken), $invitation->token);
+        $this->assertNotSame($plainToken, $invitation->token);
+        $this->assertTrue($invitation->expires_at->equalTo(now()->addDays(7)));
+        $this->assertSame($actor->id, $invitation->invited_by);
+    }
+
+    public function test_user_without_users_create_permission_cannot_create_invitation(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('users.invitations.store'), [
+                'name' => 'New Employee',
+                'username' => 'new.employee',
+                'email' => 'new.employee@example.com',
+                'role_id' => $this->targetRole('staff')->id,
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('employee_invitations', 0);
+    }
+
+    public function test_admin_cannot_assign_admin_or_super_admin_roles(): void
+    {
+        $actor = $this->actorWithPermission('admin');
+
+        foreach (['admin', 'super-admin'] as $slug) {
+            $this->actingAs($actor)->post(route('users.invitations.store'), [
+                'name' => 'Privileged Employee',
+                'username' => 'privileged.'.strtolower($slug),
+                'email' => strtolower($slug).'@example.com',
+                'role_id' => $this->targetRole($slug)->id,
+            ])->assertSessionHasErrors('role_id');
+        }
+
+        $this->assertDatabaseCount('employee_invitations', 0);
+    }
+
+    public function test_super_admin_cannot_issue_a_super_admin_invitation(): void
+    {
+        $actor = $this->actorWithPermission('super-admin');
+
+        $this->actingAs($actor)->post(route('users.invitations.store'), [
+            'name' => 'Privileged Employee',
+            'username' => 'new.superadmin',
+            'email' => 'new.superadmin@example.com',
+            'role_id' => $this->targetRole('super-admin')->id,
+        ])->assertSessionHasErrors('role_id');
+
+        $this->assertDatabaseCount('employee_invitations', 0);
+    }
+}
