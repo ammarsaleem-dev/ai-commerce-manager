@@ -2072,8 +2072,8 @@ php artisan test --filter=ShipmentTest
 
 الملفات والخدمات المنفذة:
 - `app/Models/Role.php`, `app/Models/Permission.php`, وتحديث `app/Models/User.php`.
-- `app/Services/PermissionService.php).
-- `app/Http/Middleware/CheckPermission.php)، مع alias باسم `permission` في `bootstrap/app.php`.
+- `app/Services/PermissionService.php`.
+- `app/Http/Middleware/CheckPermission.php`, مع alias باسم `permission` في `bootstrap/app.php`.
 - `tests/Feature/PermissionServiceTest.php`: ستة اختبارات ناجحة حسب تأكيد المستخدم.
 - `tests/Feature/CheckPermissionMiddlewareTest.php`: ثلاثة اختبارات ناجحة حسب تأكيد المستخدم.
 - `database/seeders/PermissionSeeder.php` و`RoleSeeder.php`؛ المستخدم أكد نجاح تشغيلهما.
