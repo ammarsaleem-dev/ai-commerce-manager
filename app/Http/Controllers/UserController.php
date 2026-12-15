@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmployeeInvitation;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,8 +36,21 @@ class UserController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $isSuperAdmin = $request->user()
+            ->roles()
+            ->where('slug', 'super-admin')
+            ->exists();
+
+        $assignableRoleSlugs = $isSuperAdmin
+            ? ['admin', 'manager', 'staff']
+            : ['manager', 'staff'];
+
         return Inertia::render('users/index', [
             'users' => $users,
+            'roles' => Role::query()
+                ->whereIn('slug', $assignableRoleSlugs)
+                ->orderBy('id')
+                ->get(['id', 'name', 'slug']),
             'filters' => [
                 'search' => $request->input('search', ''),
             ],
