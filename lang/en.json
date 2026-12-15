@@ -173,5 +173,18 @@
     "Primary Role": "Primary Role",
     "Expiration Date": "Expiration Date",
     "Never": "Never",
-    "No employees found": "No employees found"
+    "No employees found": "No employees found",
+    "Invite Employee": "Invite Employee",
+    "Create an invitation link for a new employee": "Create an invitation link for a new employee",
+    "Employee Name": "Employee Name",
+    "Role": "Role",
+    "Create Invitation": "Create Invitation",
+    "Creating invitation...": "Creating invitation...",
+    "Invitation created successfully": "Invitation created successfully",
+    "This link expires in 7 days and can only be used once.": "This link expires in 7 days and can only be used once.",
+    "Copy Link": "Copy Link",
+    "Copied": "Copied",
+    "Admin": "Admin",
+    "Manager": "Manager",
+    "Staff": "Staff"
 }
