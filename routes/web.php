@@ -37,7 +37,7 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
 })->name('language.switch');
 
 // All administration pages and actions require an authenticated user.
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'account.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
