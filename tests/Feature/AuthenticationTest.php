@@ -207,4 +207,32 @@ class AuthenticationTest extends TestCase
         $this->assertNotSame($oldSessionId, $this->app['session']->driver()->getId());
         $this->assertGuest();
     }
+    public function test_inactive_authenticated_user_is_logged_out_and_cannot_access_administration(): void
+    {
+        $user = User::factory()->create([
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
+    public function test_expired_authenticated_user_is_logged_out_and_cannot_access_administration(): void
+    {
+        $user = User::factory()->create([
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
 }
