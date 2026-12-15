@@ -24,6 +24,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:6,1')
         ->name('login.store');
+
+    // Public employee invitation acceptance.
+    Route::get('/invitations/{token}', [EmployeeInvitationController::class, 'show'])
+        ->middleware('throttle:10,1')
+        ->name('invitations.show');
+
+    Route::post('/invitations/{token}', [EmployeeInvitationController::class, 'accept'])
+        ->middleware('throttle:10,1')
+        ->name('invitations.accept');
 });
 
 Route::post('/logout', [LoginController::class, 'destroy'])
