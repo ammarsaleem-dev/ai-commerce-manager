@@ -9,6 +9,7 @@ interface Invitation {
 }
 
 interface AcceptInvitationProps {
+    token: string;
     invitation: Invitation;
 }
 
