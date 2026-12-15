@@ -59,6 +59,7 @@ class HandleInertiaRequests extends Middleware
 
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
+                'invitation_url' => fn () => $request->session()->get('invitation_url'),
             ],
         ];
     }
