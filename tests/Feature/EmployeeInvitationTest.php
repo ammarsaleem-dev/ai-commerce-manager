@@ -15,17 +15,21 @@ class EmployeeInvitationTest extends TestCase
 
     private function actorWithPermission(string $roleSlug): User
     {
-        $role = Role::create([
-            'name' => str($roleSlug)->headline(),
-            'slug' => $roleSlug,
-            'is_system' => true,
-        ]);
+        $role = Role::firstOrCreate(
+            ['slug' => $roleSlug],
+            [
+                'name' => str($roleSlug)->headline(),
+                'is_system' => true,
+            ],
+        );
 
-        $permission = Permission::create([
-            'name' => 'users.create',
-            'module' => 'users',
-            'action' => 'create',
-        ]);
+        $permission = Permission::firstOrCreate(
+            ['name' => 'users.create'],
+            [
+                'module' => 'users',
+                'action' => 'create',
+            ],
+        );
 
         $role->permissions()->attach($permission, ['effect' => 'allow']);
 
@@ -37,11 +41,13 @@ class EmployeeInvitationTest extends TestCase
 
     private function targetRole(string $slug): Role
     {
-        return Role::create([
-            'name' => str($slug)->headline(),
-            'slug' => $slug,
-            'is_system' => $slug !== 'custom-role',
-        ]);
+        return Role::firstOrCreate(
+            ['slug' => $slug],
+            [
+                'name' => str($slug)->headline(),
+                'is_system' => $slug !== 'custom-role',
+            ],
+        );
     }
 
     public function test_super_admin_can_create_a_hashed_seven_day_employee_invitation(): void
