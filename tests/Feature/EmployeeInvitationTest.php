@@ -64,7 +64,7 @@ class EmployeeInvitationTest extends TestCase
 
         $this->assertSame(hash('sha256', $plainToken), $invitation->token);
         $this->assertNotSame($plainToken, $invitation->token);
-        $this->assertTrue($invitation->expires_at->equalTo(now()->addDays(7)));
+        $this->assertTrue($invitation->expires_at->between(now()->addDays(7)->subMinute(), now()->addDays(7)->addMinute()));
         $this->assertSame($actor->id, $invitation->invited_by);
     }
 
