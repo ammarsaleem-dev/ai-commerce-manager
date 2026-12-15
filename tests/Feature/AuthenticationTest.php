@@ -69,6 +69,60 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_inactive_user_cannot_login(): void
+    {
+        User::factory()->create([
+            'username' => 'inactive_user',
+            'password' => 'secret-password',
+            'is_active' => false,
+        ]);
+
+        $this->from(route('login'))
+            ->post(route('login.store'), [
+                'username' => 'inactive_user',
+                'password' => 'secret-password',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
+    public function test_expired_user_cannot_login(): void
+    {
+        User::factory()->create([
+            'username' => 'expired_user',
+            'password' => 'secret-password',
+            'expires_at' => now()->subMinute(),
+        ]);
+
+        $this->from(route('login'))
+            ->post(route('login.store'), [
+                'username' => 'expired_user',
+                'password' => 'secret-password',
+            ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
+    public function test_user_with_future_expiration_can_login(): void
+    {
+        $user = User::factory()->create([
+            'username' => 'valid_until_future',
+            'password' => 'secret-password',
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $this->post(route('login.store'), [
+            'username' => 'valid_until_future',
+            'password' => 'secret-password',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($user);
+    }
+
     public function test_session_id_is_regenerated_after_login(): void
     {
         User::factory()->create([
