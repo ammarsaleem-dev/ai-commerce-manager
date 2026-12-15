@@ -72,6 +72,10 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'expires_at' => 'datetime',
+            'deactivated_at' => 'datetime',
+            'reactivated_at' => 'datetime',
         ];
     }
 }
