@@ -32,6 +32,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         { label: 'Orders', icon: '🛒' },
         { label: 'Shipments', icon: '🚚' },
         { label: 'Reports', icon: '📈' },
+        { label: 'Employees', icon: '🧑‍💼' },
         { label: 'Settings', icon: '⚙️' },
     ];
 
@@ -63,6 +64,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 'Delivery Rates': '/delivery-rates',
                                 Customers: '/customers',
                                 Orders: '/orders',
+                                Employees: '/users',
                             };
                             const href = menuRoutes[item.label] ?? null;
 
