@@ -165,5 +165,13 @@
     "Remember me": "تذكرني",
     "Login": "تسجيل الدخول",
     "Signing in...": "جارٍ تسجيل الدخول...",
-    "Invalid username or password.": "اسم المستخدم أو كلمة المرور غير صحيحة."
+    "Invalid username or password.": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "Employees": "الموظفون",
+    "Manage employee accounts": "إدارة حسابات الموظفين",
+    "Search employees...": "ابحث بالاسم أو اسم المستخدم أو البريد الإلكتروني...",
+    "Employee": "الموظف",
+    "Primary Role": "الدور الرئيسي",
+    "Expiration Date": "تاريخ انتهاء الصلاحية",
+    "Never": "بدون تاريخ انتهاء",
+    "No employees found": "لا يوجد موظفون"
 }
