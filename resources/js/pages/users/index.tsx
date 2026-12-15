@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
@@ -18,6 +18,12 @@ interface Employee {
     created_at: string;
 }
 
+interface RoleOption {
+    id: number;
+    name: string;
+    slug: string;
+}
+
 interface PaginationLink {
     url: string | null;
     label: string;
@@ -29,14 +35,36 @@ interface UsersPageProps {
         data: Employee[];
         links: PaginationLink[];
     };
+    roles: RoleOption[];
     filters: {
         search: string;
     };
+    flash?: {
+        invitation_url?: string | null;
+    };
 }
 
-export default function UsersIndex({ users, filters }: UsersPageProps) {
+export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
     const { t } = useTranslation();
+    const page = usePage();
+    const flash = (page.props as unknown as UsersPageProps).flash;
+    const invitationUrl = flash?.invitation_url ?? '';
     const [search, setSearch] = useState(filters.search ?? '');
+    const [copied, setCopied] = useState(false);
+
+    const {
+        data,
+        setData,
+        post,
+        processing,
+        errors,
+        reset,
+    } = useForm({
+        name: '',
+        username: '',
+        email: '',
+        role_id: roles[0]?.id.toString() ?? '',
+    });
 
     const handleSearch = (event: React.FormEvent) => {
         event.preventDefault();
@@ -52,15 +80,151 @@ export default function UsersIndex({ users, filters }: UsersPageProps) {
         );
     };
 
+    const handleInvitationSubmit = (event: React.FormEvent) => {
+        event.preventDefault();
+
+        post('/users/invitations', {
+            preserveScroll: true,
+            onSuccess: () => {
+                reset('name', 'username', 'email');
+                setCopied(false);
+            },
+        });
+    };
+
+    const handleCopyInvitation = async () => {
+        if (!invitationUrl) return;
+
+        try {
+            await navigator.clipboard.writeText(invitationUrl);
+            setCopied(true);
+        } catch {
+            setCopied(false);
+        }
+    };
+
+    const inputClass =
+        'w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white';
+    const labelClass =
+        'mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300';
+
     return (
         <AppLayout title={t('Employees')}>
             <Head title={t('Employees')} />
 
             <div className="mb-6">
-                <h1 className="text-2xl font-bold">{t('Employees')}</h1>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    {t('Employees')}
+                </h1>
                 <p className="mt-1 text-sm text-gray-500">
                     {t('Manage employee accounts')}
                 </p>
+            </div>
+
+            <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <div className="mb-5">
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                        {t('Invite Employee')}
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                        {t('Create an invitation link for a new employee')}
+                    </p>
+                </div>
+
+                <form onSubmit={handleInvitationSubmit}>
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                        <div>
+                            <label className={labelClass}>{t('Employee Name')} *</label>
+                            <input
+                                type="text"
+                                value={data.name}
+                                onChange={(event) => setData('name', event.target.value)}
+                                className={inputClass}
+                                required
+                            />
+                            {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>{t('Username')} *</label>
+                            <input
+                                type="text"
+                                value={data.username}
+                                onChange={(event) => setData('username', event.target.value)}
+                                className={inputClass}
+                                autoComplete="off"
+                                required
+                            />
+                            {errors.username && <p className="mt-1 text-sm text-red-600">{errors.username}</p>}
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>{t('Email')} *</label>
+                            <input
+                                type="email"
+                                value={data.email}
+                                onChange={(event) => setData('email', event.target.value)}
+                                className={inputClass}
+                                required
+                            />
+                            {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+                        </div>
+
+                        <div>
+                            <label className={labelClass}>{t('Role')} *</label>
+                            <select
+                                value={data.role_id}
+                                onChange={(event) => setData('role_id', event.target.value)}
+                                className={inputClass}
+                                required
+                            >
+                                {roles.map((role) => (
+                                    <option key={role.id} value={role.id}>
+                                        {role.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {errors.role_id && <p className="mt-1 text-sm text-red-600">{errors.role_id}</p>}
+                        </div>
+                    </div>
+
+                    <div className="mt-6 flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={processing || roles.length === 0}
+                            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            {processing ? t('Creating invitation...') : t('Create Invitation')}
+                        </button>
+                    </div>
+                </form>
+
+                {invitationUrl && (
+                    <div className="mt-6 rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-900 dark:bg-green-950/30">
+                        <p className="mb-2 text-sm font-semibold text-green-800 dark:text-green-300">
+                            {t('Invitation created successfully')}
+                        </p>
+                        <p className="mb-3 text-sm text-green-700 dark:text-green-400">
+                            {t('This link expires in 7 days and can only be used once.')}
+                        </p>
+                        <div className="flex flex-col gap-2 sm:flex-row">
+                            <input
+                                type="text"
+                                value={invitationUrl}
+                                readOnly
+                                dir="ltr"
+                                className="min-w-0 flex-1 rounded-lg border border-green-300 bg-white px-3 py-2 text-left text-sm text-gray-800 dark:border-green-800 dark:bg-gray-900 dark:text-gray-100"
+                            />
+                            <button
+                                type="button"
+                                onClick={handleCopyInvitation}
+                                className="rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800"
+                            >
+                                {copied ? t('Copied') : t('Copy Link')}
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="mb-5">
@@ -70,7 +234,7 @@ export default function UsersIndex({ users, filters }: UsersPageProps) {
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder={t('Search employees...')}
-                        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:ring-blue-900/30"
+                        className={inputClass}
                     />
                     <button
                         type="submit"
