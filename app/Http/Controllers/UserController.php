@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EmployeeInvitation;
-use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -20,7 +20,7 @@ class UserController extends Controller
      */
     public function index(Request $request): Response
     {
-        $users = \App\Models\User::query()
+        $users = User::query()
             ->with(['primaryRole:id,name,slug'])
             ->when($request->filled('search'), function ($query) use ($request) {
                 $search = $request->string('search')->trim()->toString();
