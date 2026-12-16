@@ -54,8 +54,9 @@ class RoleController extends Controller
     /**
      * Show the permission matrix for a role.
      */
-    public function editPermissions(Role $role): Response
+    public function editPermissions(Request $request, Role $role): Response
     {
+        $this->ensureRoleCanBeManaged($request, $role);
         $permissions = Permission::query()
             ->orderBy('module')
             ->orderBy('action')
@@ -89,6 +90,8 @@ class RoleController extends Controller
         Role $role,
         ActivityLogService $activityLog,
     ): RedirectResponse {
+        $this->ensureRoleCanBeManaged($request, $role);
+
         $validated = $request->validate([
             'permissions' => ['present', 'array'],
             'permissions.*.id' => ['required', 'integer', 'distinct', 'exists:permissions,id'],
@@ -130,6 +133,23 @@ class RoleController extends Controller
 
         return to_route('roles.permissions.edit', $role)
             ->with('success', 'Role permissions updated successfully.');
+    }
+
+
+    /**
+     * Built-in roles are protected: only a Super Admin may change their rules.
+     */
+    private function ensureRoleCanBeManaged(Request $request, Role $role): void
+    {
+        if (! $role->is_system) {
+            return;
+        }
+
+        $user = $request->user();
+        $isSuperAdmin = $user?->roles()->where('slug', 'super-admin')->exists()
+            || $user?->primaryRole()->where('slug', 'super-admin')->exists();
+
+        abort_unless($isSuperAdmin, 403);
     }
 
     /**
