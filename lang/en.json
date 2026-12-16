@@ -266,5 +266,18 @@
     "Role Name": "Role Name",
     "Creating...": "Creating...",
     "Create Role": "Create Role",
-    "Role created successfully.": "Role created successfully."
+    "Role created successfully.": "Role created successfully.",
+    "Manage Role Permissions": "Manage Role Permissions",
+    "Back to Roles": "Back to Roles",
+    "System Role": "System Role",
+    "Custom Role": "Custom Role",
+    "Permission Rules": "Permission Rules",
+    "Allow grants this permission. Deny explicitly blocks it. Not Set removes this role rule.": "Allow grants this permission. Deny explicitly blocks it. Not Set removes this role rule.",
+    "Direct user permissions take priority; among role rules, any Deny overrides Allow.": "Direct user permissions take priority; among role rules, any Deny overrides Allow.",
+    "Not Set": "Not Set",
+    "Allow": "Allow",
+    "Deny": "Deny",
+    "Save Permissions": "Save Permissions",
+    "Manage Permissions": "Manage Permissions",
+    "Role permissions updated successfully.": "Role permissions updated successfully."
 }
