@@ -200,5 +200,13 @@
     "Account Expiration": "تاريخ انتهاء الحساب",
     "Leave empty for no expiration date": "اترك الحقل فارغاً إذا لم ترغب بتحديد تاريخ انتهاء",
     "Save Changes": "حفظ التغييرات",
-    "Employee updated successfully.": "تم تحديث بيانات الموظف بنجاح."
+    "Employee updated successfully.": "تم تحديث بيانات الموظف بنجاح.",
+    "Deactivate": "تعطيل",
+    "Reactivate": "إعادة تفعيل",
+    "Are you sure you want to deactivate this employee account?": "هل أنت متأكد من رغبتك في تعطيل حساب هذا الموظف؟",
+    "Are you sure you want to reactivate this employee account?": "هل أنت متأكد من رغبتك في إعادة تفعيل حساب هذا الموظف؟",
+    "Employee account deactivated successfully.": "تم تعطيل حساب الموظف بنجاح.",
+    "Employee account reactivated successfully.": "تمت إعادة تفعيل حساب الموظف بنجاح.",
+    "Employee account is already inactive.": "حساب الموظف معطّل بالفعل.",
+    "Employee account is already active.": "حساب الموظف نشط بالفعل."
 }
