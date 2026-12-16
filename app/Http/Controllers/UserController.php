@@ -111,4 +111,111 @@ class UserController extends Controller
 
         return back()->with('invitation_url', url('/invitations/'.$plainToken));
     }
+
+    /**
+     * Show the employee account edit form.
+     */
+    public function edit(Request $request, User $employee): Response
+    {
+        abort_if($employee->roles()->where('slug', 'super-admin')->exists(), 403);
+
+        $isSuperAdmin = $request->user()
+            ->roles()
+            ->where('slug', 'super-admin')
+            ->exists();
+
+        abort_if(
+            ! $isSuperAdmin && $employee->primaryRole()->where('slug', 'admin')->exists(),
+            403,
+        );
+
+        $assignableRoleSlugs = $isSuperAdmin
+            ? ['admin', 'manager', 'staff']
+            : ['manager', 'staff'];
+
+        return Inertia::render('users/edit', [
+            'employee' => [
+                'id' => $employee->id,
+                'name' => $employee->name,
+                'username' => $employee->username,
+                'email' => $employee->email,
+                'primary_role_id' => $employee->primary_role_id,
+                'expires_at' => $employee->expires_at?->format('Y-m-d\\TH:i'),
+            ],
+            'roles' => Role::query()
+                ->whereIn('slug', $assignableRoleSlugs)
+                ->orderBy('id')
+                ->get(['id', 'name', 'slug']),
+        ]);
+    }
+
+    /**
+     * Update an employee's basic account details and primary role.
+     */
+    public function update(Request $request, User $employee): RedirectResponse
+    {
+        abort_if($employee->roles()->where('slug', 'super-admin')->exists(), 403);
+
+        $isSuperAdmin = $request->user()
+            ->roles()
+            ->where('slug', 'super-admin')
+            ->exists();
+
+        abort_if(
+            ! $isSuperAdmin && $employee->primaryRole()->where('slug', 'admin')->exists(),
+            403,
+        );
+
+        $assignableRoleSlugs = $isSuperAdmin
+            ? ['admin', 'manager', 'staff']
+            : ['manager', 'staff'];
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[A-Za-z0-9._-]+$/',
+                Rule::unique('users', 'username')->ignore($employee->id),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($employee->id),
+            ],
+            'role_id' => [
+                'required',
+                'integer',
+                Rule::exists('roles', 'id')->whereIn('slug', $assignableRoleSlugs),
+            ],
+            'expires_at' => ['nullable', 'date', 'after:now'],
+        ]);
+
+        DB::transaction(function () use ($employee, $validated) {
+            $oldPrimaryRoleId = $employee->primary_role_id;
+            $newPrimaryRoleId = (int) $validated['role_id'];
+
+            $employee->name = $validated['name'];
+            $employee->username = $validated['username'];
+            $employee->email = strtolower($validated['email']);
+            $employee->expires_at = $validated['expires_at'] ?? null;
+            $employee->save();
+
+            $employee->roles()->syncWithoutDetaching([$newPrimaryRoleId]);
+
+            if ($oldPrimaryRoleId && $oldPrimaryRoleId !== $newPrimaryRoleId) {
+                $employee->roles()->detach($oldPrimaryRoleId);
+            }
+
+            $employee->primary_role_id = $newPrimaryRoleId;
+            $employee->save();
+        });
+
+        return redirect()
+            ->route('users.index')
+            ->with('success', 'Employee updated successfully.');
+    }
+
 }
