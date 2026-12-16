@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\EmployeeInvitation;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -195,7 +196,18 @@ class UserController extends Controller
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
 
-        DB::transaction(function () use ($employee, $validated) {
+        DB::transaction(function () use ($employee, $validated, $request) {
+            $employee->loadMissing('primaryRole:id,name,slug');
+
+            $oldValues = [
+                'name' => $employee->name,
+                'username' => $employee->username,
+                'email' => $employee->email,
+                'primary_role_id' => $employee->primary_role_id,
+                'primary_role' => $employee->primaryRole?->name,
+                'expires_at' => $employee->expires_at?->toISOString(),
+            ];
+
             $oldPrimaryRoleId = $employee->primary_role_id;
             $newPrimaryRoleId = (int) $validated['role_id'];
 
@@ -213,6 +225,26 @@ class UserController extends Controller
 
             $employee->primary_role_id = $newPrimaryRoleId;
             $employee->save();
+            $employee->load('primaryRole:id,name,slug');
+
+            $newValues = [
+                'name' => $employee->name,
+                'username' => $employee->username,
+                'email' => $employee->email,
+                'primary_role_id' => $employee->primary_role_id,
+                'primary_role' => $employee->primaryRole?->name,
+                'expires_at' => $employee->expires_at?->toISOString(),
+            ];
+
+            if ($oldValues !== $newValues) {
+                app(ActivityLogService::class)->record(
+                    event: 'employee.updated',
+                    subject: $employee,
+                    properties: ['old' => $oldValues, 'new' => $newValues],
+                    description: 'Employee account details updated.',
+                    actor: $request->user(),
+                );
+            }
         });
 
         return redirect()
@@ -240,6 +272,14 @@ class UserController extends Controller
             'reactivated_by' => null,
         ])->save();
 
+        app(ActivityLogService::class)->record(
+            event: 'employee.deactivated',
+            subject: $employee,
+            properties: ['old' => ['is_active' => true], 'new' => ['is_active' => false]],
+            description: 'Employee account deactivated.',
+            actor: $request->user(),
+        );
+
         return back()->with('success', 'Employee account deactivated successfully.');
     }
 
@@ -259,6 +299,14 @@ class UserController extends Controller
             'reactivated_at' => now(),
             'reactivated_by' => $request->user()->id,
         ])->save();
+
+        app(ActivityLogService::class)->record(
+            event: 'employee.reactivated',
+            subject: $employee,
+            properties: ['old' => ['is_active' => false], 'new' => ['is_active' => true]],
+            description: 'Employee account reactivated.',
+            actor: $request->user(),
+        );
 
         return back()->with('success', 'Employee account reactivated successfully.');
     }
