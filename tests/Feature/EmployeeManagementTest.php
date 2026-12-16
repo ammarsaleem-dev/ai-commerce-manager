@@ -123,4 +123,98 @@ class EmployeeManagementTest extends TestCase
             ->get(route('users.edit', $employee))
             ->assertForbidden();
     }
+
+    public function test_super_admin_can_deactivate_employee_and_records_actor_and_time(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+
+        $this->actingAs($actor)
+            ->patch(route('users.deactivate', $employee))
+            ->assertRedirect();
+
+        $employee->refresh();
+
+        $this->assertFalse($employee->is_active);
+        $this->assertNotNull($employee->deactivated_at);
+        $this->assertSame($actor->id, $employee->deactivated_by);
+        $this->assertNull($employee->reactivated_at);
+        $this->assertNull($employee->reactivated_by);
+    }
+
+    public function test_super_admin_can_reactivate_employee_and_records_actor_and_time(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+        $employee->forceFill([
+            'is_active' => false,
+            'deactivated_at' => now()->subDay(),
+            'deactivated_by' => $actor->id,
+        ])->save();
+
+        $this->actingAs($actor)
+            ->patch(route('users.reactivate', $employee))
+            ->assertRedirect();
+
+        $employee->refresh();
+
+        $this->assertTrue($employee->is_active);
+        $this->assertNotNull($employee->reactivated_at);
+        $this->assertSame($actor->id, $employee->reactivated_by);
+        $this->assertNotNull($employee->deactivated_at);
+        $this->assertSame($actor->id, $employee->deactivated_by);
+    }
+
+    public function test_employee_cannot_deactivate_own_account(): void
+    {
+        $actor = $this->actor();
+
+        $this->actingAs($actor)
+            ->patch(route('users.deactivate', $actor))
+            ->assertForbidden();
+
+        $this->assertTrue($actor->fresh()->is_active);
+    }
+
+    public function test_super_admin_account_cannot_be_deactivated_or_reactivated(): void
+    {
+        $actor = $this->actor();
+        $target = $this->employee('super-admin');
+
+        $this->actingAs($actor)
+            ->patch(route('users.deactivate', $target))
+            ->assertForbidden();
+
+        $target->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($actor)
+            ->patch(route('users.reactivate', $target))
+            ->assertForbidden();
+    }
+
+    public function test_non_super_admin_cannot_manage_admin_account_lifecycle(): void
+    {
+        $actor = $this->actor('manager');
+        $admin = $this->employee('admin');
+
+        $this->actingAs($actor)
+            ->patch(route('users.deactivate', $admin))
+            ->assertForbidden();
+
+        $this->assertTrue($admin->fresh()->is_active);
+    }
+
+    public function test_account_lifecycle_actions_require_users_update_permission(): void
+    {
+        $employee = $this->employee();
+
+        $this->actingAs(User::factory()->create())
+            ->patch(route('users.deactivate', $employee))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->create())
+            ->patch(route('users.reactivate', $employee))
+            ->assertForbidden();
+    }
+
 }
