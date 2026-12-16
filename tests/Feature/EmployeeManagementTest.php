@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\ActivityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -75,6 +76,12 @@ class EmployeeManagementTest extends TestCase
         $this->assertTrue($employee->roles()->whereKey($staff->id)->exists());
         $this->assertFalse($employee->roles()->where('slug', 'manager')->exists());
         $this->assertNotNull($employee->expires_at);
+
+        $log = ActivityLog::where('event', 'employee.updated')->firstOrFail();
+        $this->assertSame($actor->id, $log->actor_id);
+        $this->assertSame($employee->id, $log->subject_id);
+        $this->assertSame($employee->name, $log->properties['new']['name']);
+        $this->assertArrayHasKey('old', $log->properties);
     }
 
     public function test_non_super_admin_cannot_assign_admin_role(): void
@@ -140,6 +147,13 @@ class EmployeeManagementTest extends TestCase
         $this->assertSame($actor->id, $employee->deactivated_by);
         $this->assertNull($employee->reactivated_at);
         $this->assertNull($employee->reactivated_by);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $actor->id,
+            'event' => 'employee.deactivated',
+            'subject_type' => User::class,
+            'subject_id' => $employee->id,
+        ]);
     }
 
     public function test_super_admin_can_reactivate_employee_and_records_actor_and_time(): void
@@ -163,6 +177,13 @@ class EmployeeManagementTest extends TestCase
         $this->assertSame($actor->id, $employee->reactivated_by);
         $this->assertNotNull($employee->deactivated_at);
         $this->assertSame($actor->id, $employee->deactivated_by);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $actor->id,
+            'event' => 'employee.reactivated',
+            'subject_type' => User::class,
+            'subject_id' => $employee->id,
+        ]);
     }
 
     public function test_employee_cannot_deactivate_own_account(): void
