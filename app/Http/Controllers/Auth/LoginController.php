@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\ActivityLogService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +39,13 @@ class LoginController extends Controller
             ],
             $request->boolean('remember')
         )) {
+            app(ActivityLogService::class)->record(
+                'auth.login_failed',
+                properties: ['username' => $credentials['username']],
+                description: 'A login attempt failed.',
+                actor: null,
+            );
+
             throw ValidationException::withMessages([
                 'username' => __('Invalid username or password.'),
             ]);
@@ -44,11 +53,35 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        /** @var User $user */
+        $user = Auth::user();
+
+        app(ActivityLogService::class)->record(
+            'auth.login_succeeded',
+            subject: $user,
+            properties: ['username' => $user->username],
+            description: 'User logged in successfully.',
+            actor: $user,
+        );
+
         return redirect()->intended(route('dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        if ($user !== null) {
+            app(ActivityLogService::class)->record(
+                'auth.logout',
+                subject: $user,
+                properties: ['username' => $user->username],
+                description: 'User logged out.',
+                actor: $user,
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
