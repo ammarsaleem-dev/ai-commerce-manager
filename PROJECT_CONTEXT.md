@@ -2631,3 +2631,45 @@ php artisan test --filter=ActivityLogServiceTest
 لا تستخدم `migrate:fresh` أو `migrate:refresh`.
 
 بعد تأكيد نجاح migration والاختبارات، ننتقل إلى ربط السجل بأحداث إدارة الموظفين، ثم المصادقة، وبعدها نضيف صلاحيات وواجهة قراءة السجل.
+
+## 31.2 ربط Activity Log بإدارة الموظفين — منشور على GitHub (2026-12-16)
+
+بعد أن أفاد المستخدم بإكمال التحقق المحلي من migration واختبارات `ActivityLogServiceTest`، تمت إضافة تسجيل تلقائي لأحداث دورة حياة الموظف وقبول الدعوة.
+
+### الأحداث المسجلة
+
+- `employee.invitation.accepted`: عند قبول الموظف الدعوة وإنشاء الحساب. يسجل الحساب الجديد كـ actor وsubject، مع اسم المستخدم والبريد والدور. لا يتم تسجيل كلمة المرور أو رمز الدعوة.
+- `employee.updated`: عند حدوث تغيير فعلي في بيانات الموظف أو الدور الرئيسي أو تاريخ انتهاء الحساب. يسجل snapshots آمنة للقيم القديمة والجديدة، بما فيها اسم الدور.
+- `employee.deactivated`: عند تعطيل الحساب، مع الحالة القديمة والجديدة وهوية المنفذ.
+- `employee.reactivated`: عند إعادة التفعيل، مع الحالة القديمة والجديدة وهوية المنفذ.
+
+تسجيل تعديل الموظف يتم داخل معاملة التحديث نفسها. وقبول الدعوة يسجل الحدث ضمن معاملة إنشاء الحساب وقبول الدعوة. لا ينشأ سجل جديد إذا لم تتغير بيانات الموظف أو إذا كانت حالة الحساب بالفعل هي الحالة المطلوبة.
+
+### الملفات المعدلة على GitHub
+
+- `app/Http/Controllers/UserController.php`
+- `app/Http/Controllers/EmployeeInvitationController.php`
+- `tests/Feature/EmployeeManagementTest.php`
+- `tests/Feature/EmployeeInvitationAcceptanceTest.php`
+
+### Commits
+
+- `ef0a59a5338934fa5b6d53192c8c5b04c92606af` — تسجيل أحداث تحديث وتعطيل وإعادة تفعيل الموظف.
+- `645debc0fec951489bb4d832b29bc7b9cfdf5e4a` — تسجيل قبول دعوة الموظف.
+- `a2d3605d5715ec6ae0435893b56a341752b78308` — اختبارات أحداث إدارة الموظف.
+- `8a38b40724c848886bc845ebf2e9858694f84bad` — اختبار تسجيل قبول الدعوة.
+
+### الحالة المحلية
+
+تأسيس Activity Log الأساسي (migration وخدمة التسجيل واختباراتها) أكمله المستخدم محلياً حسب إفادته. أما ربط الأحداث أعلاه وتعديل الاختبارات التابعة لها فهي منشورة على GitHub فقط، ولم يؤكد المستخدم سحبها أو تشغيل الاختبارات المحدثة بعد.
+
+### الخطوة الحالية المطلوبة
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeeManagementTest
+php artisan test --filter=EmployeeInvitationAcceptanceTest
+```
+
+لا توجد تغييرات React في هذه الخطوة، لذلك لا حاجة إلى `npm run build`. لا توجد migration جديدة في هذا التحديث.
