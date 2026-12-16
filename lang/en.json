@@ -244,5 +244,9 @@
     "Employee Updated": "Employee Updated",
     "Employee Deactivated": "Employee Deactivated",
     "Employee Reactivated": "Employee Reactivated",
-    "Invitation Accepted": "Invitation Accepted"
-}\n
+    "Invitation Accepted": "Invitation Accepted",
+    "Audit Protection": "Audit Protection",
+    "Activity records are read-only. They cannot be edited or deleted from this screen.": "Activity records are read-only. They cannot be edited or deleted from this screen.",
+    "Read-only audit history": "Read-only audit history",
+    "Close": "Close"
+}
