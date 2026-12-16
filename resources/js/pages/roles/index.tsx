@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
+import { useForm } from '@inertiajs/react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
 
@@ -27,11 +28,21 @@ interface RolesPageProps {
     };
     filters: { search: string };
     summary: { total: number; system: number; custom: number };
+    auth: { can_create_roles?: boolean };
 }
 
-export default function RolesIndex({ roles, filters, summary }: RolesPageProps) {
+export default function RolesIndex({ roles, filters, summary, auth }: RolesPageProps) {
     const { t } = useTranslation();
     const [search, setSearch] = useState(filters.search);
+    const roleForm = useForm({ name: '', description: '' });
+
+    const createRole = (event: React.FormEvent) => {
+        event.preventDefault();
+        roleForm.post('/roles', {
+            preserveScroll: true,
+            onSuccess: () => roleForm.reset(),
+        });
+    };
 
     const handleSearch = (event: React.FormEvent) => {
         event.preventDefault();
@@ -56,6 +67,37 @@ export default function RolesIndex({ roles, filters, summary }: RolesPageProps) 
                     <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('Roles')}</h1>
                     <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t('Manage system and custom roles')}</p>
                 </div>
+
+                {auth?.can_create_roles && (
+                    <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                        <div className="mb-4">
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('Create Custom Role')}</h2>
+                            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t('Add a role for a specific job or responsibility.')}</p>
+                        </div>
+                        <form onSubmit={createRole} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div>
+                                <label htmlFor="role-name" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('Role Name')}</label>
+                                <input id="role-name" value={roleForm.data.name} onChange={(event) => roleForm.setData('name', event.target.value)}
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                    maxLength={100} required />
+                                {roleForm.errors.name && <p className="mt-1 text-sm text-red-600">{roleForm.errors.name}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="role-description" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('Description')}</label>
+                                <input id="role-description" value={roleForm.data.description} onChange={(event) => roleForm.setData('description', event.target.value)}
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                    maxLength={1000} />
+                                {roleForm.errors.description && <p className="mt-1 text-sm text-red-600">{roleForm.errors.description}</p>}
+                            </div>
+                            <div className="md:col-span-2">
+                                <button type="submit" disabled={roleForm.processing}
+                                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                                    {roleForm.processing ? t('Creating...') : t('Create Role')}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                )}
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     {cards.map((card) => (
