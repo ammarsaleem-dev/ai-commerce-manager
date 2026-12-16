@@ -39,12 +39,14 @@ interface UsersPageProps {
     filters: {
         search: string;
     };
+    isSuperAdmin: boolean;
     flash?: {
         invitation_url?: string | null;
+        success?: string | null;
     };
 }
 
-export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
+export default function UsersIndex({ users, roles, filters, isSuperAdmin }: UsersPageProps) {
     const { t } = useTranslation();
     const page = usePage();
     const flash = (page.props as unknown as UsersPageProps).flash;
@@ -120,6 +122,12 @@ export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
                     {t('Manage employee accounts')}
                 </p>
             </div>
+
+            {flash?.success && (
+                <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300">
+                    {t(flash.success)}
+                </div>
+            )}
 
             <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div className="mb-5">
@@ -256,6 +264,7 @@ export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
                                 <th className="px-5 py-4">{t('Primary Role')}</th>
                                 <th className="px-5 py-4">{t('Status')}</th>
                                 <th className="px-5 py-4">{t('Expiration Date')}</th>
+                                <th className="px-5 py-4">{t('Actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -287,11 +296,22 @@ export default function UsersIndex({ users, roles, filters }: UsersPageProps) {
                                                 ? new Date(user.expires_at).toLocaleDateString()
                                                 : t('Never')}
                                         </td>
+                                        <td className="px-5 py-4">
+                                            {user.primary_role?.slug !== 'super-admin' &&
+                                                (isSuperAdmin || user.primary_role?.slug !== 'admin') && (
+                                                    <Link
+                                                        href={`/users/${user.id}/edit`}
+                                                        className="inline-flex items-center rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/40"
+                                                    >
+                                                        {t('Edit')}
+                                                    </Link>
+                                                )}
+                                        </td>
                                     </tr>
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={6} className="px-5 py-12 text-center text-gray-500">
+                                    <td colSpan={7} className="px-5 py-12 text-center text-gray-500">
                                         {t('No employees found')}
                                     </td>
                                 </tr>
