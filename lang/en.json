@@ -200,5 +200,13 @@
     "Account Expiration": "Account Expiration",
     "Leave empty for no expiration date": "Leave empty for no expiration date",
     "Save Changes": "Save Changes",
-    "Employee updated successfully.": "Employee updated successfully."
+    "Employee updated successfully.": "Employee updated successfully.",
+    "Deactivate": "Deactivate",
+    "Reactivate": "Reactivate",
+    "Are you sure you want to deactivate this employee account?": "Are you sure you want to deactivate this employee account?",
+    "Are you sure you want to reactivate this employee account?": "Are you sure you want to reactivate this employee account?",
+    "Employee account deactivated successfully.": "Employee account deactivated successfully.",
+    "Employee account reactivated successfully.": "Employee account reactivated successfully.",
+    "Employee account is already inactive.": "Employee account is already inactive.",
+    "Employee account is already active.": "Employee account is already active."
 }
