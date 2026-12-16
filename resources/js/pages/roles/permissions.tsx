@@ -66,7 +66,7 @@ export default function RolePermissions({ role, permissions }: Props) {
                             {role.is_system ? ` · ${t('System Role')}` : ` · ${t('Custom Role')}`}
                         </p>
                     </div>
-                    <button type="button" onClick={submit} disabled={form.processing}
+                    <button type="button" onClick={() => form.put(`/roles/${role.id}/permissions`, { preserveScroll: true })} disabled={form.processing}
                         className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60">
                         {form.processing ? t('Saving...') : t('Save Permissions')}
                     </button>
@@ -82,15 +82,14 @@ export default function RolePermissions({ role, permissions }: Props) {
                     {Object.entries(groups).map(([module, items]) => (
                         <section key={module} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
                             <div className="border-b border-gray-200 bg-gray-50 px-5 py-4 dark:border-gray-800 dark:bg-gray-950">
-                                <h2 className="font-semibold capitalize text-gray-900 dark:text-white">{t(module.replaceAll('_', ' '))}</h2>
+                                <h2 className="font-semibold capitalize text-gray-900 dark:text-white">{t(module)}</h2>
                             </div>
                             <div className="divide-y divide-gray-100 dark:divide-gray-800">
                                 {items.map((permission) => (
                                     <div key={permission.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
-                                            <p className="font-medium text-gray-900 dark:text-white">{t(permission.action.replaceAll('_', ' '))}</p>
+                                            <p className="font-medium text-gray-900 dark:text-white">{t(permission.action)}</p>
                                             <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{permission.name}</p>
-                                            {permission.description && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t(permission.description)}</p>}
                                         </div>
                                         <select value={selectedEffect(permission.id)}
                                             onChange={(event) => setEffect(permission.id, event.target.value)}
