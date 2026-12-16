@@ -69,6 +69,14 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:users.update')
         ->name('users.update');
 
+    Route::patch('/users/{employee}/deactivate', [UserController::class, 'deactivate'])
+        ->middleware('permission:users.update')
+        ->name('users.deactivate');
+
+    Route::patch('/users/{employee}/reactivate', [UserController::class, 'reactivate'])
+        ->middleware('permission:users.update')
+        ->name('users.reactivate');
+
     // Products
     Route::get('/products', [ProductController::class, 'index'])
         ->name('products.index');
