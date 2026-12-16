@@ -79,6 +79,30 @@ class RolePageTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_non_super_admin_cannot_manage_system_role_permissions(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $systemRole = Role::create([
+            'name' => 'Manager',
+            'slug' => 'manager',
+            'is_system' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('roles.permissions.edit', $systemRole))
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $systemRole), ['permissions' => []])
+            ->assertForbidden();
+    }
+
     public function test_authorized_user_can_view_role_permission_matrix(): void
     {
         $user = User::factory()->create();
