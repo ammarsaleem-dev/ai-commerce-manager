@@ -193,5 +193,12 @@
     "Confirm Password": "تأكيد كلمة المرور",
     "Accept Invitation": "قبول الدعوة",
     "Setting up account...": "جارٍ إعداد الحساب...",
-    "Your account has been created. You can now sign in.": "تم إنشاء حسابك بنجاح. يمكنك تسجيل الدخول الآن."
+    "Your account has been created. You can now sign in.": "تم إنشاء حسابك بنجاح. يمكنك تسجيل الدخول الآن.",
+    "Edit Employee": "تعديل الموظف",
+    "Update employee account information": "تحديث معلومات حساب الموظف",
+    "Back to Employees": "العودة إلى الموظفين",
+    "Account Expiration": "تاريخ انتهاء الحساب",
+    "Leave empty for no expiration date": "اترك الحقل فارغاً إذا لم ترغب بتحديد تاريخ انتهاء",
+    "Save Changes": "حفظ التغييرات",
+    "Employee updated successfully.": "تم تحديث بيانات الموظف بنجاح."
 }
