@@ -234,7 +234,7 @@
     "Properties": "البيانات المسجلة",
     "Subject": "العنصر المتأثر",
     "Browser / Device": "المتصفح / الجهاز",
-    "System": "النظام",
+    "System": "نظامي",
     "No activity records found": "لا توجد سجلات نشاط",
     "Top Events": "أكثر الأحداث تكراراً",
     "Showing": "عرض",
@@ -248,5 +248,17 @@
     "Audit Protection": "حماية سجل التدقيق",
     "Activity records are read-only. They cannot be edited or deleted from this screen.": "سجلات النشاط للقراءة فقط ولا يمكن تعديلها أو حذفها من هذه الصفحة.",
     "Read-only audit history": "سجل تدقيق للقراءة فقط",
-    "Close": "إغلاق"
+    "Close": "إغلاق",
+    "Roles": "الأدوار",
+    "Manage system and custom roles": "إدارة أدوار النظام والأدوار المخصصة",
+    "Total Roles": "إجمالي الأدوار",
+    "System Roles": "أدوار النظام",
+    "Custom Roles": "الأدوار المخصصة",
+    "Search roles...": "ابحث عن دور...",
+    "Role List": "قائمة الأدوار",
+    "Type": "النوع",
+    "Permissions": "الصلاحيات",
+    "Description": "الوصف",
+    "Custom": "مخصص",
+    "No roles found": "لا توجد أدوار"
 }
