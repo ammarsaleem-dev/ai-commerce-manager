@@ -40,12 +40,13 @@ interface UsersPageProps {
         search: string;
     };
     isSuperAdmin: boolean;
+    currentUserId: number;
     flash?: {
         invitation_url?: string | null;
     };
 }
 
-export default function UsersIndex({ users, roles, filters, isSuperAdmin }: UsersPageProps) {
+export default function UsersIndex({ users, roles, filters, isSuperAdmin, currentUserId }: UsersPageProps) {
     const { t } = useTranslation();
     const page = usePage();
     const flash = (page.props as unknown as UsersPageProps).flash;
@@ -102,6 +103,20 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin }: User
         } catch {
             setCopied(false);
         }
+    };
+
+
+    const handleAccountStatusChange = (user: Employee) => {
+        const action = user.is_active ? 'deactivate' : 'reactivate';
+        const message = user.is_active
+            ? t('Are you sure you want to deactivate this employee account?')
+            : t('Are you sure you want to reactivate this employee account?');
+
+        if (!window.confirm(message)) return;
+
+        router.patch(`/users/${user.id}/${action}`, {}, {
+            preserveScroll: true,
+        });
     };
 
     const inputClass =
@@ -290,14 +305,28 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin }: User
                                                 : t('Never')}
                                         </td>
                                         <td className="px-5 py-4">
-                                            {user.primary_role?.slug !== 'super-admin' &&
+                                            {user.id !== currentUserId &&
+                                                user.primary_role?.slug !== 'super-admin' &&
                                                 (isSuperAdmin || user.primary_role?.slug !== 'admin') && (
-                                                    <Link
-                                                        href={`/users/${user.id}/edit`}
-                                                        className="inline-flex items-center rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/40"
-                                                    >
-                                                        {t('Edit')}
-                                                    </Link>
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <Link
+                                                            href={`/users/${user.id}/edit`}
+                                                            className="inline-flex items-center rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/40"
+                                                        >
+                                                            {t('Edit')}
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleAccountStatusChange(user)}
+                                                            className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+                                                                user.is_active
+                                                                    ? 'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40'
+                                                                    : 'border-green-200 text-green-700 hover:bg-green-50 dark:border-green-900 dark:text-green-300 dark:hover:bg-green-950/40'
+                                                            }`}
+                                                        >
+                                                            {user.is_active ? t('Deactivate') : t('Reactivate')}
+                                                        </button>
+                                                    </div>
                                                 )}
                                         </td>
                                     </tr>
