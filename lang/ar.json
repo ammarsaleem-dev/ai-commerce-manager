@@ -266,5 +266,18 @@
     "Role Name": "اسم الدور",
     "Creating...": "جارٍ الإنشاء...",
     "Create Role": "إنشاء الدور",
-    "Role created successfully.": "تم إنشاء الدور بنجاح."
+    "Role created successfully.": "تم إنشاء الدور بنجاح.",
+    "Manage Role Permissions": "إدارة صلاحيات الدور",
+    "Back to Roles": "العودة إلى الأدوار",
+    "System Role": "دور نظام",
+    "Custom Role": "دور مخصص",
+    "Permission Rules": "قواعد الصلاحيات",
+    "Allow grants this permission. Deny explicitly blocks it. Not Set removes this role rule.": "السماح يمنح هذه الصلاحية، والمنع يحظرها صراحةً، وغير محدد يزيل قاعدة الدور لهذه الصلاحية.",
+    "Direct user permissions take priority; among role rules, any Deny overrides Allow.": "صلاحيات المستخدم المباشرة لها الأولوية؛ وبين قواعد الأدوار يتغلب المنع على السماح.",
+    "Not Set": "غير محدد",
+    "Allow": "سماح",
+    "Deny": "منع",
+    "Save Permissions": "حفظ الصلاحيات",
+    "Manage Permissions": "إدارة الصلاحيات",
+    "Role permissions updated successfully.": "تم تحديث صلاحيات الدور بنجاح."
 }
