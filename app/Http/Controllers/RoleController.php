@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -46,6 +48,88 @@ class RoleController extends Controller
         );
 
         return to_route('roles.index')->with('success', 'Role created successfully.');
+    }
+
+
+    /**
+     * Show the permission matrix for a role.
+     */
+    public function editPermissions(Role $role): Response
+    {
+        $permissions = Permission::query()
+            ->orderBy('module')
+            ->orderBy('action')
+            ->get()
+            ->map(fn (Permission $permission) => [
+                'id' => $permission->id,
+                'name' => $permission->name,
+                'module' => $permission->module,
+                'action' => $permission->action,
+                'description' => $permission->description,
+                'effect' => $role->permissions
+                    ->firstWhere('id', $permission->id)?->pivot?->effect,
+            ]);
+
+        return Inertia::render('roles/permissions', [
+            'role' => [
+                'id' => $role->id,
+                'name' => $role->name,
+                'slug' => $role->slug,
+                'is_system' => $role->is_system,
+            ],
+            'permissions' => $permissions,
+        ]);
+    }
+
+    /**
+     * Replace the role's permission rules. Omitted permissions are unassigned.
+     */
+    public function updatePermissions(
+        Request $request,
+        Role $role,
+        ActivityLogService $activityLog,
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'permissions' => ['present', 'array'],
+            'permissions.*.id' => ['required', 'integer', 'distinct', 'exists:permissions,id'],
+            'permissions.*.effect' => ['required', 'in:allow,deny'],
+        ]);
+
+        $before = $role->permissions()
+            ->get()
+            ->mapWithKeys(fn (Permission $permission) => [
+                $permission->id => $permission->pivot->effect,
+            ])
+            ->all();
+
+        $sync = collect($validated['permissions'])
+            ->mapWithKeys(fn (array $rule) => [
+                $rule['id'] => ['effect' => $rule['effect']],
+            ])
+            ->all();
+
+        DB::transaction(function () use ($role, $sync): void {
+            $role->permissions()->sync($sync);
+        });
+
+        $after = $role->permissions()
+            ->get()
+            ->mapWithKeys(fn (Permission $permission) => [
+                $permission->id => $permission->pivot->effect,
+            ])
+            ->all();
+
+        if ($before !== $after) {
+            $activityLog->record(
+                'role.permissions_updated',
+                $role,
+                ['old' => $before, 'new' => $after],
+                'Role permissions updated',
+            );
+        }
+
+        return to_route('roles.permissions.edit', $role)
+            ->with('success', 'Role permissions updated successfully.');
     }
 
     /**
