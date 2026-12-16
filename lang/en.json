@@ -248,5 +248,17 @@
     "Audit Protection": "Audit Protection",
     "Activity records are read-only. They cannot be edited or deleted from this screen.": "Activity records are read-only. They cannot be edited or deleted from this screen.",
     "Read-only audit history": "Read-only audit history",
-    "Close": "Close"
+    "Close": "Close",
+    "Roles": "Roles",
+    "Manage system and custom roles": "Manage system and custom roles",
+    "Total Roles": "Total Roles",
+    "System Roles": "System Roles",
+    "Custom Roles": "Custom Roles",
+    "Search roles...": "Search roles...",
+    "Role List": "Role List",
+    "Type": "Type",
+    "Permissions": "Permissions",
+    "Description": "Description",
+    "Custom": "Custom",
+    "No roles found": "No roles found"
 }
