@@ -47,6 +47,7 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'users' => $users,
+            'isSuperAdmin' => $isSuperAdmin,
             'roles' => Role::query()
                 ->whereIn('slug', $assignableRoleSlugs)
                 ->orderBy('id')
