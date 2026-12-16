@@ -244,5 +244,9 @@
     "Employee Updated": "تعديل موظف",
     "Employee Deactivated": "تعطيل موظف",
     "Employee Reactivated": "إعادة تفعيل موظف",
-    "Invitation Accepted": "قبول دعوة"
-}\n
+    "Invitation Accepted": "قبول دعوة",
+    "Audit Protection": "حماية سجل التدقيق",
+    "Activity records are read-only. They cannot be edited or deleted from this screen.": "سجلات النشاط للقراءة فقط ولا يمكن تعديلها أو حذفها من هذه الصفحة.",
+    "Read-only audit history": "سجل تدقيق للقراءة فقط",
+    "Close": "إغلاق"
+}
