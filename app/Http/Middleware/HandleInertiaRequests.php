@@ -48,7 +48,7 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
 
             'auth' => [
-                'user' => $request->user()?->only(['id', 'name', 'username']),
+                'user' => $request->user()?->only(['id', 'name', 'username']),\n                'can_view_activity_logs' => $request->user()\n                    ? app(PermissionService::class)->allows($request->user(), 'activity_logs.view')\n                    : false,
             ],
 
             'locale' => $locale,
