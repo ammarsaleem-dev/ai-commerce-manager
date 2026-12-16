@@ -70,7 +70,10 @@ class PermissionSeeder extends Seeder
                 'update' => 'Update roles.',
                 'delete' => 'Delete roles.',
             ],
-            'activity_logs' => [\n                'view' => 'View activity history and audit details.',\n            ],\n            'permissions' => [
+            'activity_logs' => [
+                'view' => 'View activity history and audit details.',
+            ],
+            'permissions' => [
                 'view' => 'View the permission catalog.',
                 'assign' => 'Assign permissions.',
                 'revoke' => 'Revoke permissions.',
