@@ -66,6 +66,134 @@ class RolePageTest extends TestCase
         $this->assertDatabaseCount('roles', 0);
     }
 
+    public function test_role_permissions_page_requires_update_permission(): void
+    {
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('roles.permissions.edit', $role))
+            ->assertForbidden();
+    }
+
+    public function test_authorized_user_can_view_role_permission_matrix(): void
+    {
+        $user = User::factory()->create();
+        $permission = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+        Permission::create([
+            'name' => 'inventory.view',
+            'module' => 'inventory',
+            'action' => 'view',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('roles.permissions.edit', $role))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('roles/permissions')
+                ->where('role.slug', 'warehouse-clerk')
+                ->has('permissions')
+                ->where('permissions.0.name', 'inventory.view')
+                ->where('permissions.0.effect', null)
+            );
+    }
+
+    public function test_authorized_user_can_update_allow_and_deny_role_permissions(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+        $viewProducts = Permission::create([
+            'name' => 'products.view',
+            'module' => 'products',
+            'action' => 'view',
+        ]);
+        $deleteProducts = Permission::create([
+            'name' => 'products.delete',
+            'module' => 'products',
+            'action' => 'delete',
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $role), [
+                'permissions' => [
+                    ['id' => $viewProducts->id, 'effect' => 'allow'],
+                    ['id' => $deleteProducts->id, 'effect' => 'deny'],
+                ],
+            ])
+            ->assertRedirect(route('roles.permissions.edit', $role))
+            ->assertSessionHas('success', 'Role permissions updated successfully.');
+
+        $this->assertDatabaseHas('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $viewProducts->id,
+            'effect' => 'allow',
+        ]);
+        $this->assertDatabaseHas('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $deleteProducts->id,
+            'effect' => 'deny',
+        ]);
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'role.permissions_updated',
+            'subject_type' => $role->getMorphClass(),
+            'subject_id' => $role->id,
+        ]);
+    }
+
+    public function test_omitted_role_permission_is_unassigned(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+        $permission = Permission::create([
+            'name' => 'products.view',
+            'module' => 'products',
+            'action' => 'view',
+        ]);
+        $role->permissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $role), ['permissions' => []])
+            ->assertRedirect(route('roles.permissions.edit', $role));
+
+        $this->assertDatabaseMissing('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $permission->id,
+        ]);
+    }
+
     public function test_roles_page_requires_view_permission(): void
     {
         $this->actingAs(User::factory()->create())
