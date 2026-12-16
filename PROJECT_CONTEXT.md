@@ -2572,3 +2572,62 @@ php artisan test --filter=EmployeeManagementTest
 **الحالة الحالية لإدارة الموظفين:** القائمة، إنشاء الدعوة، قبولها، تعديل بيانات الموظف ودوره الرئيسي، تعطيل الحساب وإعادة تفعيله؛ جميع الخطوات المذكورة أعلاه مؤكدة محلياً وفق إفادات المستخدم.
 
 **الخطوة التالية المقترحة:** عرض سجل تغييرات حالة حساب الموظف (من عطّله أو أعاد تفعيله ومتى) في صفحة تفاصيل/تعديل الموظف، مع الاعتماد على حقول دورة الحياة الموجودة حالياً وعدم إنشاء نظام سجل مكرر قبل مراجعة Activity Log المعتمد للمشروع.
+
+## 31.1 تأسيس Activity Log — Backend foundation منشور على GitHub (2026-12-16)
+
+بعد موافقة المستخدم، بدأ تأسيس سجل النشاط كطبقة مركزية قابلة للتوسع. هذه الخطوة تؤسس التخزين والخدمة فقط؛ لم يتم بعد ربط جميع أحداث النظام بالسجل، ولم تُنشأ واجهة عرض Activity Log.
+
+### التصميم المعتمد
+
+- جدول مستقل باسم `activity_logs`.
+- `actor_id`: المستخدم الذي نفّذ العملية، ويقبل NULL للأحداث النظامية أو عند عدم توفر المستخدم.
+- `event`: اسم الحدث بصيغة واضحة مثل `employee.updated`.
+- `description`: وصف اختياري للعملية.
+- `subject_type` و`subject_id`: ربط polymorphic بالسجل المتأثر، مثل User أو Product أو Order.
+- `properties`: بيانات JSON منظمة، ويمكن أن تحتوي القيم القديمة والجديدة.
+- `ip_address` و`user_agent`: بيانات الطلب عند توفرها.
+- `created_at`: وقت إنشاء السجل.
+- لا يوجد `updated_at` لأن سجل النشاط append-only.
+
+### الملفات المنشورة على GitHub
+
+1. `database/migrations/2026_12_16_000000_create_activity_logs_table.php`
+   - إنشاء جدول النشاط والفهارس وعلاقة المنفذ بالمستخدم.
+2. `app/Models/ActivityLog.php`
+   - علاقات actor وsubject وتحويل properties إلى array.
+   - منع تحديث السجل أو حذفه عبر Eloquent model events.
+3. `app/Services/ActivityLogService.php`
+   - خدمة مركزية لإضافة سجل نشاط مع التقاط actor وIP وUser-Agent تلقائياً عند توفرها.
+   - على المستدعي تمرير بيانات آمنة فقط داخل properties؛ لا تسجل كلمات المرور أو tokens أو الأسرار.
+4. `tests/Feature/ActivityLogServiceTest.php`
+   - اختبار تسجيل actor وsubject وevent وproperties وبيانات الطلب.
+   - اختبار تسجيل حدث نظامي دون actor أو subject.
+   - اختبار منع تحديث السجل وحذفه.
+
+### Commits
+
+- `4f467601b77842c31615e122a92b644da50fbd36` — إنشاء جدول Activity Logs.
+- `9fbbd54fa525735e54a331040a55f23d56ae46a3` — إضافة ActivityLog model.
+- `6d3e362c9958f7f6a3c17ecd69bf8d911c15a044` — إضافة ActivityLogService.
+- `097cd23f61535bd06ee2fe9f76a88a52c1c3e602` — إضافة اختبارات الخدمة.
+- `b121eeacc6d4492802f873ebaaca9538f96aef57` — فرض عدم قابلية السجل للتعديل أو الحذف.
+- `04f51359d37ec14306f2c255ca9ad27b2c051bec` — اختبار immutability.
+
+### الحالة المحلية
+
+هذه الملفات منشورة على GitHub فقط. لم يؤكد المستخدم بعد سحبها أو تشغيل migration أو الاختبارات محلياً.
+
+### الخطوة الحالية المطلوبة
+
+بعد سحب التحديث، شغّل:
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan migrate
+php artisan test --filter=ActivityLogServiceTest
+```
+
+لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+
+بعد تأكيد نجاح migration والاختبارات، ننتقل إلى ربط السجل بأحداث إدارة الموظفين، ثم المصادقة، وبعدها نضيف صلاحيات وواجهة قراءة السجل.
