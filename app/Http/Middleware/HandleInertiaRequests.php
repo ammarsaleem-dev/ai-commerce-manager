@@ -56,6 +56,9 @@ class HandleInertiaRequests extends Middleware
                 'can_create_roles' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'roles.create')
                     : false,
+                'can_update_roles' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'roles.update')
+                    : false,
                 'can_view_activity_logs' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'activity_logs.view')
                     : false,
