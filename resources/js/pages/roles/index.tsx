@@ -28,7 +28,7 @@ interface RolesPageProps {
     };
     filters: { search: string };
     summary: { total: number; system: number; custom: number };
-    auth: { can_create_roles?: boolean };
+    auth: { can_create_roles?: boolean; can_update_roles?: boolean };
 }
 
 export default function RolesIndex({ roles, filters, summary, auth }: RolesPageProps) {
@@ -141,6 +141,7 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                     <th className="px-5 py-3">{t('Employees')}</th>
                                     <th className="px-5 py-3">{t('Permissions')}</th>
                                     <th className="px-5 py-3">{t('Description')}</th>
+                                    {auth?.can_update_roles && <th className="px-5 py-3">{t('Actions')}</th>}
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
@@ -160,10 +161,11 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                         <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.users_count}</td>
                                         <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.permissions_count}</td>
                                         <td className="max-w-sm px-5 py-4 text-gray-600 dark:text-gray-400">{role.description ? t(role.description) : '—'}</td>
+                                        {auth?.can_update_roles && <td className="px-5 py-4"><Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link></td>}
                                     </tr>
                                 ))}
                                 {roles.data.length === 0 && (
-                                    <tr><td colSpan={5} className="px-5 py-12 text-center text-gray-500">{t('No roles found')}</td></tr>
+                                    <tr><td colSpan={auth?.can_update_roles ? 6 : 5} className="px-5 py-12 text-center text-gray-500">{t('No roles found')}</td></tr>
                                 )}
                             </tbody>
                         </table>
