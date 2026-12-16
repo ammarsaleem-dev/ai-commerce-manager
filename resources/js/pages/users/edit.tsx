@@ -64,7 +64,7 @@ export default function EditEmployee({ employee, roles }: EditEmployeeProps) {
                 </Link>
             </div>
 
-            <div className="max-w-3xl rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="w-full rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div>
