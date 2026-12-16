@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -67,6 +68,12 @@ class AuthenticationTest extends TestCase
         ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $user->id,
+            'event' => 'auth.login_succeeded',
+            'subject_type' => $user->getMorphClass(),
+            'subject_id' => $user->id,
+        ]);
     }
 
     public function test_inactive_user_cannot_login(): void
@@ -156,6 +163,13 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasErrors('username');
 
         $this->assertGuest();
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => null,
+            'event' => 'auth.login_failed',
+        ]);
+        $failedLog = ActivityLog::where('event', 'auth.login_failed')->firstOrFail();
+        $this->assertSame('store_admin', $failedLog->properties['username']);
+        $this->assertArrayNotHasKey('password', $failedLog->properties);
     }
 
     public function test_login_is_rate_limited_after_six_attempts(): void
@@ -206,6 +220,12 @@ class AuthenticationTest extends TestCase
 
         $this->assertNotSame($oldSessionId, $this->app['session']->driver()->getId());
         $this->assertGuest();
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $user->id,
+            'event' => 'auth.logout',
+            'subject_type' => $user->getMorphClass(),
+            'subject_id' => $user->id,
+        ]);
     }
     public function test_inactive_authenticated_user_is_logged_out_and_cannot_access_administration(): void
     {
