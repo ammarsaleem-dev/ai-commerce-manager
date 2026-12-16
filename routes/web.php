@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -51,6 +52,11 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
 Route::middleware(['auth', 'account.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    // Activity history
+    Route::get('/activity-logs', [ActivityLogController::class, 'index'])
+        ->middleware('permission:activity_logs.view')
+        ->name('activity-logs.index');
 
     // Employee accounts
     Route::get('/users', [UserController::class, 'index'])
