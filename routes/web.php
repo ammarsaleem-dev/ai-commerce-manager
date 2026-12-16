@@ -63,6 +63,14 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:roles.create')
         ->name('roles.store');
 
+    Route::get('/roles/{role}/permissions', [RoleController::class, 'editPermissions'])
+        ->middleware('permission:roles.update')
+        ->name('roles.permissions.edit');
+
+    Route::put('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])
+        ->middleware('permission:roles.update')
+        ->name('roles.permissions.update');
+
     // Activity history
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
         ->middleware('permission:activity_logs.view')
