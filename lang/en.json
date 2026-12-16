@@ -260,5 +260,11 @@
     "Permissions": "Permissions",
     "Description": "Description",
     "Custom": "Custom",
-    "No roles found": "No roles found"
+    "No roles found": "No roles found",
+    "Create Custom Role": "Create Custom Role",
+    "Add a role for a specific job or responsibility.": "Add a role for a specific job or responsibility.",
+    "Role Name": "Role Name",
+    "Creating...": "Creating...",
+    "Create Role": "Create Role",
+    "Role created successfully.": "Role created successfully."
 }
