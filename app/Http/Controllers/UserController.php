@@ -219,4 +219,66 @@ class UserController extends Controller
             ->with('success', 'Employee updated successfully.');
     }
 
+
+    /**
+     * Deactivate an employee account without deleting its history.
+     */
+    public function deactivate(Request $request, User $employee): RedirectResponse
+    {
+        $this->authorizeEmployeeLifecycleAction($request, $employee);
+
+        if (! $employee->is_active) {
+            return back()->with('success', 'Employee account is already inactive.');
+        }
+
+        $employee->forceFill([
+            'is_active' => false,
+            'deactivated_at' => now(),
+            'deactivated_by' => $request->user()->id,
+            'reactivated_at' => null,
+            'reactivated_by' => null,
+        ])->save();
+
+        return back()->with('success', 'Employee account deactivated successfully.');
+    }
+
+    /**
+     * Reactivate a previously deactivated employee account.
+     */
+    public function reactivate(Request $request, User $employee): RedirectResponse
+    {
+        $this->authorizeEmployeeLifecycleAction($request, $employee);
+
+        if ($employee->is_active) {
+            return back()->with('success', 'Employee account is already active.');
+        }
+
+        $employee->forceFill([
+            'is_active' => true,
+            'reactivated_at' => now(),
+            'reactivated_by' => $request->user()->id,
+        ])->save();
+
+        return back()->with('success', 'Employee account reactivated successfully.');
+    }
+
+    /**
+     * Ensure the actor may manage the target employee's account lifecycle.
+     */
+    private function authorizeEmployeeLifecycleAction(Request $request, User $employee): void
+    {
+        abort_if($request->user()->is($employee), 403);
+        abort_if($employee->roles()->where('slug', 'super-admin')->exists(), 403);
+
+        $isSuperAdmin = $request->user()
+            ->roles()
+            ->where('slug', 'super-admin')
+            ->exists();
+
+        abort_if(
+            ! $isSuperAdmin && $employee->primaryRole()->where('slug', 'admin')->exists(),
+            403,
+        );
+    }
+
 }
