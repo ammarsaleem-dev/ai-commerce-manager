@@ -16,7 +16,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                 name?: string;
                 username?: string;
             } | null;
-            can_view_activity_logs?: boolean;\n            can_view_roles?: boolean;
+            can_view_activity_logs?: boolean;
+            can_view_roles?: boolean;
         };
         flash?: { success?: string };
     };
@@ -34,7 +35,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         { label: 'Shipments', icon: '🚚' },
         { label: 'Reports', icon: '📈' },
         { label: 'Employees', icon: '🧑‍💼' },
-        ...(props.auth?.can_view_roles ? [{ label: 'Roles', icon: '🛡️' }] : []),\n        ...(props.auth?.can_view_activity_logs ? [{ label: 'Activity Log', icon: '📋' }] : []),
+        ...(props.auth?.can_view_roles ? [{ label: 'Roles', icon: '🛡️' }] : []),
+        ...(props.auth?.can_view_activity_logs ? [{ label: 'Activity Log', icon: '📋' }] : []),
         { label: 'Settings', icon: '⚙️' },
     ];
 
@@ -67,7 +69,8 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 Customers: '/customers',
                                 Orders: '/orders',
                                 Employees: '/users',
-                                'Activity Log': '/activity-logs',\n                                Roles: '/roles',
+                                'Activity Log': '/activity-logs',
+                                Roles: '/roles',
                             };
                             const href = menuRoutes[item.label] ?? null;
 
