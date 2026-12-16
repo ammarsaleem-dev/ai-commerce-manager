@@ -193,5 +193,12 @@
     "Confirm Password": "Confirm Password",
     "Accept Invitation": "Accept Invitation",
     "Setting up account...": "Setting up account...",
-    "Your account has been created. You can now sign in.": "Your account has been created. You can now sign in."
+    "Your account has been created. You can now sign in.": "Your account has been created. You can now sign in.",
+    "Edit Employee": "Edit Employee",
+    "Update employee account information": "Update employee account information",
+    "Back to Employees": "Back to Employees",
+    "Account Expiration": "Account Expiration",
+    "Leave empty for no expiration date": "Leave empty for no expiration date",
+    "Save Changes": "Save Changes",
+    "Employee updated successfully.": "Employee updated successfully."
 }
