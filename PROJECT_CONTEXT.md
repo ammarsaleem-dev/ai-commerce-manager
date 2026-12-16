@@ -2748,3 +2748,73 @@ php artisan test --filter=AuthenticationTest
 **الحالة:** تأسيس Activity Log، وأحداث الموظفين، وأحداث المصادقة واختباراتها، مؤكدة محلياً حسب تأكيدات المستخدم.
 
 **الخطوة التالية المقترحة:** الانتقال إلى سجل نشاطات قابل للعرض داخل لوحة الإدارة، مع صلاحية مستقلة مثل `activity_logs.view`، وفلاتر حسب الحدث والمستخدم والتاريخ، وترقيم صفحات، مع الحفاظ على السجل للقراءة فقط.
+
+## 31.6 واجهة Activity Log الاحترافية — منشورة على GitHub (2026-12-16)
+
+اختار المستخدم المستوى الاحترافي الشامل لواجهة سجل النشاطات. تم تنفيذ المرحلة على فرع `feature/rbac-foundation`.
+
+### المزايا المنفذة
+
+- صفحة `/activity-logs` تعرض سجلات النشاطات بترتيب الأحدث أولاً.
+- بطاقات ملخص: إجمالي الأحداث، أحداث اليوم، أحداث الأسبوع، ومحاولات الدخول الفاشلة خلال آخر 7 أيام.
+- تقرير مرئي لأكثر 8 أحداث تكراراً.
+- بحث في وصف الحدث ونوعه واسم/اسم مستخدم المنفّذ.
+- فلاتر حسب نوع الحدث، الموظف، تاريخ البداية، وتاريخ النهاية.
+- جدول مع ترقيم صفحات (15 سجلاً في الصفحة).
+- نافذة تفاصيل تعرض المنفّذ، الوقت، عنوان IP، نوع العنصر المتأثر، User-Agent، والقيم القديمة والجديدة أو بيانات الحدث.
+- دعم العربية RTL والإنجليزية LTR.
+- رابط القائمة يظهر فقط لمن يملك صلاحية عرض سجل النشاطات.
+- الواجهة لا تعرض أي أدوات لتعديل أو حذف السجلات.
+
+### الصلاحيات
+
+- تمت إضافة `activity_logs.view` إلى `PermissionSeeder`.
+- يحصل Super Admin على هذه الصلاحية عند تشغيل `RoleSeeder` بعد `PermissionSeeder`، لأن RoleSeeder يربط جميع الصلاحيات بدور Super Admin.
+- الأدوار الأخرى لا تحصل على هذه الصلاحية افتراضياً؛ يمكن منحها لاحقاً بشكل مباشر عند الحاجة.
+- المسار محمي بـ `permission:activity_logs.view`، وإخفاء عنصر القائمة ليس بديلاً عن حماية الخادم.
+
+### الملفات الجديدة
+
+- `app/Http/Controllers/ActivityLogController.php`
+- `resources/js/pages/activity-logs/index.tsx`
+- `tests/Feature/ActivityLogPageTest.php`
+
+### الملفات المعدلة
+
+- `routes/web.php`
+- `database/seeders/PermissionSeeder.php`
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/layouts/app-layout.tsx`
+- `lang/en.json`
+- `lang/ar.json`
+
+### الاختبارات المضافة
+
+- منع المستخدم الذي لا يملك `activity_logs.view`.
+- عرض السجلات والملخص لمستخدم مخوّل.
+- فلترة الأحداث حسب نوع الحدث والمنفّذ.
+- التحقق من صحة نطاق التاريخ.
+
+### الحالة المحلية
+
+جميع التغييرات أعلاه منشورة على GitHub فقط. لم يؤكد المستخدم بعد سحبها أو تشغيل الاختبارات أو بناء React محلياً. لم تتم إضافة Migration جديدة.
+
+### خطوات التحقق المحلية
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+
+php artisan db:seed --class=PermissionSeeder
+php artisan db:seed --class=RoleSeeder
+
+php artisan test --filter=ActivityLogPageTest
+php artisan test --filter=AuthenticationTest
+php artisan test --filter=ActivityLogServiceTest
+php artisan test --filter=EmployeeManagementTest
+php artisan test --filter=EmployeeInvitationAcceptanceTest
+
+npm run build
+```
+
+تشغيل PermissionSeeder ثم RoleSeeder يضمن إضافة الصلاحية الجديدة وربطها بدور Super Admin دون حذف البيانات. لا تشغّل `migrate:fresh` أو `migrate:refresh`؛ لا توجد Migration مطلوبة لهذه المرحلة.
