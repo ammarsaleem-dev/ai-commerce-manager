@@ -9,6 +9,7 @@ use App\Http\Controllers\DeliveryRateController;
 use App\Http\Controllers\EmployeeInvitationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ShipmentController;
@@ -52,6 +53,11 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
 Route::middleware(['auth', 'account.active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    // Role management
+    Route::get('/roles', [RoleController::class, 'index'])
+        ->middleware('permission:roles.view')
+        ->name('roles.index');
 
     // Activity history
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])
