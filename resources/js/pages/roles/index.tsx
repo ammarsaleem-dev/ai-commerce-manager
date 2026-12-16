@@ -1,0 +1,146 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
+import AppLayout from '../../layouts/app-layout';
+import { useTranslation } from '../../hooks/use-translation';
+
+interface RoleRecord {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    is_system: boolean;
+    users_count: number;
+    permissions_count: number;
+}
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+interface RolesPageProps {
+    roles: {
+        data: RoleRecord[];
+        links: PaginationLink[];
+        from: number | null;
+        to: number | null;
+        total: number;
+    };
+    filters: { search: string };
+    summary: { total: number; system: number; custom: number };
+}
+
+export default function RolesIndex({ roles, filters, summary }: RolesPageProps) {
+    const { t } = useTranslation();
+    const [search, setSearch] = useState(filters.search);
+
+    const handleSearch = (event: React.FormEvent) => {
+        event.preventDefault();
+        router.get('/roles', { search }, {
+            preserveState: true,
+            preserveScroll: true,
+            replace: true,
+        });
+    };
+
+    const cards = [
+        { label: 'Total Roles', value: summary.total, icon: '🛡️' },
+        { label: 'System Roles', value: summary.system, icon: '🔒' },
+        { label: 'Custom Roles', value: summary.custom, icon: '⚙️' },
+    ];
+
+    return (
+        <AppLayout title={t('Roles')}>
+            <Head title={t('Roles')} />
+            <div className="space-y-6">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('Roles')}</h1>
+                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t('Manage system and custom roles')}</p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {cards.map((card) => (
+                        <div key={card.label} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t(card.label)}</p>
+                                <span className="text-xl">{card.icon}</span>
+                            </div>
+                            <p className="mt-3 text-3xl font-bold text-gray-900 dark:text-white">{card.value.toLocaleString()}</p>
+                        </div>
+                    ))}
+                </div>
+
+                <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <form onSubmit={handleSearch} className="flex max-w-xl gap-2">
+                        <input
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder={t('Search roles...')}
+                            className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                        />
+                        <button type="submit" className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
+                            {t('Search')}
+                        </button>
+                    </form>
+                </section>
+
+                <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-5 py-4 dark:border-gray-800">
+                        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('Role List')}</h2>
+                        <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {roles.from ?? 0}–{roles.to ?? 0} {t('of records')} {roles.total.toLocaleString()}
+                        </p>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[760px] text-start text-sm">
+                            <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500 dark:bg-gray-950 dark:text-gray-400">
+                                <tr>
+                                    <th className="px-5 py-3">{t('Role')}</th>
+                                    <th className="px-5 py-3">{t('Type')}</th>
+                                    <th className="px-5 py-3">{t('Employees')}</th>
+                                    <th className="px-5 py-3">{t('Permissions')}</th>
+                                    <th className="px-5 py-3">{t('Description')}</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                {roles.data.map((role) => (
+                                    <tr key={role.id} className="align-top hover:bg-gray-50/70 dark:hover:bg-gray-800/40">
+                                        <td className="px-5 py-4">
+                                            <p className="font-semibold text-gray-900 dark:text-white">{t(role.name)}</p>
+                                            <p className="mt-1 font-mono text-xs text-gray-500">{role.slug}</p>
+                                        </td>
+                                        <td className="px-5 py-4">
+                                            <span className={'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ' + (role.is_system
+                                                ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                                                : 'bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300')}>
+                                                {role.is_system ? t('System') : t('Custom')}
+                                            </span>
+                                        </td>
+                                        <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.users_count}</td>
+                                        <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.permissions_count}</td>
+                                        <td className="max-w-sm px-5 py-4 text-gray-600 dark:text-gray-400">{role.description ? t(role.description) : '—'}</td>
+                                    </tr>
+                                ))}
+                                {roles.data.length === 0 && (
+                                    <tr><td colSpan={5} className="px-5 py-12 text-center text-gray-500">{t('No roles found')}</td></tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                    {roles.links.length > 3 && (
+                        <div className="flex flex-wrap items-center justify-center gap-1 border-t border-gray-200 p-4 dark:border-gray-800">
+                            {roles.links.map((link, index) => (
+                                <Link key={index} href={link.url ?? '#'} preserveScroll
+                                    className={'rounded-lg px-3 py-2 text-sm ' + (link.active
+                                        ? 'bg-blue-600 text-white'
+                                        : 'border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800')
+                                        + (!link.url ? ' pointer-events-none opacity-40' : '')}>
+                                    {link.label.replace('&laquo;', '‹').replace('&raquo;', '›')}
+                                </Link>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            </div>
+        </AppLayout>
+    );
+}
