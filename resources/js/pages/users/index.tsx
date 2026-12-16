@@ -42,7 +42,6 @@ interface UsersPageProps {
     isSuperAdmin: boolean;
     flash?: {
         invitation_url?: string | null;
-        success?: string | null;
     };
 }
 
@@ -122,12 +121,6 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin }: User
                     {t('Manage employee accounts')}
                 </p>
             </div>
-
-            {flash?.success && (
-                <div className="mb-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300">
-                    {t(flash.success)}
-                </div>
-            )}
 
             <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <div className="mb-5">
