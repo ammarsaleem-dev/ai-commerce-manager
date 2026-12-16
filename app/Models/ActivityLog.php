@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use LogicException;
 
 class ActivityLog extends Model
 {
@@ -31,6 +32,17 @@ class ActivityLog extends Model
         'user_agent',
         'created_at',
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (): void {
+            throw new LogicException('Activity logs are immutable.');
+        });
+
+        static::deleting(function (): void {
+            throw new LogicException('Activity logs cannot be deleted.');
+        });
+    }
 
     /**
      * The user who performed the action, if their account still exists.
