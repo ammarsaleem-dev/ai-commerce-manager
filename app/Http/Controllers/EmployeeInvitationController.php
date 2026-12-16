@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmployeeInvitation;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -64,6 +65,18 @@ class EmployeeInvitationController extends Controller
             $user->roles()->attach($invitation->role_id);
             $user->primary_role_id = $invitation->role_id;
             $user->save();
+
+            app(ActivityLogService::class)->record(
+                event: 'employee.invitation.accepted',
+                subject: $user,
+                properties: [
+                    'username' => $user->username,
+                    'email' => $user->email,
+                    'role_id' => $invitation->role_id,
+                ],
+                description: 'Employee account created by accepting an invitation.',
+                actor: $user,
+            );
 
             $invitation->forceFill([
                 'accepted_at' => now(),
