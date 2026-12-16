@@ -260,5 +260,11 @@
     "Permissions": "الصلاحيات",
     "Description": "الوصف",
     "Custom": "مخصص",
-    "No roles found": "لا توجد أدوار"
+    "No roles found": "لا توجد أدوار",
+    "Create Custom Role": "إنشاء دور مخصص",
+    "Add a role for a specific job or responsibility.": "أضف دوراً لوظيفة أو مسؤولية محددة.",
+    "Role Name": "اسم الدور",
+    "Creating...": "جارٍ الإنشاء...",
+    "Create Role": "إنشاء الدور",
+    "Role created successfully.": "تم إنشاء الدور بنجاح."
 }
