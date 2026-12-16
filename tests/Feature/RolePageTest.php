@@ -25,6 +25,47 @@ class RolePageTest extends TestCase
         return $user;
     }
 
+    public function test_custom_role_can_be_created_with_create_permission(): void
+    {
+        $user = User::factory()->create();
+        $permission = Permission::firstOrCreate(
+            ['name' => 'roles.create'],
+            ['module' => 'roles', 'action' => 'create'],
+        );
+        $user->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($user)
+            ->post(route('roles.store'), [
+                'name' => 'Warehouse Clerk',
+                'description' => 'Handles warehouse operations.',
+            ])
+            ->assertRedirect(route('roles.index'))
+            ->assertSessionHas('success', 'Role created successfully.');
+
+        $this->assertDatabaseHas('roles', [
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'description' => 'Handles warehouse operations.',
+            'is_system' => false,
+        ]);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'role.created',
+            'description' => 'Custom role created',
+        ]);
+    }
+
+    public function test_custom_role_creation_requires_create_permission(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('roles.store'), [
+                'name' => 'Warehouse Clerk',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('roles', 0);
+    }
+
     public function test_roles_page_requires_view_permission(): void
     {
         $this->actingAs(User::factory()->create())
