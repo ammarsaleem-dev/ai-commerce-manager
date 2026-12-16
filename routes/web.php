@@ -61,6 +61,14 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:users.create')
         ->name('users.invitations.store');
 
+    Route::get('/users/{employee}/edit', [UserController::class, 'edit'])
+        ->middleware('permission:users.update')
+        ->name('users.edit');
+
+    Route::put('/users/{employee}', [UserController::class, 'update'])
+        ->middleware('permission:users.update')
+        ->name('users.update');
+
     // Products
     Route::get('/products', [ProductController::class, 'index'])
         ->name('products.index');
