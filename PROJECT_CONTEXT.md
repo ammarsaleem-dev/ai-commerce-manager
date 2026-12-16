@@ -2899,3 +2899,99 @@ npm run build
 لا توجد Migration جديدة في هذه الخطوة، ولا حاجة إلى تشغيل migrate أو Seeder. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
 
 **الخطوة التالية بعد تأكيد التحقق:** تنفيذ إنشاء دور مخصص وتحريره، ثم واجهة إدارة الصلاحيات التفصيلية مع احترام قواعد Deny Wins وحماية أدوار النظام.
+
+
+## 32.2 إنشاء الأدوار المخصصة — منشور ومؤكد محلياً (2026-12-16)
+
+بعد معاينة المستخدم صفحة الأدوار بنجاح، وافق على بدء إنشاء الأدوار المخصصة.
+
+### الوظائف المنفذة
+- إضافة نموذج إنشاء دور مخصص في صفحة `/roles` (الاسم والوصف).
+- توليد `slug` تلقائياً من الاسم مع معالجة التكرار.
+- جميع الأدوار المنشأة من هذه الواجهة تحمل `is_system=false`.
+- التحقق من صلاحية `roles.create` في Backend، وإظهار النموذج عند امتلاك الصلاحية.
+- تسجيل الحدث `role.created` في Activity Log.
+- إضافة ترجمات عربية وإنجليزية.
+- إضافة اختبارات الإنشاء والتحقق من غياب الصلاحية.
+
+### الملفات المعدلة
+- `app/Http/Controllers/RoleController.php`
+- `routes/web.php`
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/pages/roles/index.tsx`
+- `tests/Feature/RolePageTest.php`
+- `lang/ar.json`
+- `lang/en.json`
+
+### Commits
+- `0bb744d4eaf785085373fa2bf0774e84d351ded6` — إضافة مسار إنشاء دور مخصص.
+- `f8690426db9ce1a296732543c7924fca7ad47ab7` — حماية المسار بصلاحية الإنشاء.
+- `b50580425c4e373e7fe26dffc3b392b8b26c8783` — مشاركة صلاحية إنشاء الدور إلى Inertia.
+- `134c2d6499164d33fded835e9fce1f7b63eadaf6` — إضافة نموذج الإنشاء للواجهة.
+- `d440c7d72b84a1fdb0c1743df01b9b6282217584` — اختبارات إنشاء الدور.
+- `0ca30ae0c36171b6049bcdece35e36f947c54308` و`4c502ff1d986379eeb00b9036b61cebc91e23a3e` — ترجمات الإنشاء.
+- `78ceef0f1f87e843ebd2edf3ee7a6f8603fc366d` — استكمال imports المطلوبة في RoleController.
+
+### الحالة المحلية
+أكد المستخدم نجاح `php artisan test --filter=RolePageTest` و`npm run build` بعد سحب التعديلات. لم يؤكد بعد إنشاء دور فعلي من المتصفح.
+
+## 32.3 إدارة صلاحيات الأدوار — منشور على GitHub، بانتظار التحقق المحلي (2026-12-16)
+
+تم تنفيذ واجهة لإدارة قواعد الصلاحيات لكل دور، وفق النموذج المتفق عليه:
+- **Allow:** منح الصلاحية للدور.
+- **Deny:** منع الصلاحية صراحةً.
+- **Not Set:** إزالة قاعدة الصلاحية من الدور (لا يوجد صف في pivot).
+
+### الوظائف
+- رابط إدارة الصلاحيات في جدول الأدوار، يظهر لمن يملك `roles.update`.
+- صفحة `/roles/{role}/permissions` تعرض كتالوج الصلاحيات مجمّعاً حسب الوحدة.
+- حفظ القواعد على `permission_role` مع `effect=allow|deny`.
+- الصلاحيات غير المحددة لا تحفظ في pivot، و`sync([])` يزيل جميع قواعد الدور.
+- تسجيل تغييرات الصلاحيات في Activity Log بالحدث `role.permissions_updated` مع القيم القديمة والجديدة.
+- Backend محمي بـ `permission:roles.update`.
+- حماية أدوار النظام: لا يمكن عرض/تعديل قواعد صلاحيات دور نظام إلا لمستخدم Super Admin (عبر دور معيّن أو primary role). الأدوار المخصصة تخضع لصلاحية `roles.update`.
+- دعم العربية والإنجليزية لأسماء الوحدات والإجراءات والخيارات.
+- لا توجد Migration جديدة.
+
+### الملفات الجديدة
+- `resources/js/pages/roles/permissions.tsx`
+
+### الملفات المعدلة
+- `app/Http/Controllers/RoleController.php`
+- `routes/web.php`
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/pages/roles/index.tsx`
+- `tests/Feature/RolePageTest.php`
+- `lang/ar.json`
+- `lang/en.json`
+
+### الاختبارات المضافة
+- منع فتح مصفوفة الصلاحيات دون `roles.update`.
+- عرض مصفوفة الصلاحيات للمستخدم المخوّل.
+- حفظ Allow وDeny وتسجيل Activity Log.
+- إزالة قاعدة الصلاحية عند اختيار Not Set.
+- منع غير Super Admin من تعديل صلاحيات أدوار النظام.
+
+### Commits
+- `14b8c189ddc6d5d276b7c50b56063d81db804257` — endpoints لعرض وتحديث صلاحيات الدور.
+- `f4a53e9df9f9c8421c0c4575c3a0a4af3e04dcf2` — routes محمية.
+- `aef8e48554b9e4863544757a2e5b9b30e1e7de39` — مشاركة صلاحية التعديل إلى Inertia.
+- `0d4e41fa38b6440a20ebd64c6b9a0d0f1052f4a2` — صفحة مصفوفة الصلاحيات.
+- `f4627c403046a1725a46d84ccdba041e0c26d8d1` — رابط إدارة الصلاحيات من قائمة الأدوار.
+- `08a832c66396fd70ed8454adb73af3db7be4f891` — اختبارات المصفوفة والتعيين.
+- `bcdccd15e95273f1e5017231faadc56b349b9ea9` و`1241900bcaadd1e8df8244c7b6d32f8b19da2db0` — ترجمات.
+- `d5d5df8699a77e8c487cac68d7b15b6291c2ab8f` — تحسين labels وزر الحفظ.
+- `2128c772754f17bec997237c879080a3370366cb` — حماية أدوار النظام واختبارها.
+
+### الحالة المحلية
+هذه التغييرات منشورة على GitHub فقط. لم يؤكد المستخدم بعد سحبها أو تشغيل الاختبارات أو `npm run build` أو معاينة صفحة الصلاحيات في المتصفح.
+
+### التحقق المطلوب
+بعد `git pull` شغّل:
+```bash
+php artisan test --filter=RolePageTest
+npm run build
+```
+ثم افتح `/roles` واضغط Manage Permissions لأحد الأدوار المخصصة. لا تختبر تعديل صلاحيات أدوار النظام إلا بحساب Super Admin.
+
+لا توجد Migration أو Seeder جديدة لهذه المرحلة.
