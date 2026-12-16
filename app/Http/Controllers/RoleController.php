@@ -1,0 +1,47 @@
+<?php
+
+namespace App\\Http\\Controllers;
+
+use App\\Models\\Role;
+use Illuminate\\Http\\Request;
+use Inertia\\Inertia;
+use Inertia\\Response;
+
+class RoleController extends Controller
+{
+    /**
+     * Display the available system and custom roles.
+     */
+    public function index(Request $request): Response
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $roles = Role::query()
+            ->withCount(['users', 'permissions'])
+            ->when($validated['search'] ?? null, function ($query, string $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('slug', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('is_system')
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('roles/index', [
+            'roles' => $roles,
+            'filters' => [
+                'search' => $validated['search'] ?? '',
+            ],
+            'summary' => [
+                'total' => Role::count(),
+                'system' => Role::where('is_system', true)->count(),
+                'custom' => Role::where('is_system', false)->count(),
+            ],
+        ]);
+    }
+}
