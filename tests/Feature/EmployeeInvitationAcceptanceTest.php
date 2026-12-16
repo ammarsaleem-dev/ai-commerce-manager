@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\EmployeeInvitation;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\ActivityLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -74,6 +75,13 @@ class EmployeeInvitationAcceptanceTest extends TestCase
         $this->assertTrue(Hash::check('StrongPass123', $user->password));
 
         $this->assertNotNull($invitation->fresh()->accepted_at);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'actor_id' => $user->id,
+            'event' => 'employee.invitation.accepted',
+            'subject_type' => User::class,
+            'subject_id' => $user->id,
+        ]);
     }
 
     public function test_accepted_invitation_cannot_be_used_again(): void
