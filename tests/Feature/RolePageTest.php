@@ -238,6 +238,38 @@ class RolePageTest extends TestCase
         ]);
     }
 
+    public function test_super_admin_can_assign_sensitive_permissions_to_a_role(): void
+    {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::firstOrCreate(
+            ['slug' => 'super-admin'],
+            ['name' => 'Super Admin', 'is_system' => true],
+        ));
+        $role = Role::create([
+            'name' => 'Privileged Operator',
+            'slug' => 'privileged-operator',
+            'is_system' => false,
+        ]);
+        $permission = Permission::firstOrCreate(
+            ['name' => 'permissions.assign'],
+            ['module' => 'permissions', 'action' => 'assign'],
+        );
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $role), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow'],
+                ],
+            ])
+            ->assertRedirect(route('roles.permissions.edit', $role));
+
+        $this->assertDatabaseHas('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $permission->id,
+            'effect' => 'allow',
+        ]);
+    }
+
     public function test_omitted_role_permission_is_unassigned(): void
     {
         $user = User::factory()->create();
