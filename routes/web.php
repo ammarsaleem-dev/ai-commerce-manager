@@ -51,6 +51,12 @@ Route::post('/language/{locale}', function (Request $request, string $locale) {
 
 // All administration pages and actions require an authenticated user.
 Route::middleware(['auth', 'account.active'])->group(function () {
+    Route::get('/account/password', [PasswordController::class, 'edit'])
+        ->name('account.password.edit');
+
+    Route::put('/account/password', [PasswordController::class, 'update'])
+        ->name('account.password.update');
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
