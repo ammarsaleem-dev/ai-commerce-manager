@@ -320,5 +320,6 @@
     "Optional Expiration": "Optional Expiration",
     "Role Rules": "Role Rules",
     "Save Direct Permissions": "Save Direct Permissions",
-    "Employee permissions updated successfully.": "Employee permissions updated successfully."
+    "Employee permissions updated successfully.": "Employee permissions updated successfully.",
+    "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke."
 }
