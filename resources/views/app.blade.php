@@ -14,6 +14,16 @@
 
         @fonts
 
+        <script>
+            try {
+                const savedTheme = localStorage.getItem('ai-commerce-theme');
+                if (savedTheme === 'dark') document.documentElement.classList.add('dark');
+                if (savedTheme === 'light') document.documentElement.classList.remove('dark');
+            } catch (error) {
+                // Keep the server-rendered appearance when storage is unavailable.
+            }
+        </script>
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         <x-inertia::head>
