@@ -122,6 +122,14 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                         </div>
 
                         <div className="ms-auto flex flex-wrap items-center gap-2 sm:gap-3">
+                            <span aria-hidden="true" className="text-gray-300 dark:text-gray-700">|</span>
+                            <button type="button" onClick={switchLanguage} className="rounded-lg px-2 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">{locale === 'ar' ? 'English' : 'العربية'}</button>
+
+                            <span aria-hidden="true" className="text-gray-300 dark:text-gray-700">|</span>
+                            <button type="button" onClick={toggleDarkMode} aria-label={t(isDarkMode ? 'Light Mode' : 'Dark Mode')} title={t(isDarkMode ? 'Light Mode' : 'Dark Mode')} className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
+                                {isDarkMode ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><circle cx="12" cy="12" r="4" /><path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5a8.5 8.5 0 1012 12z" /></svg>}
+                                <span className="hidden sm:inline">{t(isDarkMode ? 'Light Mode' : 'Dark Mode')}</span>
+                            </button>
                             {user && (
                                 <details className="group relative">
                                     <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-200 dark:hover:bg-gray-800 dark:hover:text-blue-300 [&::-webkit-details-marker]:hidden" aria-label={t('User menu')}>
@@ -141,13 +149,6 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                     </div>
                                 </details>
                             )}
-                            <span aria-hidden="true" className="text-gray-300 dark:text-gray-700">|</span>
-                            <button type="button" onClick={switchLanguage} className="rounded-lg px-2 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">{locale === 'ar' ? 'English' : 'العربية'}</button>
-                            <span aria-hidden="true" className="text-gray-300 dark:text-gray-700">|</span>
-                            <button type="button" onClick={toggleDarkMode} aria-label={t(isDarkMode ? 'Light Mode' : 'Dark Mode')} title={t(isDarkMode ? 'Light Mode' : 'Dark Mode')} className="inline-flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">
-                                {isDarkMode ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><circle cx="12" cy="12" r="4" /><path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5"><path strokeLinecap="round" strokeLinejoin="round" d="M20.5 15.5A8.5 8.5 0 018.5 3.5a8.5 8.5 0 1012 12z" /></svg>}
-                                <span className="hidden sm:inline">{t(isDarkMode ? 'Light Mode' : 'Dark Mode')}</span>
-                            </button>
                         </div>
                     </header>
 
