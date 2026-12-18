@@ -104,6 +104,32 @@ class EmployeeManagementTest extends TestCase
         $this->assertSame($this->role('staff')->id, $employee->fresh()->primary_role_id);
     }
 
+    public function test_non_super_admin_cannot_assign_a_role_that_grants_sensitive_permissions(): void
+    {
+        $actor = $this->actor('manager');
+        $employee = $this->employee('staff');
+        $staff = $this->role('staff');
+        $sensitivePermission = Permission::firstOrCreate(
+            ['name' => 'permissions.assign'],
+            ['module' => 'permissions', 'action' => 'assign'],
+        );
+        $staff->permissions()->syncWithoutDetaching([
+            $sensitivePermission->id => ['effect' => 'allow'],
+        ]);
+
+        $this->actingAs($actor)
+            ->put(route('users.update', $employee), [
+                'name' => $employee->name,
+                'username' => $employee->username,
+                'email' => $employee->email,
+                'role_id' => $staff->id,
+                'expires_at' => null,
+            ])
+            ->assertForbidden();
+
+        $this->assertSame($staff->id, $employee->fresh()->primary_role_id);
+    }
+
     public function test_super_admin_account_cannot_be_edited(): void
     {
         $actor = $this->actor();
