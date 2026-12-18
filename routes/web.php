@@ -70,6 +70,10 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:roles.create')
         ->name('roles.store');
 
+    Route::put('/roles/{role}', [RoleController::class, 'update'])
+        ->middleware('permission:roles.update')
+        ->name('roles.update');
+
     Route::get('/roles/{role}/permissions', [RoleController::class, 'editPermissions'])
         ->middleware('permission:roles.update')
         ->name('roles.permissions.edit');
