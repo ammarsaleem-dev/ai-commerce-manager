@@ -3765,3 +3765,63 @@ npm run build
 ### الخطوة التالية
 بعد تأكيد التحقق، ندرس حذف الأدوار المخصصة بأمان، مع منع حذف أي دور ما زال مسنداً إلى موظفين أو مرتبطاً ببيانات أخرى.
 - أضيفت ترجمات عربية وإنجليزية لأحداث role.created وrole.updated وrole.permissions_updated في واجهة Activity Log.
+
+## 29.7 حذف الأدوار المخصصة بأمان — منفذ على GitHub، بانتظار التحقق المحلي
+
+على الفرع `feature/rbac-foundation` أضيفت وظيفة حذف الأدوار المخصصة وفق الضوابط التالية:
+
+- مسار `DELETE /roles/{role}` باسم `roles.destroy` ومحمي بصلاحية `roles.delete`.
+- يمنع Controller حذف أي دور نظامي، حتى لو كان المستخدم Super Admin.
+- يمنع حذف الدور إذا كان مرتبطاً بموظفين عبر علاقة `roles()` أو مستخدماً كـ `primary_role_id`.
+- تعرض الواجهة زر الحذف فقط لمن يمتلك `roles.delete`، وتخفيه إذا كان الدور مسنداً إلى موظف.
+- يتطلب الحذف تأكيد المستخدم عبر نافذة تأكيد.
+- تُحذف ارتباطات الصلاحيات التابعة للدور داخل Transaction، ثم يُحذف الدور.
+- يسجل الحدث `role.deleted` في Activity Log مع اسم الدور وslug.
+- تمت إضافة رسالة خطأ عامة في AppLayout ورسائل الترجمة العربية والإنجليزية.
+- أضيف `primary_users_count` إلى بيانات فهرس الأدوار حتى لا تعرض الواجهة زر الحذف للدور الأساسي لموظف.
+
+الملفات المعدلة:
+- `app/Http/Controllers/RoleController.php`
+- `routes/web.php`
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/pages/roles/index.tsx`
+- `resources/js/layouts/app-layout.tsx`
+- `resources/js/pages/activity-logs/index.tsx`
+- `lang/ar.json`
+- `lang/en.json`
+- `tests/Feature/RolePageTest.php`
+
+أضيفت اختبارات لحذف دور غير مستخدم وتسجيل الحدث، ورفض الحذف دون الصلاحية، ورفض الحذف عند ارتباط الدور بموظف عبر pivot أو primary role، ورفض حذف الأدوار النظامية حتى من Super Admin.
+
+Commits:
+- RoleController: `9ce1569fd43ba9d9f3aaf1a0d29ee05b646718d1`
+- Routes: `9070c49b437578a197b41444c9ac8925b492bb38`
+- Tests: `d8fb45b6b282ee32a150ab78ae133867e81637ac`
+- Roles UI: `76d7d73440685b54106affe0564eb23b6ab898d0`
+- Activity Log labels: `88e74e8f8c6ebce8cc0f1bc7f0b37d15479ae0b2`
+- AppLayout error flash: `60d5ab8c09c8f326c12570631cab3026cd3516d9`
+- Arabic translations: `12fa2d81ecb3f2d05513522f5ab55bdf671b028d`
+- English translations: `df018744a1c147ea7fbb8bfb8555a554a6be9eed`
+- Primary role count: `c5576543d1defe0f3f1a1b2c0d429817be934619`
+- Inertia shared permissions/flash: `d0d0593c150239f47dfd357d44f99c454d6363b3`
+- UI permission visibility correction: `a772cf343fc0a176cf80096eb8a9967dcf0b08f3`
+- Final UI action visibility correction: `bd405e9a7c0c4a68d8446d20a2499dda3be883cc`
+
+**لم يتم تأكيد سحب هذه التغييرات أو تشغيل الاختبارات محلياً بعد.**
+
+التحقق المطلوب:
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=RolePageTest
+npm run build
+```
+
+ثم معاينة `/roles`:
+1. يجب ظهور Delete للدور المخصص غير المرتبط بموظف عند امتلاك صلاحية `roles.delete`.
+2. يجب ألا يظهر Delete للدور المرتبط بموظف.
+3. تجربة حذف دور تجريبي غير مستخدم والتأكد من اختفائه وظهور حدث Role Deleted في Activity Log.
+4. الأدوار النظامية لا يظهر لها زر حذف ولا يمكن حذفها عبر الطلب المباشر.
+
+لا تنتقل إلى ميزة أخرى قبل تأكيد الاختبارات والبناء والمعاينة.
+
