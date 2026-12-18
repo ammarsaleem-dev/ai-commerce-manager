@@ -31,12 +31,12 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::created(function (User $user): void {
-            app(\App\Services\PasswordHistoryService::class)->recordCurrentPassword($user);
+            app(\\App\\Services\\PasswordHistoryService::class)->recordCurrentPassword($user);
         });
 
         static::updated(function (User $user): void {
             if ($user->wasChanged('password')) {
-                app(\App\Services\PasswordHistoryService::class)->recordCurrentPassword($user);
+                app(\\App\\Services\\PasswordHistoryService::class)->recordCurrentPassword($user);
             }
         });
     }
@@ -89,6 +89,8 @@ class User extends Authenticatable
             'expires_at' => 'datetime',
             'deactivated_at' => 'datetime',
             'reactivated_at' => 'datetime',
+            'failed_login_attempts' => 'integer',
+            'locked_until' => 'datetime',
         ];
     }
 }
