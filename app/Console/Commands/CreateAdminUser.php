@@ -61,11 +61,14 @@ class CreateAdminUser extends Command
 
         do {
             $userPassword = password(
-                label: 'Password (minimum 8 characters)',
+                label: 'Password (minimum 12 characters, mixed case, number and symbol)',
                 required: true,
-                validate: fn (string $value): ?string => strlen($value) < 8
-                    ? 'The password must be at least 8 characters.'
-                    : null,
+                validate: fn (string $value): ?string => Validator::make(
+                    ['password' => $value],
+                    ['password' => ['required', Password::defaults()]],
+                )->passes()
+                    ? null
+                    : 'The password does not meet the security policy.',
             );
 
             $passwordConfirmation = password(
