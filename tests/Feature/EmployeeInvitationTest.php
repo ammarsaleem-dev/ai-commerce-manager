@@ -98,6 +98,9 @@ class EmployeeInvitationTest extends TestCase
 
         $plainToken = basename(parse_url(session('invitation_url'), PHP_URL_PATH));
 
+        // Invitation acceptance is a guest-only route.
+        $this->post(route('logout'));
+
         $weakPasswords = [
             'Short1!a',
             'longpassword1!',
