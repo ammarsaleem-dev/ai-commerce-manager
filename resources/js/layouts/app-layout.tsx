@@ -23,6 +23,13 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
     };
     const user = props.auth?.user;
     const flash = props.flash;
+    const displayName = user?.name?.trim() || user?.username || 'User';
+    const initials = displayName
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('');
     const menuItems = [
         { label: 'Dashboard', icon: '📊' },
         { label: 'Products', icon: '📦' },
@@ -84,11 +91,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
                             if (href) {
                                 return (
-                                    <Link
-                                        key={item.label}
-                                        href={href}
-                                        className={className}
-                                    >
+                                    <Link key={item.label} href={href} className={className}>
                                         <span>{item.icon}</span>
                                         <span>{t(item.label)}</span>
                                     </Link>
@@ -96,10 +99,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                             }
 
                             return (
-                                <div
-                                    key={item.label}
-                                    className={`${className} cursor-not-allowed text-gray-400`}
-                                >
+                                <div key={item.label} className={`${className} cursor-not-allowed text-gray-400`}>
                                     <span>{item.icon}</span>
                                     <span>{t(item.label)}</span>
                                 </div>
@@ -109,49 +109,70 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                 </aside>
 
                 <main className="min-w-0 flex-1">
-                    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6 dark:border-gray-800 dark:bg-gray-900">
-                        <h2 className="font-semibold">{title}</h2>
+                    <header className="sticky top-0 z-20 flex min-h-20 flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 dark:border-gray-800 dark:bg-gray-900/95">
+                        <div className="min-w-0">
+                            <p className="text-xs font-medium uppercase tracking-wider text-gray-400">{t('Workspace')}</p>
+                            <h2 className="truncate text-lg font-bold text-gray-900 dark:text-white">{title}</h2>
+                        </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             {user && (
-                                <div className="hidden text-end sm:block">
-                                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                        {user.name}
-                                    </p>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400">
-                                        @{user.username}
-                                    </p>
+                                <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 py-1.5 ps-2 pe-3 dark:border-gray-700 dark:bg-gray-800/70">
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
+                                        {initials || 'U'}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="max-w-36 truncate text-sm font-bold text-gray-900 dark:text-white sm:max-w-48">
+                                            {displayName}
+                                        </p>
+                                        <p className="max-w-36 truncate text-xs text-gray-500 dark:text-gray-400 sm:max-w-48">
+                                            @{user.username}
+                                        </p>
+                                    </div>
                                 </div>
                             )}
 
                             <Link
                                 href="/account/password"
-                                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                                title={t('Change Password')}
+                                aria-label={t('Change Password')}
+                                className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition ${currentUrl.startsWith('/account/password')
+                                    ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300'
+                                    : 'border-gray-200 bg-white text-gray-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
+                                    }`}
                             >
-                                {t('Change Password')}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                                    <rect x="4" y="10" width="16" height="11" rx="2" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 10V7a4 4 0 118 0v3" />
+                                </svg>
+                                <span className="hidden lg:inline">{t('Change Password')}</span>
                             </Link>
 
                             <button
                                 type="button"
                                 onClick={() => router.post('/logout')}
-                                className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+                                title={t('Logout')}
+                                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 text-sm font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/60"
                             >
-                                {t('Logout')}
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 012 2v14a2 2 0 01-2 2h-6" />
+                                </svg>
+                                <span className="hidden sm:inline">{t('Logout')}</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={switchLanguage}
-                                className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800"
+                                className="h-11 rounded-xl border border-gray-200 bg-white px-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
                             >
                                 {locale === 'ar' ? 'English' : 'العربية'}
                             </button>
                         </div>
                     </header>
 
-                    <section className="p-6">
+                    <section className="p-4 sm:p-6">
                         {flash?.success && (
-                            <div className="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300" role="status">
+                            <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300" role="status">
                                 {t(flash.success)}
                             </div>
                         )}
