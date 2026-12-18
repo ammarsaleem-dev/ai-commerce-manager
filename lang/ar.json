@@ -334,5 +334,19 @@
     "Password policy reminder": "استخدم 12 خانة على الأقل، مع أحرف كبيرة وصغيرة ورقم ورمز. لا يمكن إعادة استخدام كلمات المرور الخمس الأخيرة.",
     "Update Password": "تحديث كلمة المرور",
     "Password changed successfully.": "تم تغيير كلمة المرور بنجاح.",
-    "You cannot reuse any of your last five passwords.": "لا يمكنك إعادة استخدام أي من كلمات المرور الخمس الأخيرة."
+    "You cannot reuse any of your last five passwords.": "لا يمكنك إعادة استخدام أي من كلمات المرور الخمس الأخيرة.",
+    "Workspace": "مساحة العمل",
+    "Password Details": "بيانات كلمة المرور",
+    "For your security, confirm your current password first.": "لأمان حسابك، أدخل كلمة المرور الحالية أولاً.",
+    "Enter your current password": "أدخل كلمة المرور الحالية",
+    "Create a strong new password": "أنشئ كلمة مرور قوية جديدة",
+    "Enter the new password again": "أعد إدخال كلمة المرور الجديدة",
+    "Hide password": "إخفاء كلمة المرور",
+    "Show password": "إظهار كلمة المرور",
+    "Your password is stored securely using encryption.": "يتم حفظ كلمة المرور بصورة آمنة باستخدام التشفير.",
+    "Password Security": "أمان كلمة المرور",
+    "Security Tips": "نصائح أمنية",
+    "Use a unique password that you do not use elsewhere.": "استخدم كلمة مرور فريدة لا تستخدمها في مواقع أخرى.",
+    "Never share your password with anyone.": "لا تشارك كلمة المرور مع أي شخص.",
+    "Avoid using personal information in your password.": "تجنب استخدام معلوماتك الشخصية ضمن كلمة المرور."
 }
