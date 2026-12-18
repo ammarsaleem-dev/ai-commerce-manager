@@ -124,6 +124,13 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 </div>
                             )}
 
+                            <Link
+                                href="/account/password"
+                                className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800"
+                            >
+                                {t('Change Password')}
+                            </Link>
+
                             <button
                                 type="button"
                                 onClick={() => router.post('/logout')}
