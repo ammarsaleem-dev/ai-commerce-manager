@@ -213,7 +213,9 @@ class UserController extends Controller
                 'action' => $permission->action,
                 'description' => $permission->description,
                 'direct_effect' => $direct?->effect,
-                'direct_expires_at' => $direct?->expires_at,
+                'direct_expires_at' => $direct?->expires_at
+                    ? Carbon::parse($direct->expires_at)->format('Y-m-d\\TH:i')
+                    : null,
                 'role_rules' => $roleRules,
                 'effective_effect' => $effective,
                 'effective_source' => $source,
@@ -253,15 +255,6 @@ class UserController extends Controller
 
         $rules = collect($validated['permissions']);
         $actor = $request->user();
-
-        if ($rules->contains(fn (array $rule) => $rule['effect'] === 'allow')) {
-            abort_unless($permissionService->allows($actor, 'permissions.assign'), 403);
-        }
-
-        if ($rules->contains(fn (array $rule) => in_array($rule['effect'], ['deny', 'not_set'], true))) {
-            abort_unless($permissionService->allows($actor, 'permissions.revoke'), 403);
-        }
-
         $permissionIds = $rules->pluck('id')->map(fn ($id) => (int) $id)->all();
         $permissionNames = Permission::query()
             ->whereIn('id', $permissionIds)
@@ -273,73 +266,124 @@ class UserController extends Controller
             ->get(['permission_id', 'effect', 'expires_at'])
             ->keyBy('permission_id');
 
-        $before = collect($permissionIds)->mapWithKeys(function (int $id) use ($beforeRows, $permissionNames) {
-            $row = $beforeRows->get($id);
+        $changedRules = $rules->filter(function (array $rule) use ($beforeRows): bool {
+            $old = $beforeRows->get((int) $rule['id']);
 
-            return [
-                $permissionNames[$id] => $row ? [
-                    'effect' => $row->effect,
-                    'expires_at' => $row->expires_at,
-                ] : null,
-            ];
-        })->all();
-
-        DB::transaction(function () use ($rules, $employee, $actor): void {
-            foreach ($rules as $rule) {
-                $permissionId = (int) $rule['id'];
-
-                if ($rule['effect'] === 'not_set') {
-                    DB::table('user_permissions')
-                        ->where('user_id', $employee->id)
-                        ->where('permission_id', $permissionId)
-                        ->delete();
-
-                    continue;
-                }
-
-                $now = now();
-
-                DB::table('user_permissions')->updateOrInsert(
-                    [
-                        'user_id' => $employee->id,
-                        'permission_id' => $permissionId,
-                    ],
-                    [
-                        'effect' => $rule['effect'],
-                        'assigned_by' => $actor->id,
-                        'expires_at' => $rule['expires_at'] ?? null,
-                        'updated_at' => $now,
-                        'created_at' => $now,
-                    ],
-                );
+            if ($rule['effect'] === 'not_set') {
+                return $old !== null;
             }
+
+            $newExpiry = ! empty($rule['expires_at'])
+                ? Carbon::parse($rule['expires_at'])->format('Y-m-d H:i:s')
+                : null;
+
+            return $old === null
+                || $old->effect !== $rule['effect']
+                || $old->expires_at !== $newExpiry;
+        })->values();
+
+        $requiresAssign = $changedRules->contains(
+            fn (array $rule) => $rule['effect'] === 'allow',
+        );
+        $requiresRevoke = $changedRules->contains(function (array $rule) use ($beforeRows): bool {
+            $old = $beforeRows->get((int) $rule['id']);
+
+            return $rule['effect'] === 'deny'
+                || $rule['effect'] === 'not_set'
+                || ($old !== null && $old->effect !== $rule['effect']);
         });
 
-        $afterRows = DB::table('user_permissions')
-            ->where('user_id', $employee->id)
-            ->whereIn('permission_id', $permissionIds)
-            ->get(['permission_id', 'effect', 'expires_at'])
-            ->keyBy('permission_id');
+        if ($requiresAssign) {
+            abort_unless($permissionService->allows($actor, 'permissions.assign'), 403);
+        }
 
-        $after = collect($permissionIds)->mapWithKeys(function (int $id) use ($afterRows, $permissionNames) {
-            $row = $afterRows->get($id);
+        if ($requiresRevoke) {
+            abort_unless($permissionService->allows($actor, 'permissions.revoke'), 403);
+        }
 
-            return [
-                $permissionNames[$id] => $row ? [
-                    'effect' => $row->effect,
-                    'expires_at' => $row->expires_at,
-                ] : null,
-            ];
-        })->all();
+        if ($changedRules->isNotEmpty()) {
+            $changedIds = $changedRules->pluck('id')->map(fn ($id) => (int) $id)->all();
 
-        if ($before !== $after) {
-            $activityLog->record(
-                event: 'employee.permissions_updated',
-                subject: $employee,
-                properties: ['old' => $before, 'new' => $after],
-                description: 'Employee direct permissions updated.',
-                actor: $actor,
-            );
+            $before = collect($changedIds)->mapWithKeys(function (int $id) use ($beforeRows, $permissionNames) {
+                $row = $beforeRows->get($id);
+
+                return [
+                    $permissionNames[$id] => $row ? [
+                        'effect' => $row->effect,
+                        'expires_at' => $row->expires_at,
+                    ] : null,
+                ];
+            })->all();
+
+            DB::transaction(function () use (
+                $changedRules,
+                $employee,
+                $actor,
+                $changedIds,
+                $permissionNames,
+                $before,
+                $activityLog,
+            ): void {
+                foreach ($changedRules as $rule) {
+                    $permissionId = (int) $rule['id'];
+                    $query = DB::table('user_permissions')
+                        ->where('user_id', $employee->id)
+                        ->where('permission_id', $permissionId);
+
+                    if ($rule['effect'] === 'not_set') {
+                        $query->delete();
+
+                        continue;
+                    }
+
+                    $values = [
+                        'effect' => $rule['effect'],
+                        'assigned_by' => $actor->id,
+                        'expires_at' => ! empty($rule['expires_at'])
+                            ? Carbon::parse($rule['expires_at'])->format('Y-m-d H:i:s')
+                            : null,
+                        'updated_at' => now(),
+                    ];
+
+                    if ($query->exists()) {
+                        $query->update($values);
+                    } else {
+                        DB::table('user_permissions')->insert([
+                            'user_id' => $employee->id,
+                            'permission_id' => $permissionId,
+                            ...$values,
+                            'created_at' => now(),
+                        ]);
+                    }
+                }
+
+                $afterRows = DB::table('user_permissions')
+                    ->where('user_id', $employee->id)
+                    ->whereIn('permission_id', $changedIds)
+                    ->get(['permission_id', 'effect', 'expires_at'])
+                    ->keyBy('permission_id');
+
+                $after = collect($changedIds)->mapWithKeys(function (int $id) use ($afterRows, $permissionNames) {
+                    $row = $afterRows->get($id);
+
+                    return [
+                        $permissionNames[$id] => $row ? [
+                            'effect' => $row->effect,
+                            'expires_at' => $row->expires_at,
+                        ] : null,
+                    ];
+                })->all();
+
+                if ($before !== $after) {
+                    $activityLog->record(
+                        event: 'employee.permissions_updated',
+                        subject: $employee,
+                        properties: ['old' => $before, 'new' => $after],
+                        description: 'Employee direct permissions updated.',
+                        actor: $actor,
+                    );
+                }
+            });
         }
 
         return to_route('users.permissions.show', $employee)
