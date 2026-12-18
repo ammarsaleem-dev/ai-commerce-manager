@@ -348,5 +348,7 @@
     "Security Tips": "نصائح أمنية",
     "Use a unique password that you do not use elsewhere.": "استخدم كلمة مرور فريدة لا تستخدمها في مواقع أخرى.",
     "Never share your password with anyone.": "لا تشارك كلمة المرور مع أي شخص.",
-    "Avoid using personal information in your password.": "تجنب استخدام معلوماتك الشخصية ضمن كلمة المرور."
+    "Avoid using personal information in your password.": "تجنب استخدام معلوماتك الشخصية ضمن كلمة المرور.",
+    "Dark Mode": "الوضع الداكن",
+    "Light Mode": "الوضع الفاتح"
 }
