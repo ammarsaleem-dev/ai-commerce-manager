@@ -245,6 +245,12 @@ class RolePageTest extends TestCase
             ['slug' => 'super-admin'],
             ['name' => 'Super Admin', 'is_system' => true],
         ));
+        $manageRoles = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manageRoles, ['effect' => 'allow']);
+
         $role = Role::create([
             'name' => 'Privileged Operator',
             'slug' => 'privileged-operator',
