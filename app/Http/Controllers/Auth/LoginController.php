@@ -5,16 +5,21 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ActivityLogService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LoginController extends Controller
 {
+    private const MAX_FAILED_ATTEMPTS = 6;
+
+    private const LOCK_MINUTES = 15;
+
     public function create(): Response
     {
         return Inertia::render('auth/login');
@@ -28,17 +33,53 @@ class LoginController extends Controller
             'remember' => ['sometimes', 'boolean'],
         ]);
 
-        if (! Auth::attempt(
-            [
-                'username' => $credentials['username'],
-                'password' => $credentials['password'],
-                'is_active' => true,
-                'expires_at' => static fn (Builder $query) => $query
-                    ->whereNull('expires_at')
-                    ->orWhere('expires_at', '>', now()),
-            ],
-            $request->boolean('remember')
-        )) {
+        $result = DB::transaction(function () use ($credentials): array {
+            $user = User::query()
+                ->where('username', $credentials['username'])
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                $user === null
+                || ! $user->is_active
+                || ($user->expires_at !== null && $user->expires_at->isPast())
+            ) {
+                return ['user' => null, 'locked' => false];
+            }
+
+            if ($user->locked_until !== null && $user->locked_until->isFuture()) {
+                return ['user' => null, 'locked' => true];
+            }
+
+            // Expired locks are cleared before processing the next attempt.
+            if ($user->locked_until !== null) {
+                $user->failed_login_attempts = 0;
+                $user->locked_until = null;
+            }
+
+            if (! Hash::check($credentials['password'], $user->password)) {
+                $user->failed_login_attempts++;
+
+                if ($user->failed_login_attempts >= self::MAX_FAILED_ATTEMPTS) {
+                    $user->locked_until = now()->addMinutes(self::LOCK_MINUTES);
+                }
+
+                $user->save();
+
+                return [
+                    'user' => null,
+                    'locked' => $user->locked_until !== null,
+                ];
+            }
+
+            $user->failed_login_attempts = 0;
+            $user->locked_until = null;
+            $user->save();
+
+            return ['user' => $user, 'locked' => false];
+        });
+
+        if ($result['user'] === null) {
             app(ActivityLogService::class)->record(
                 'auth.login_failed',
                 properties: ['username' => $credentials['username']],
@@ -51,10 +92,11 @@ class LoginController extends Controller
             ]);
         }
 
-        $request->session()->regenerate();
-
         /** @var User $user */
-        $user = Auth::user();
+        $user = $result['user'];
+
+        Auth::login($user, $request->boolean('remember'));
+        $request->session()->regenerate();
 
         app(ActivityLogService::class)->record(
             'auth.login_succeeded',
