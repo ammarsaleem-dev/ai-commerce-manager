@@ -50,9 +50,21 @@ export default function EmployeePermissions({ employee, permissions }: Props) {
     }, {});
 
     const updateRule = (id: number, field: 'effect' | 'expires_at', value: string) => {
-        setData('permissions', data.permissions.map((rule) =>
-            rule.id === id ? { ...rule, [field]: value } : rule,
-        ));
+        setData('permissions', data.permissions.map((rule) => {
+            if (rule.id !== id) return rule;
+
+            if (field === 'effect') {
+                const effect = value as EditableEffect;
+
+                return {
+                    ...rule,
+                    effect,
+                    expires_at: effect === 'not_set' ? '' : rule.expires_at,
+                };
+            }
+
+            return { ...rule, expires_at: value };
+        }));
     };
 
     const handleSubmit = (event: React.FormEvent) => {
