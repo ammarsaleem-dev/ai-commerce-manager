@@ -194,7 +194,7 @@ class AuthenticationTest extends TestCase
 
         $this->assertSame(6, $user->failed_login_attempts);
         $this->assertNotNull($user->locked_until);
-        $this->assertTrue($user->locked_until->equalTo(now()->addMinutes(15)));
+        $this->assertSame(now()->addMinutes(15)->format('Y-m-d H:i:s'), $user->locked_until->format('Y-m-d H:i:s'));
 
         // A correct password is still rejected while the account lock is active.
         $this->travel(61)->seconds();
@@ -215,9 +215,12 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create([
             'username' => 'store_admin',
             'password' => 'secret-password',
+        ]);
+
+        $user->forceFill([
             'failed_login_attempts' => 6,
             'locked_until' => now()->addMinutes(15),
-        ]);
+        ])->save();
 
         $this->travel(16)->minutes();
 
