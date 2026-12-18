@@ -350,5 +350,8 @@
     "Never share your password with anyone.": "لا تشارك كلمة المرور مع أي شخص.",
     "Avoid using personal information in your password.": "تجنب استخدام معلوماتك الشخصية ضمن كلمة المرور.",
     "Dark Mode": "الوضع الداكن",
-    "Light Mode": "الوضع الفاتح"
+    "Light Mode": "الوضع الفاتح",
+    "Edit Custom Role": "تعديل دور مخصص",
+    "Update the role name or description. Existing permission rules and employee assignments will remain unchanged.": "يمكنك تحديث اسم الدور أو وصفه. ستبقى قواعد الصلاحيات والموظفون المرتبطون به دون تغيير.",
+    "Role updated successfully.": "تم تحديث الدور بنجاح."
 }
