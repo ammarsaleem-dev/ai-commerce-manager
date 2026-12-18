@@ -356,5 +356,11 @@
     "Role updated successfully.": "Role updated successfully.",
     "Role Created": "Role Created",
     "Role Updated": "Role Updated",
-    "Role Permissions Updated": "Role Permissions Updated"
+    "Role Permissions Updated": "Role Permissions Updated",
+    "Delete": "Delete",
+    "Are you sure you want to delete this custom role?": "Are you sure you want to delete this custom role?",
+    "Cannot delete a role assigned to employees.": "Cannot delete a role assigned to employees.",
+    "A role assigned to employees cannot be deleted.": "A role assigned to employees cannot be deleted.",
+    "Role deleted successfully.": "Role deleted successfully.",
+    "Role Deleted": "Role Deleted"
 }
