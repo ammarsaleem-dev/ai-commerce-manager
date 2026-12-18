@@ -187,6 +187,57 @@ class RolePageTest extends TestCase
         ]);
     }
 
+    public function test_non_super_admin_cannot_assign_or_revoke_sensitive_role_permissions(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+        $assign = Permission::firstOrCreate(
+            ['name' => 'permissions.assign'],
+            ['module' => 'permissions', 'action' => 'assign'],
+        );
+        $revoke = Permission::firstOrCreate(
+            ['name' => 'permissions.revoke'],
+            ['module' => 'permissions', 'action' => 'revoke'],
+        );
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $role), [
+                'permissions' => [
+                    ['id' => $assign->id, 'effect' => 'allow'],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $assign->id,
+        ]);
+
+        $role->permissions()->attach($revoke, ['effect' => 'allow']);
+
+        $this->actingAs($user)
+            ->put(route('roles.permissions.update', $role), [
+                'permissions' => [],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('permission_role', [
+            'role_id' => $role->id,
+            'permission_id' => $revoke->id,
+            'effect' => 'allow',
+        ]);
+    }
+
     public function test_omitted_role_permission_is_unassigned(): void
     {
         $user = User::factory()->create();
