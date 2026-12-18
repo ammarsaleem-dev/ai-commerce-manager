@@ -74,6 +74,10 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:roles.update')
         ->name('roles.update');
 
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])
+        ->middleware('permission:roles.delete')
+        ->name('roles.destroy');
+
     Route::get('/roles/{role}/permissions', [RoleController::class, 'editPermissions'])
         ->middleware('permission:roles.update')
         ->name('roles.permissions.edit');
