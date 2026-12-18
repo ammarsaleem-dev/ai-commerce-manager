@@ -353,5 +353,8 @@
     "Light Mode": "الوضع الفاتح",
     "Edit Custom Role": "تعديل دور مخصص",
     "Update the role name or description. Existing permission rules and employee assignments will remain unchanged.": "يمكنك تحديث اسم الدور أو وصفه. ستبقى قواعد الصلاحيات والموظفون المرتبطون به دون تغيير.",
-    "Role updated successfully.": "تم تحديث الدور بنجاح."
+    "Role updated successfully.": "تم تحديث الدور بنجاح.",
+    "Role Created": "إنشاء دور",
+    "Role Updated": "تعديل دور",
+    "Role Permissions Updated": "تحديث صلاحيات دور"
 }
