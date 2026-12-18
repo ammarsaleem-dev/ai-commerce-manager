@@ -59,6 +59,9 @@ class HandleInertiaRequests extends Middleware
                 'can_update_roles' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'roles.update')
                     : false,
+                'can_delete_roles' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'roles.delete')
+                    : false,
                 'can_view_activity_logs' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'activity_logs.view')
                     : false,
@@ -72,6 +75,7 @@ class HandleInertiaRequests extends Middleware
 
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
+                'error' => fn () => $request->session()->get('error'),
                 'invitation_url' => fn () => $request->session()->get('invitation_url'),
             ],
         ];
