@@ -26,6 +26,7 @@ const eventLabels: Record<string, string> = {
     'employee.updated': 'Employee Updated',
     'employee.deactivated': 'Employee Deactivated',
     'employee.reactivated': 'Employee Reactivated',
+    'employee.permissions_updated': 'Employee Permissions Updated',
     'employee.invitation.accepted': 'Invitation Accepted',
 };
 function prettyEvent(event: string, t: (value: string) => string) {
