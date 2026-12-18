@@ -310,6 +310,12 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                 (isSuperAdmin || user.primary_role?.slug !== 'admin') && (
                                                     <div className="flex flex-wrap items-center gap-2">
                                                         <Link
+                                                            href={`/users/${user.id}/permissions`}
+                                                            className="inline-flex items-center rounded-lg border border-violet-200 px-3 py-1.5 text-sm font-medium text-violet-700 transition hover:bg-violet-50 dark:border-violet-900 dark:text-violet-300 dark:hover:bg-violet-950/40"
+                                                        >
+                                                            {t('View Permissions')}
+                                                        </Link>
+                                                        <Link
                                                             href={`/users/${user.id}/edit`}
                                                             className="inline-flex items-center rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50 dark:border-blue-900 dark:text-blue-300 dark:hover:bg-blue-950/40"
                                                         >
