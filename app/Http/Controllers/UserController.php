@@ -161,8 +161,11 @@ class UserController extends Controller
         $this->authorizeEmployeePermissionsView($request, $employee);
 
         $employee->load(['primaryRole:id,name,slug', 'roles:id,name,slug']);
+        $assignedRoleIds = $employee->roles->modelKeys();
         $permissions = \App\Models\Permission::query()
-            ->with(['roles' => fn ($query) => $query->select('roles.id', 'roles.name', 'roles.slug')])
+            ->with(['roles' => fn ($query) => $query
+                ->whereIn('roles.id', $assignedRoleIds)
+                ->select('roles.id', 'roles.name', 'roles.slug')])
             ->orderBy('module')
             ->orderBy('action')
             ->get();
