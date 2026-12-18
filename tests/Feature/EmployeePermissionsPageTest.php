@@ -187,8 +187,8 @@ class EmployeePermissionsPageTest extends TestCase
             'assigned_by' => $actor->id,
         ]);
         $this->assertSame(
-            \\Illuminate\\Support\\Carbon::parse($expiresAt)->utc()->format('Y-m-d H:i:s'),
-            \\Illuminate\\Support\\Facades\\DB::table('user_permissions')
+            \Illuminate\Support\Carbon::parse($expiresAt)->utc()->format('Y-m-d H:i:s'),
+            \Illuminate\Support\Facades\DB::table('user_permissions')
                 ->where('user_id', $employee->id)
                 ->where('permission_id', $viewProducts->id)
                 ->value('expires_at'),
