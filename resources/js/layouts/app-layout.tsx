@@ -117,48 +117,59 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
 
                         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                             {user && (
-                                <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 py-1.5 ps-2 pe-3 dark:border-gray-700 dark:bg-gray-800/70">
-                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
-                                        {initials || 'U'}
+                                <details className="group relative">
+                                    <summary
+                                        className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 py-1.5 ps-2 pe-3 transition hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-700 dark:bg-gray-800/70 dark:hover:border-gray-600 dark:hover:bg-gray-800 [&::-webkit-details-marker]:hidden"
+                                        aria-label={t('User menu')}
+                                    >
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-sm font-bold text-white shadow-sm">
+                                            {initials || 'U'}
+                                        </div>
+                                        <div className="min-w-0 text-start">
+                                            <p className="max-w-36 truncate text-sm font-bold text-gray-900 dark:text-white sm:max-w-48">
+                                                {displayName}
+                                            </p>
+                                            <p className="max-w-36 truncate text-xs text-gray-500 dark:text-gray-400 sm:max-w-48">
+                                                @{user.username}
+                                            </p>
+                                        </div>
+                                        <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0 text-gray-400 transition group-open:rotate-180">
+                                            <path fillRule="evenodd" d="M5.22 7.47a.75.75 0 011.06 0L10 11.19l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.53a.75.75 0 010-1.06z" clipRule="evenodd" />
+                                        </svg>
+                                    </summary>
+
+                                    <div className="absolute end-0 top-full z-30 mt-2 w-64 overflow-hidden rounded-2xl border border-gray-200 bg-white p-2 shadow-xl ring-1 ring-black/5 dark:border-gray-700 dark:bg-gray-900 dark:ring-white/10">
+                                        <div className="border-b border-gray-100 px-3 py-2.5 dark:border-gray-800">
+                                            <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{displayName}</p>
+                                            <p className="truncate text-xs text-gray-500 dark:text-gray-400">@{user.username}</p>
+                                        </div>
+                                        <Link
+                                            href="/account/password"
+                                            className={`mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                                                currentUrl.startsWith('/account/password')
+                                                    ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300'
+                                                    : 'text-gray-700 hover:bg-gray-50 hover:text-blue-700 dark:text-gray-200 dark:hover:bg-gray-800'
+                                            }`}
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0">
+                                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M8 10V7a4 4 0 118 0v3" />
+                                            </svg>
+                                            <span>{t('Change Password')}</span>
+                                        </Link>
+                                        <button
+                                            type="button"
+                                            onClick={() => router.post('/logout')}
+                                            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 shrink-0">
+                                                <path strokeLinecap="round" strokeLinejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 012 2v14a2 2 0 01-2 2h-6" />
+                                            </svg>
+                                            <span>{t('Logout')}</span>
+                                        </button>
                                     </div>
-                                    <div className="min-w-0">
-                                        <p className="max-w-36 truncate text-sm font-bold text-gray-900 dark:text-white sm:max-w-48">
-                                            {displayName}
-                                        </p>
-                                        <p className="max-w-36 truncate text-xs text-gray-500 dark:text-gray-400 sm:max-w-48">
-                                            @{user.username}
-                                        </p>
-                                    </div>
-                                </div>
+                                </details>
                             )}
-
-                            <Link
-                                href="/account/password"
-                                title={t('Change Password')}
-                                aria-label={t('Change Password')}
-                                className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold transition ${currentUrl.startsWith('/account/password')
-                                    ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300'
-                                    : 'border-gray-200 bg-white text-gray-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'
-                                    }`}
-                            >
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                                    <rect x="4" y="10" width="16" height="11" rx="2" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 10V7a4 4 0 118 0v3" />
-                                </svg>
-                                <span className="hidden lg:inline">{t('Change Password')}</span>
-                            </Link>
-
-                            <button
-                                type="button"
-                                onClick={() => router.post('/logout')}
-                                title={t('Logout')}
-                                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 text-sm font-semibold text-red-600 transition hover:border-red-200 hover:bg-red-100 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/60"
-                            >
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 17l5-5-5-5m5 5H3m9-9h6a2 2 0 012 2v14a2 2 0 01-2 2h-6" />
-                                </svg>
-                                <span className="hidden sm:inline">{t('Logout')}</span>
-                            </button>
 
                             <button
                                 type="button"
