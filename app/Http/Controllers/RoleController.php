@@ -260,7 +260,7 @@ class RoleController extends Controller
         ]);
 
         $roles = Role::query()
-            ->withCount(['users', 'permissions'])
+            ->withCount(['users', 'primaryUsers', 'permissions'])
             ->when($validated['search'] ?? null, function ($query, string $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
