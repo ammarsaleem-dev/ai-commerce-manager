@@ -321,5 +321,6 @@
     "Role Rules": "قواعد الأدوار",
     "Save Direct Permissions": "حفظ الصلاحيات المباشرة",
     "Employee permissions updated successfully.": "تم تحديث صلاحيات الموظف بنجاح.",
-    "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "يتطلب منح Allow صلاحية permissions.assign، ويتطلب Deny أو إزالة القاعدة المباشرة صلاحية permissions.revoke."
+    "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "يتطلب منح Allow صلاحية permissions.assign، ويتطلب Deny أو إزالة القاعدة المباشرة صلاحية permissions.revoke.",
+    "Employee Permissions Updated": "تحديث صلاحيات الموظف"
 }
