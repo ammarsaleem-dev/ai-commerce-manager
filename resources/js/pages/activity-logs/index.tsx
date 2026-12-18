@@ -28,6 +28,9 @@ const eventLabels: Record<string, string> = {
     'employee.reactivated': 'Employee Reactivated',
     'employee.permissions_updated': 'Employee Permissions Updated',
     'employee.invitation.accepted': 'Invitation Accepted',
+    'role.created': 'Role Created',
+    'role.updated': 'Role Updated',
+    'role.permissions_updated': 'Role Permissions Updated',
 };
 function prettyEvent(event: string, t: (value: string) => string) {
     return t(eventLabels[event] ?? event.replaceAll('.', ' ').replaceAll('_', ' '));
