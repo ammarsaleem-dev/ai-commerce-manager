@@ -89,6 +89,10 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:users.update')
         ->name('users.permissions.show');
 
+    Route::put('/users/{employee}/permissions', [UserController::class, 'updatePermissions'])
+        ->middleware('permission:users.update')
+        ->name('users.permissions.update');
+
     Route::get('/users/{employee}/edit', [UserController::class, 'edit'])
         ->middleware('permission:users.update')
         ->name('users.edit');
