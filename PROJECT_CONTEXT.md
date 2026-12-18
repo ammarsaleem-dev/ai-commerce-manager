@@ -3341,3 +3341,24 @@ php artisan test --filter=EmployeeManagementTest
 php artisan test --filter=RolePageTest
 npm run build
 ```
+
+
+### تغطية إضافية لمسار الدعوات
+أثناء مراجعة مسارات إسناد الأدوار، عولجت حالة الدعوة القديمة: قد ينشئ Manager دعوة إلى Role عادي، ثم يضيف Super Admin لاحقاً صلاحية حساسة إلى ذلك الـ Role قبل أن يقبل الموظف الدعوة. عند عرض الدعوة أو قبولها، يعاد فحص صلاحيات الـ Role؛ وإذا أصبح يمنح `permissions.assign` أو `permissions.revoke` فلا تُقبل الدعوة إلا إذا كان منشئها Super Admin. هذا يمنع تجاوز السياسة بسبب تغيير Role بعد إنشاء الدعوة.
+
+- `app/Http/Controllers/EmployeeInvitationController.php`
+- `tests/Feature/EmployeeInvitationTest.php`
+- Commits: `beb18376b7482fee8cd924da8844126b498cc2b3` و`9db4bf2572a0b4680a602e065933801c9b73d560`.
+
+أُضيف اختبار يمنع قبول دعوة قديمة إذا أصبحت صلاحيات الدور حساسة بعد إصدارها. لم يتم تشغيل الاختبار محلياً بعد.
+
+### أوامر التحقق المحدثة
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+php artisan test --filter=EmployeeManagementTest
+php artisan test --filter=EmployeeInvitationTest
+php artisan test --filter=RolePageTest
+npm run build
+```
