@@ -353,5 +353,8 @@
     "Light Mode": "Light Mode",
     "Edit Custom Role": "Edit Custom Role",
     "Update the role name or description. Existing permission rules and employee assignments will remain unchanged.": "Update the role name or description. Existing permission rules and employee assignments will remain unchanged.",
-    "Role updated successfully.": "Role updated successfully."
+    "Role updated successfully.": "Role updated successfully.",
+    "Role Created": "Role Created",
+    "Role Updated": "Role Updated",
+    "Role Permissions Updated": "Role Permissions Updated"
 }
