@@ -3261,3 +3261,18 @@ php artisan test --filter=EmployeePermissionsPageTest
 php artisan test --filter=EmployeeManagementTest
 npm run build
 ```
+
+
+## 34.4 التحقق المحلي من إدارة الصلاحيات المباشرة — أكد المستخدم النجاح (2026-12-18)
+
+أكد المستخدم أن إعادة التحقق بعد إصلاح ParseError تمت بنجاح. الأوامر التي طلبنا تنفيذها كانت:
+```bash
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+php artisan test --filter=EmployeeManagementTest
+npm run build
+```
+لم يرسل المستخدم المخرجات الرقمية، لذلك نسجل نجاح التحقق كما أكده المستخدم دون افتراض عدد الاختبارات أو assertions. وبذلك تعتبر مرحلة تعديل الصلاحيات المباشرة للموظف متحققة محلياً بحسب تأكيد المستخدم.
+
+### الخطوة التالية المقترحة
+بدء مراجعة وحماية الصلاحيات الحساسة، خصوصاً `permissions.assign` و`permissions.revoke`، مع الحفاظ على Super Admin خارج نطاق التعديل من قبل بقية المستخدمين. قبل التنفيذ يجب اعتماد سياسة واضحة لمن يحق له منح أو سحب هذه الامتيازات العليا. سجل تاريخ التغييرات المخصص للموظف يمكن أن يأتي بعد تثبيت هذه السياسة، مع الاستفادة من Activity Log الحالي.
