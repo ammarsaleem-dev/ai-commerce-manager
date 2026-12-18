@@ -7,11 +7,21 @@ use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class EmployeeInvitationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Http::fake([
+            'api.pwnedpasswords.com/*' => Http::response(''),
+        ]);
+    }
 
     private function actorWithPermission(string $roleSlug): User
     {
@@ -72,6 +82,40 @@ class EmployeeInvitationTest extends TestCase
         $this->assertNotSame($plainToken, $invitation->token);
         $this->assertTrue($invitation->expires_at->between(now()->addDays(7)->subMinute(), now()->addDays(7)->addMinute()));
         $this->assertSame($actor->id, $invitation->invited_by);
+    }
+
+    public function test_invitation_password_must_meet_the_centralized_security_policy(): void
+    {
+        $actor = $this->actorWithPermission('super-admin');
+        $role = $this->targetRole('manager');
+
+        $this->actingAs($actor)->post(route('users.invitations.store'), [
+            'name' => 'New Employee',
+            'username' => 'policy.employee',
+            'email' => 'policy.employee@example.com',
+            'role_id' => $role->id,
+        ])->assertRedirect();
+
+        $plainToken = basename(parse_url(session('invitation_url'), PHP_URL_PATH));
+
+        $weakPasswords = [
+            'Short1!a',
+            'longpassword1!',
+            'LONGPASSWORD1!',
+            'LongPassword!!',
+            'LongPassword123',
+        ];
+
+        foreach ($weakPasswords as $password) {
+            $this->post(route('invitations.accept', $plainToken), [
+                'password' => $password,
+                'password_confirmation' => $password,
+            ])->assertSessionHasErrors('password');
+        }
+
+        $this->assertDatabaseMissing('users', [
+            'username' => 'policy.employee',
+        ]);
     }
 
     public function test_user_without_users_create_permission_cannot_create_invitation(): void
