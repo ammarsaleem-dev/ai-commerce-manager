@@ -11,6 +11,7 @@ interface RoleRecord {
     description: string | null;
     is_system: boolean;
     users_count: number;
+    primary_users_count: number;
     permissions_count: number;
 }
 interface PaginationLink {
@@ -53,6 +54,12 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
         setEditingRoleId(null);
         editRoleForm.reset();
         editRoleForm.clearErrors();
+    };
+
+    const deleteRole = (role: RoleRecord) => {
+        if (!window.confirm(t('Are you sure you want to delete this custom role?'))) return;
+
+        router.delete('/roles/' + role.id, { preserveScroll: true });
     };
 
     const updateRole = (event: React.FormEvent) => {
@@ -231,10 +238,22 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                             <div className="flex flex-col items-start gap-2">
                                                 <Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link>
                                                 {!role.is_system && (
+                                                    <>
                                                     <button type="button" onClick={() => startEditingRole(role)}
                                                         className="font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
                                                         {t('Edit')}
                                                     </button>
+                                                    {role.users_count === 0 && role.primary_users_count === 0 ? (
+                                                        <button type="button" onClick={() => deleteRole(role)}
+                                                            className="font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                                            {t('Delete')}
+                                                        </button>
+                                                    ) : (
+                                                        <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                            {t('Cannot delete a role assigned to employees.')}
+                                                        </span>
+                                                    )}
+                                                    </>
                                                 )}
                                             </div>
                                         </td>}
