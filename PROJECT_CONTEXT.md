@@ -3362,3 +3362,18 @@ php artisan test --filter=EmployeeInvitationTest
 php artisan test --filter=RolePageTest
 npm run build
 ```
+
+
+### معالجة فشلَي الاختبار بعد أول تحقق محلي (2026-12-18)
+أرسل المستخدم النتائج: `EmployeeManagementTest` نجح 11/11 (44 assertions)، بينما فشل اختبار واحد في `EmployeeInvitationTest` واختبار واحد في `RolePageTest`.
+
+الأسباب التي تم تحديدها:
+1. `RolePageTest::test_super_admin_can_assign_sensitive_permissions_to_a_role`: المستخدم التجريبي كان يحمل دور Super Admin لكنه لم يكن يحمل `roles.update`، لذلك رفضه middleware قبل الوصول إلى منطق السماح الخاص بـ Super Admin. أضيفت له صلاحية `roles.update` مباشرة في الاختبار حتى يختبر الاختبار سياسة الصلاحيات الحساسة بدلاً من فشل صلاحية الوصول إلى المسار.
+2. `EmployeeInvitationTest::test_stale_invitation_cannot_grant_sensitive_role_permissions_after_issue`: الاختبار كان يحاول قبول الدعوة والجلسة لا تزال مسجلة دخولاً كمنشئ الدعوة، بينما مسار قبول الدعوة مخصص للزوار عبر middleware `guest`. أضيف تسجيل خروج قبل محاكاة قبول الدعوة، ليختبر الاختبار فعلياً فحص الدعوة القديمة.
+
+لا تغيير في منطق الإنتاج نتيجة هذين الفشلين؛ التعديلان في الاختبارات لتصحيح سياق الاختبار.
+Commits:
+- `b5dd56309a3b531505c16f898509e28a5b216ee6`
+- `ba63bb8ce60414ae49b6e2f14af38c2df2f757e0`
+
+لم يتم تشغيل الاختبارات محلياً بعد هذين التصحيحين. أعد تنفيذ أوامر التحقق أدناه.
