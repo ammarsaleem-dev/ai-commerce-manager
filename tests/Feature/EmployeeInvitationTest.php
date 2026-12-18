@@ -104,6 +104,39 @@ class EmployeeInvitationTest extends TestCase
         $this->assertDatabaseCount('employee_invitations', 0);
     }
 
+    public function test_stale_invitation_cannot_grant_sensitive_role_permissions_after_issue(): void
+    {
+        $actor = $this->actorWithPermission('manager');
+        $staff = $this->targetRole('staff');
+
+        $response = $this->actingAs($actor)->post(route('users.invitations.store'), [
+            'name' => 'Invited Employee',
+            'username' => 'invited.employee',
+            'email' => 'invited.employee@example.com',
+            'role_id' => $staff->id,
+        ]);
+
+        $response->assertRedirect();
+        $invitation = EmployeeInvitation::firstOrFail();
+        $plainToken = basename(parse_url(session('invitation_url'), PHP_URL_PATH));
+
+        $sensitivePermission = Permission::firstOrCreate(
+            ['name' => 'permissions.assign'],
+            ['module' => 'permissions', 'action' => 'assign'],
+        );
+        $staff->permissions()->attach($sensitivePermission, ['effect' => 'allow']);
+
+        $this->post(route('invitations.accept', $plainToken), [
+            'password' => 'StrongPassword123!',
+            'password_confirmation' => 'StrongPassword123!',
+        ])->assertNotFound();
+
+        $this->assertDatabaseMissing('users', [
+            'username' => 'invited.employee',
+        ]);
+        $this->assertNull($invitation->fresh()->accepted_at);
+    }
+
     public function test_super_admin_cannot_issue_a_super_admin_invitation(): void
     {
         $actor = $this->actorWithPermission('super-admin');
