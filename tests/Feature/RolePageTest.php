@@ -381,4 +381,131 @@ class RolePageTest extends TestCase
                 ->where('filters.search', 'warehouse')
             );
     }
+
+    public function test_authorized_user_can_update_a_custom_role_and_audit_the_change(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'description' => 'Old description.',
+            'is_system' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('roles.update', $role), [
+                'name' => 'Warehouse Supervisor',
+                'description' => 'Manages warehouse operations.',
+            ])
+            ->assertRedirect(route('roles.index'))
+            ->assertSessionHas('success', 'Role updated successfully.');
+
+        $this->assertDatabaseHas('roles', [
+            'id' => $role->id,
+            'name' => 'Warehouse Supervisor',
+            'slug' => 'warehouse-clerk',
+            'description' => 'Manages warehouse operations.',
+            'is_system' => false,
+        ]);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'role.updated',
+            'subject_type' => $role->getMorphClass(),
+            'subject_id' => $role->id,
+            'description' => 'Custom role updated',
+        ]);
+
+        $log = \App\Models\ActivityLog::where('event', 'role.updated')->firstOrFail();
+        $this->assertSame('Warehouse Clerk', $log->properties['old']['name']);
+        $this->assertSame('Warehouse Supervisor', $log->properties['new']['name']);
+    }
+
+    public function test_custom_role_update_requires_update_permission(): void
+    {
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'is_system' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->put(route('roles.update', $role), [
+                'name' => 'Warehouse Supervisor',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('roles', [
+            'id' => $role->id,
+            'name' => 'Warehouse Clerk',
+        ]);
+    }
+
+    public function test_system_roles_cannot_be_renamed_or_edited(): void
+    {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::firstOrCreate(
+            ['slug' => 'super-admin'],
+            ['name' => 'Super Admin', 'is_system' => true],
+        ));
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Built-in Manager',
+            'slug' => 'built-in-manager',
+            'is_system' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('roles.update', $role), [
+                'name' => 'Renamed System Role',
+                'description' => 'Should not be changed.',
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('roles', [
+            'id' => $role->id,
+            'name' => 'Built-in Manager',
+            'description' => null,
+        ]);
+    }
+
+    public function test_unchanged_custom_role_does_not_create_an_audit_event(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.update'],
+            ['module' => 'roles', 'action' => 'update'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Warehouse Clerk',
+            'slug' => 'warehouse-clerk',
+            'description' => 'Handles warehouse operations.',
+            'is_system' => false,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('roles.update', $role), [
+                'name' => 'Warehouse Clerk',
+                'description' => 'Handles warehouse operations.',
+            ])
+            ->assertRedirect(route('roles.index'));
+
+        $this->assertDatabaseMissing('activity_logs', [
+            'event' => 'role.updated',
+            'subject_type' => $role->getMorphClass(),
+            'subject_id' => $role->id,
+        ]);
+    }
 }
