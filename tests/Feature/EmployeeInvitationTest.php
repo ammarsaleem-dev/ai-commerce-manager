@@ -126,6 +126,10 @@ class EmployeeInvitationTest extends TestCase
         );
         $staff->permissions()->attach($sensitivePermission, ['effect' => 'allow']);
 
+        // Invitation acceptance is a guest-only route; end the inviter's session
+        // before simulating the invited employee opening the link.
+        $this->post(route('logout'));
+
         $this->post(route('invitations.accept', $plainToken), [
             'password' => 'StrongPassword123!',
             'password_confirmation' => 'StrongPassword123!',
