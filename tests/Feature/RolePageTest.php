@@ -508,4 +508,130 @@ class RolePageTest extends TestCase
             'subject_id' => $role->id,
         ]);
     }
+
+    public function test_authorized_user_can_delete_an_unused_custom_role_and_audit_it(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.delete'],
+            ['module' => 'roles', 'action' => 'delete'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Temporary Role',
+            'slug' => 'temporary-role',
+            'is_system' => false,
+        ]);
+        $permission = Permission::create([
+            'name' => 'reports.view',
+            'module' => 'reports',
+            'action' => 'view',
+        ]);
+        $role->permissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($user)
+            ->delete(route('roles.destroy', $role))
+            ->assertRedirect(route('roles.index'))
+            ->assertSessionHas('success', 'Role deleted successfully.');
+
+        $this->assertDatabaseMissing('roles', ['id' => $role->id]);
+        $this->assertDatabaseMissing('permission_role', ['role_id' => $role->id]);
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'role.deleted',
+            'subject_type' => $role->getMorphClass(),
+            'subject_id' => $role->id,
+            'description' => 'Custom role deleted',
+        ]);
+    }
+
+    public function test_role_deletion_requires_delete_permission(): void
+    {
+        $role = Role::create([
+            'name' => 'Temporary Role',
+            'slug' => 'temporary-role',
+            'is_system' => false,
+        ]);
+
+        $this->actingAs(User::factory()->create())
+            ->delete(route('roles.destroy', $role))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
+    public function test_role_assigned_through_roles_pivot_cannot_be_deleted(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.delete'],
+            ['module' => 'roles', 'action' => 'delete'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Assigned Role',
+            'slug' => 'assigned-role',
+            'is_system' => false,
+        ]);
+        $role->users()->attach(User::factory()->create());
+
+        $this->actingAs($user)
+            ->delete(route('roles.destroy', $role))
+            ->assertRedirect(route('roles.index'))
+            ->assertSessionHas('error', 'A role assigned to employees cannot be deleted.');
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
+    public function test_role_used_as_primary_role_cannot_be_deleted(): void
+    {
+        $user = User::factory()->create();
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.delete'],
+            ['module' => 'roles', 'action' => 'delete'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Primary Role',
+            'slug' => 'primary-role',
+            'is_system' => false,
+        ]);
+        $user->update(['primary_role_id' => $role->id]);
+
+        $this->actingAs($user)
+            ->delete(route('roles.destroy', $role))
+            ->assertRedirect(route('roles.index'))
+            ->assertSessionHas('error', 'A role assigned to employees cannot be deleted.');
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
+    public function test_system_roles_cannot_be_deleted_even_by_super_admin(): void
+    {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::firstOrCreate(
+            ['slug' => 'super-admin'],
+            ['name' => 'Super Admin', 'is_system' => true],
+        ));
+        $manage = Permission::firstOrCreate(
+            ['name' => 'roles.delete'],
+            ['module' => 'roles', 'action' => 'delete'],
+        );
+        $user->directPermissions()->attach($manage, ['effect' => 'allow']);
+
+        $role = Role::create([
+            'name' => 'Built-in Role',
+            'slug' => 'built-in-role',
+            'is_system' => true,
+        ]);
+
+        $this->actingAs($user)
+            ->delete(route('roles.destroy', $role))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('roles', ['id' => $role->id]);
+    }
+
 }
