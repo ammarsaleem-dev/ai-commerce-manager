@@ -30,11 +30,19 @@ class EmployeePermissionsPageTest extends TestCase
         );
     }
 
-    private function actor(): User
+    private function actor(bool $canAssign = true, bool $canRevoke = true): User
     {
         $actor = User::factory()->create();
         $actor->roles()->attach($this->role('super-admin'));
         $actor->directPermissions()->attach($this->permission('users.update'), ['effect' => 'allow']);
+
+        if ($canAssign) {
+            $actor->directPermissions()->attach($this->permission('permissions.assign'), ['effect' => 'allow']);
+        }
+
+        if ($canRevoke) {
+            $actor->directPermissions()->attach($this->permission('permissions.revoke'), ['effect' => 'allow']);
+        }
 
         return $actor;
     }
@@ -134,6 +142,161 @@ class EmployeePermissionsPageTest extends TestCase
 
         $this->actingAs($actor)
             ->get(route('users.permissions.show', $superAdmin))
+            ->assertForbidden();
+    }
+
+    
+    public function test_authorized_user_can_update_direct_allow_deny_and_remove_override_with_audit_log(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+        $viewProducts = $this->permission('products.view');
+        $deleteProducts = $this->permission('products.delete');
+        $viewOrders = $this->permission('orders.view');
+        $role = $this->role('manager');
+        $role->permissions()->attach($viewProducts, ['effect' => 'deny']);
+
+        $employee->directPermissions()->attach($viewOrders, [
+            'effect' => 'allow',
+            'assigned_by' => $actor->id,
+        ]);
+
+        $expiresAt = now()->addDays(5)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $viewProducts->id, 'effect' => 'allow', 'expires_at' => $expiresAt],
+                    ['id' => $deleteProducts->id, 'effect' => 'deny', 'expires_at' => null],
+                    ['id' => $viewOrders->id, 'effect' => 'not_set', 'expires_at' => null],
+                ],
+            ])
+            ->assertRedirect(route('users.permissions.show', $employee))
+            ->assertSessionHas('success', 'Employee permissions updated successfully.');
+
+        $this->assertDatabaseHas('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $viewProducts->id,
+            'effect' => 'allow',
+            'assigned_by' => $actor->id,
+        ]);
+        $this->assertDatabaseHas('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $deleteProducts->id,
+            'effect' => 'deny',
+            'assigned_by' => $actor->id,
+        ]);
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $viewOrders->id,
+        ]);
+
+        $log = \App\Models\ActivityLog::where('event', 'employee.permissions_updated')->firstOrFail();
+        $this->assertSame($actor->id, $log->actor_id);
+        $this->assertSame($employee->id, $log->subject_id);
+        $this->assertSame('allow', $log->properties['new']['products.view']['effect']);
+        $this->assertSame('deny', $log->properties['new']['products.delete']['effect']);
+        $this->assertNull($log->properties['new']['orders.view']);
+    }
+
+    public function test_allow_rule_requires_permissions_assign(): void
+    {
+        $actor = $this->actor(canAssign: false);
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+        ]);
+    }
+
+    public function test_deny_or_removal_requires_permissions_revoke(): void
+    {
+        $actor = $this->actor(canRevoke: false);
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'deny', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+        ]);
+    }
+
+    public function test_direct_permission_update_is_audited_only_when_a_rule_changes(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'not_set', 'expires_at' => null],
+                ],
+            ])
+            ->assertRedirect(route('users.permissions.show', $employee));
+
+        $this->assertDatabaseMissing('activity_logs', [
+            'event' => 'employee.permissions_updated',
+            'subject_id' => $employee->id,
+        ]);
+    }
+
+    public function test_direct_permission_update_rejects_past_expiration(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => now()->subDay()->format('Y-m-d\\TH:i')],
+                ],
+            ])
+            ->assertSessionHasErrors('permissions.0.expires_at');
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+        ]);
+    }
+
+    public function test_direct_permission_update_cannot_target_own_account_or_super_admin(): void
+    {
+        $actor = $this->actor();
+        $permission = $this->permission('products.view');
+        $superAdmin = $this->employee('super-admin');
+
+        $payload = [
+            'permissions' => [
+                ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => null],
+            ],
+        ];
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $actor), $payload)
+            ->assertForbidden();
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $superAdmin), $payload)
             ->assertForbidden();
     }
 
