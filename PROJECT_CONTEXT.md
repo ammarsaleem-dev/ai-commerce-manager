@@ -3235,3 +3235,29 @@ npm run build
 
 ### الخطوة التالية
 بعد تأكيد الاختبارات والمعاينة، يمكن الانتقال إلى تحسين إدارة الصلاحيات الحساسة: عرض من يملك صلاحية منح/سحب الصلاحيات، ومنع التلاعب بالامتيازات العليا وفق سياسة واضحة، ثم إضافة سجل تاريخي مخصص لتغييرات صلاحيات كل موظف إذا احتجنا واجهة تفصيلية لذلك.
+
+
+## 34.3 إصلاح ParseError في اختبارات صلاحيات الموظف — منشور على GitHub (2026-12-18)
+
+شغّل المستخدم أوامر التحقق بعد سحب التحديثات، وظهر ParseError في `tests/Feature/EmployeePermissionsPageTest.php:190` بسبب كتابة أسماء الأصناف المؤهلة بالكامل بشرطتين عكسيتين مزدوجتين في بداية المسار وبين أجزاء الـ namespace.
+
+### الإصلاح
+- تصحيح `\\Illuminate\\Support\\Carbon` إلى `\Illuminate\Support\Carbon`.
+- تصحيح `\\Illuminate\\Support\\Facades\\DB` إلى `\Illuminate\Support\Facades\DB`.
+- فُحص الملف كاملاً ولم تعد صيغة المسارات المزدوجة موجودة في هذين الاسمين.
+- Commit: `0ed49912755696f166bd93de580bbd24935a1daa`.
+
+### الحالة المحلية
+- `git pull` نجح ووصل المستخدم إلى commit السابق `46252a7`.
+- فشل الاختباران بسبب ParseError قبل تنفيذ الاختبارات؛ لا توجد نتائج اختبار فعلية حتى الآن.
+- لا توجد نتيجة build مسجلة؛ تسلسل الأوامر توقف عند فشل PHP قبل الوصول إلى build.
+- الإصلاح منشور على GitHub فقط، ولم يؤكد المستخدم سحبه محلياً بعد.
+
+### إعادة التحقق المطلوبة
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+php artisan test --filter=EmployeeManagementTest
+npm run build
+```
