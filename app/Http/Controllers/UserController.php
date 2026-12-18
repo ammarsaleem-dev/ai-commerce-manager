@@ -100,6 +100,8 @@ class UserController extends Controller
             ],
         ]);
 
+        $this->authorizeAssignableRole($request, (int) $validated['role_id']);
+
         $plainToken = Str::random(64);
 
         DB::transaction(function () use ($validated, $actor, $plainToken) {
@@ -404,6 +406,30 @@ class UserController extends Controller
     }
 
     /**
+     * Prevent non-Super Admin users from assigning a role that grants sensitive
+     * permission-management capabilities.
+     */
+    private function authorizeAssignableRole(Request $request, int $roleId): void
+    {
+        $actor = $request->user();
+        $isSuperAdmin = $actor->roles()->where('slug', 'super-admin')->exists()
+            || $actor->primaryRole()->where('slug', 'super-admin')->exists();
+
+        if ($isSuperAdmin) {
+            return;
+        }
+
+        $roleGrantsSensitivePermission = DB::table('permission_role')
+            ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
+            ->where('permission_role.role_id', $roleId)
+            ->whereIn('permissions.name', ['permissions.assign', 'permissions.revoke'])
+            ->where('permission_role.effect', 'allow')
+            ->exists();
+
+        abort_if($roleGrantsSensitivePermission, 403);
+    }
+
+    /**
      * Apply the same target-account restrictions used by employee editing.
      */
     private function authorizeEmployeePermissionsView(Request $request, User $employee): void
@@ -462,6 +488,8 @@ class UserController extends Controller
             ],
             'expires_at' => ['nullable', 'date', 'after:now'],
         ]);
+
+        $this->authorizeAssignableRole($request, (int) $validated['role_id']);
 
         DB::transaction(function () use ($employee, $validated, $request) {
             $employee->loadMissing('primaryRole:id,name,slug');
