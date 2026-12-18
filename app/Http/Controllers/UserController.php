@@ -152,6 +152,98 @@ class UserController extends Controller
         ]);
     }
 
+
+    /**
+     * Display an employee's direct and role-inherited permission rules.
+     */
+    public function permissions(Request $request, User $employee): Response
+    {
+        $this->authorizeEmployeePermissionsView($request, $employee);
+
+        $employee->load(['primaryRole:id,name,slug', 'roles:id,name,slug']);
+        $permissions = \App\Models\Permission::query()
+            ->with(['roles' => fn ($query) => $query->select('roles.id', 'roles.name', 'roles.slug')])
+            ->orderBy('module')
+            ->orderBy('action')
+            ->get();
+
+        $directRules = \Illuminate\Support\Facades\DB::table('user_permissions')
+            ->where('user_id', $employee->id)
+            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->get(['permission_id', 'effect', 'expires_at'])
+            ->keyBy('permission_id');
+
+        $permissionRows = $permissions->map(function ($permission) use ($directRules) {
+            $direct = $directRules->get($permission->id);
+            $roleRules = $permission->roles
+                ->filter(fn ($role) => $role->pivot->effect === 'allow' || $role->pivot->effect === 'deny')
+                ->map(fn ($role) => [
+                    'id' => $role->id,
+                    'name' => $role->name,
+                    'slug' => $role->slug,
+                    'effect' => $role->pivot->effect,
+                ])->values();
+
+            if ($direct?->effect === 'deny') {
+                $effective = 'deny';
+                $source = 'direct';
+            } elseif ($direct?->effect === 'allow') {
+                $effective = 'allow';
+                $source = 'direct';
+            } elseif ($roleRules->contains('effect', 'deny')) {
+                $effective = 'deny';
+                $source = 'role';
+            } elseif ($roleRules->contains('effect', 'allow')) {
+                $effective = 'allow';
+                $source = 'role';
+            } else {
+                $effective = 'not_set';
+                $source = 'none';
+            }
+
+            return [
+                'id' => $permission->id,
+                'name' => $permission->name,
+                'module' => $permission->module,
+                'action' => $permission->action,
+                'description' => $permission->description,
+                'direct_effect' => $direct?->effect,
+                'direct_expires_at' => $direct?->expires_at,
+                'role_rules' => $roleRules,
+                'effective_effect' => $effective,
+                'effective_source' => $source,
+            ];
+        });
+
+        return Inertia::render('users/permissions', [
+            'employee' => [
+                'id' => $employee->id,
+                'name' => $employee->name,
+                'username' => $employee->username,
+                'email' => $employee->email,
+                'primary_role' => $employee->primaryRole?->only(['id', 'name', 'slug']),
+                'roles' => $employee->roles->map(fn ($role) => $role->only(['id', 'name', 'slug']))->values(),
+            ],
+            'permissions' => $permissionRows,
+        ]);
+    }
+
+    /**
+     * Apply the same target-account restrictions used by employee editing.
+     */
+    private function authorizeEmployeePermissionsView(Request $request, User $employee): void
+    {
+        abort_if($request->user()->is($employee), 403);
+        abort_if($employee->roles()->where('slug', 'super-admin')->exists(), 403);
+
+        $isSuperAdmin = $request->user()->roles()->where('slug', 'super-admin')->exists();
+
+        abort_if(
+            ! $isSuperAdmin && $employee->primaryRole()->where('slug', 'admin')->exists(),
+            403,
+        );
+    }
+
     /**
      * Update an employee's basic account details and primary role.
      */
