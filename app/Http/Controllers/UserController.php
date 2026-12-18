@@ -260,6 +260,19 @@ class UserController extends Controller
             ->whereIn('id', $permissionIds)
             ->pluck('name', 'id');
 
+        $isSuperAdmin = $actor->roles()->where('slug', 'super-admin')->exists()
+            || $actor->primaryRole()->where('slug', 'super-admin')->exists();
+
+        $changesSensitivePermission = $rules->contains(
+            fn (array $rule) => in_array(
+                $permissionNames[(int) $rule['id']] ?? null,
+                ['permissions.assign', 'permissions.revoke'],
+                true,
+            ),
+        );
+
+        abort_if($changesSensitivePermission && ! $isSuperAdmin, 403);
+
         $beforeRows = DB::table('user_permissions')
             ->where('user_id', $employee->id)
             ->whereIn('permission_id', $permissionIds)
