@@ -15,13 +15,15 @@ interface PermissionRecord {
     action: string;
     description: string | null;
     effect: 'allow' | 'deny' | null;
+    is_sensitive: boolean;
 }
 interface Props {
     role: RoleInfo;
     permissions: PermissionRecord[];
+    isSuperAdmin: boolean;
 }
 
-export default function RolePermissions({ role, permissions }: Props) {
+export default function RolePermissions({ role, permissions, isSuperAdmin }: Props) {
     const { t } = useTranslation();
     const form = useForm({
         permissions: permissions
@@ -78,6 +80,12 @@ export default function RolePermissions({ role, permissions }: Props) {
                     <p className="mt-1">{t('Direct user permissions take priority; among role rules, any Deny overrides Allow.')}</p>
                 </div>
 
+                {!isSuperAdmin && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                        {t('Only Super Admin can change sensitive permissions such as granting or revoking permissions.')}
+                    </div>
+                )}
+
                 <form onSubmit={submit} className="space-y-5">
                     {Object.entries(groups).map(([module, items]) => (
                         <section key={module} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -93,7 +101,9 @@ export default function RolePermissions({ role, permissions }: Props) {
                                         </div>
                                         <select value={selectedEffect(permission.id)}
                                             onChange={(event) => setEffect(permission.id, event.target.value)}
-                                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 sm:w-44 dark:border-gray-700 dark:bg-gray-950 dark:text-white">
+                                            disabled={permission.is_sensitive && !isSuperAdmin}
+                                            title={permission.is_sensitive && !isSuperAdmin ? t('Only Super Admin can change this permission.') : undefined}
+                                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 sm:w-44 disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-950 dark:text-white">
                                             <option value="">{t('Not Set')}</option>
                                             <option value="allow">{t('Allow')}</option>
                                             <option value="deny">{t('Deny')}</option>
