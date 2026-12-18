@@ -31,6 +31,7 @@ const eventLabels: Record<string, string> = {
     'role.created': 'Role Created',
     'role.updated': 'Role Updated',
     'role.permissions_updated': 'Role Permissions Updated',
+    'role.deleted': 'Role Deleted',
 };
 function prettyEvent(event: string, t: (value: string) => string) {
     return t(eventLabels[event] ?? event.replaceAll('.', ' ').replaceAll('_', ' '));
