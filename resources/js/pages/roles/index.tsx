@@ -36,6 +36,35 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
     const [search, setSearch] = useState(filters.search);
     const roleForm = useForm({ name: '', description: '' });
 
+
+    const [editingRoleId, setEditingRoleId] = useState<number | null>(null);
+    const editRoleForm = useForm({ name: '', description: '' });
+
+    const startEditingRole = (role: RoleRecord) => {
+        setEditingRoleId(role.id);
+        editRoleForm.setData({
+            name: role.name,
+            description: role.description ?? '',
+        });
+        editRoleForm.clearErrors();
+    };
+
+    const cancelEditingRole = () => {
+        setEditingRoleId(null);
+        editRoleForm.reset();
+        editRoleForm.clearErrors();
+    };
+
+    const updateRole = (event: React.FormEvent) => {
+        event.preventDefault();
+        if (editingRoleId === null) return;
+
+        editRoleForm.put('/roles/' + editingRoleId, {
+            preserveScroll: true,
+            onSuccess: () => cancelEditingRole(),
+        });
+    };
+
     const createRole = (event: React.FormEvent) => {
         event.preventDefault();
         roleForm.post('/roles', {
@@ -111,6 +140,43 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                     ))}
                 </div>
 
+                {editingRoleId !== null && (
+                    <section className="rounded-xl border border-blue-200 bg-blue-50/60 p-5 shadow-sm dark:border-blue-900 dark:bg-blue-950/30">
+                        <div className="mb-4">
+                            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('Edit Custom Role')}</h2>
+                            <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">{t('Update the role name or description. Existing permission rules and employee assignments will remain unchanged.')}</p>
+                        </div>
+                        <form onSubmit={updateRole} className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div>
+                                <label htmlFor="edit-role-name" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('Role Name')}</label>
+                                <input id="edit-role-name" value={editRoleForm.data.name}
+                                    onChange={(event) => editRoleForm.setData('name', event.target.value)}
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                    maxLength={100} required />
+                                {editRoleForm.errors.name && <p className="mt-1 text-sm text-red-600">{editRoleForm.errors.name}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="edit-role-description" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">{t('Description')}</label>
+                                <input id="edit-role-description" value={editRoleForm.data.description}
+                                    onChange={(event) => editRoleForm.setData('description', event.target.value)}
+                                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                                    maxLength={1000} />
+                                {editRoleForm.errors.description && <p className="mt-1 text-sm text-red-600">{editRoleForm.errors.description}</p>}
+                            </div>
+                            <div className="flex flex-wrap gap-2 md:col-span-2">
+                                <button type="submit" disabled={editRoleForm.processing}
+                                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+                                    {editRoleForm.processing ? t('Saving...') : t('Save Changes')}
+                                </button>
+                                <button type="button" onClick={cancelEditingRole}
+                                    className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
+                                    {t('Cancel')}
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                )}
+
                 <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                     <form onSubmit={handleSearch} className="flex max-w-xl gap-2">
                         <input
@@ -161,7 +227,17 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                         <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.users_count}</td>
                                         <td className="px-5 py-4 font-semibold text-gray-700 dark:text-gray-300">{role.permissions_count}</td>
                                         <td className="max-w-sm px-5 py-4 text-gray-600 dark:text-gray-400">{role.description ? t(role.description) : '—'}</td>
-                                        {auth?.can_update_roles && <td className="px-5 py-4"><Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link></td>}
+                                        {auth?.can_update_roles && <td className="px-5 py-4">
+                                            <div className="flex flex-col items-start gap-2">
+                                                <Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link>
+                                                {!role.is_system && (
+                                                    <button type="button" onClick={() => startEditingRole(role)}
+                                                        className="font-medium text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white">
+                                                        {t('Edit')}
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </td>}
                                     </tr>
                                 ))}
                                 {roles.data.length === 0 && (
