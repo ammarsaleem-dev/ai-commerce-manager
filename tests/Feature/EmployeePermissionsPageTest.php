@@ -342,6 +342,46 @@ class EmployeePermissionsPageTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_non_super_admin_cannot_grant_or_revoke_sensitive_direct_permissions(): void
+    {
+        $actor = User::factory()->create();
+        $manager = $this->role('manager');
+        $actor->roles()->attach($manager);
+        $actor->directPermissions()->attach($this->permission('users.update'), ['effect' => 'allow']);
+        $actor->directPermissions()->attach($this->permission('permissions.assign'), ['effect' => 'allow']);
+        $actor->directPermissions()->attach($this->permission('permissions.revoke'), ['effect' => 'allow']);
+
+        $employee = $this->employee();
+        $assign = $this->permission('permissions.assign');
+        $revoke = $this->permission('permissions.revoke');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $assign->id, 'effect' => 'allow', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $assign->id,
+        ]);
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $revoke->id, 'effect' => 'deny', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $revoke->id,
+        ]);
+    }
+
     public function test_non_super_admin_cannot_view_admin_employee_permissions(): void
     {
         $actor = User::factory()->create();
