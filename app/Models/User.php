@@ -31,12 +31,12 @@ class User extends Authenticatable
     protected static function booted(): void
     {
         static::created(function (User $user): void {
-            app(\\App\\Services\\PasswordHistoryService::class)->recordCurrentPassword($user);
+            app(\App\Services\PasswordHistoryService::class)->recordCurrentPassword($user);
         });
 
         static::updated(function (User $user): void {
             if ($user->wasChanged('password')) {
-                app(\\App\\Services\\PasswordHistoryService::class)->recordCurrentPassword($user);
+                app(\App\Services\PasswordHistoryService::class)->recordCurrentPassword($user);
             }
         });
     }
