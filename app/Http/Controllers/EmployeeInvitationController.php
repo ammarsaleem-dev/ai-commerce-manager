@@ -38,7 +38,7 @@ class EmployeeInvitationController extends Controller
     public function accept(Request $request, string $token): RedirectResponse
     {
         $validated = $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
         ]);
 
         DB::transaction(function () use ($token, $validated) {
