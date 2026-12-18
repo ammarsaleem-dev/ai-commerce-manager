@@ -322,5 +322,7 @@
     "Save Direct Permissions": "حفظ الصلاحيات المباشرة",
     "Employee permissions updated successfully.": "تم تحديث صلاحيات الموظف بنجاح.",
     "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "يتطلب منح Allow صلاحية permissions.assign، ويتطلب Deny أو إزالة القاعدة المباشرة صلاحية permissions.revoke.",
-    "Employee Permissions Updated": "تحديث صلاحيات الموظف"
+    "Employee Permissions Updated": "تحديث صلاحيات الموظف",
+    "Only Super Admin can change sensitive permissions such as granting or revoking permissions.": "المسؤول الأعلى فقط يمكنه تعديل الصلاحيات الحساسة مثل منح الصلاحيات أو سحبها.",
+    "Only Super Admin can change this permission.": "المسؤول الأعلى فقط يمكنه تعديل هذه الصلاحية."
 }
