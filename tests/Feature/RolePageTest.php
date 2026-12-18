@@ -598,7 +598,8 @@ class RolePageTest extends TestCase
             'slug' => 'primary-role',
             'is_system' => false,
         ]);
-        $user->update(['primary_role_id' => $role->id]);
+        $user->primary_role_id = $role->id;
+        $user->save();
 
         $this->actingAs($user)
             ->delete(route('roles.destroy', $role))
