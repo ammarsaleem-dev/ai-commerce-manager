@@ -334,5 +334,19 @@
     "Password policy reminder": "Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol. Passwords from your last five changes cannot be reused.",
     "Update Password": "Update Password",
     "Password changed successfully.": "Password changed successfully.",
-    "You cannot reuse any of your last five passwords.": "You cannot reuse any of your last five passwords."
+    "You cannot reuse any of your last five passwords.": "You cannot reuse any of your last five passwords.",
+    "Workspace": "Workspace",
+    "Password Details": "Password Details",
+    "For your security, confirm your current password first.": "For your security, confirm your current password first.",
+    "Enter your current password": "Enter your current password",
+    "Create a strong new password": "Create a strong new password",
+    "Enter the new password again": "Enter the new password again",
+    "Hide password": "Hide password",
+    "Show password": "Show password",
+    "Your password is stored securely using encryption.": "Your password is stored securely using encryption.",
+    "Password Security": "Password Security",
+    "Security Tips": "Security Tips",
+    "Use a unique password that you do not use elsewhere.": "Use a unique password that you do not use elsewhere.",
+    "Never share your password with anyone.": "Never share your password with anyone.",
+    "Avoid using personal information in your password.": "Avoid using personal information in your password."
 }
