@@ -248,7 +248,7 @@ class EmployeePermissionsPageTest extends TestCase
 
     public function test_direct_permission_update_is_audited_only_when_a_rule_changes(): void
     {
-        $actor = $this->actor();
+        $actor = $this->actor(canAssign: false, canRevoke: false);
         $employee = $this->employee();
         $permission = $this->permission('products.view');
 
