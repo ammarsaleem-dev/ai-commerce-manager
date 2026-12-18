@@ -135,6 +135,7 @@ export default function EmployeePermissions({ employee, permissions }: Props) {
                     <p className="font-semibold">{t('Permission Evaluation')}</p>
                     <p className="mt-1">{t('Direct Deny takes priority over Direct Allow. If there is no direct rule, any role Deny overrides role Allow.')}</p>
                     <p className="mt-1">{t('Not Set removes the direct rule and lets assigned roles determine the result.')}</p>
+                    <p className="mt-1">{t('Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.')}</p>
                 </div>
 
                 {Object.entries(groups).map(([module, items]) => (
