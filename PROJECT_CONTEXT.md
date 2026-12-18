@@ -3276,3 +3276,68 @@ npm run build
 
 ### الخطوة التالية المقترحة
 بدء مراجعة وحماية الصلاحيات الحساسة، خصوصاً `permissions.assign` و`permissions.revoke`، مع الحفاظ على Super Admin خارج نطاق التعديل من قبل بقية المستخدمين. قبل التنفيذ يجب اعتماد سياسة واضحة لمن يحق له منح أو سحب هذه الامتيازات العليا. سجل تاريخ التغييرات المخصص للموظف يمكن أن يأتي بعد تثبيت هذه السياسة، مع الاستفادة من Activity Log الحالي.
+
+
+## 35. حماية الصلاحيات الحساسة — Super Admin فقط (2026-12-18)
+
+اعتمد المستخدم السياسة رقم 1: **Super Admin فقط** يحق له منح أو سحب الصلاحيات الحساسة.
+
+### السياسة المعتمدة
+- الصلاحيتان الحساستان حالياً: `permissions.assign` و`permissions.revoke`.
+- لا يحق لـ Admin أو Manager أو أي مستخدم آخر تغيير هاتين الصلاحيتين على حساب موظف أو على Role.
+- يشمل المنع منح Allow، وتغيير التأثير، وإضافة Deny أو إزالة القاعدة.
+- لا يستطيع غير Super Admin تعيين موظف إلى Role يمنحه Allow لأي من الصلاحيتين الحساستين.
+- Super Admin وحده يستطيع إجراء هذه التغييرات.
+- بقية صلاحيات النظام العادية تبقى وفق RBAC الحالي؛ لا يتغير ترتيب أولوية الصلاحيات.
+
+### التنفيذ المنشور على GitHub
+- `UserController::updatePermissions`: فحص القواعد التي تغيرت فعلياً فقط؛ إذا كان التغيير يمس `permissions.assign` أو `permissions.revoke` يرفض الطلب لغير Super Admin. عدم تغيير القاعدة الحساسة لا يمنع حفظ تغييرات صلاحيات عادية أخرى.
+- `RoleController::updatePermissions`: مقارنة القواعد الحساسة قبل وبعد المصفوفة، ومنع أي إضافة أو تغيير أو إزالة لها من غير Super Admin، سواء على Role نظامي أو مخصص.
+- صفحة صلاحيات Role تعرض تنبيهاً لغير Super Admin، وتعطّل قوائم اختيار الصلاحيات الحساسة مع إبقاء القيم الحالية دون تغيير.
+- `UserController`: منع غير Super Admin من دعوة موظف أو تغيير دوره إلى Role يمنح Allow لأي من الصلاحيتين الحساستين، لتجنب تجاوز الحماية عبر إسناد Role مميز بدلاً من منح الصلاحية مباشرة.
+- التحقق الأمني في الخادم هو الأساس؛ تعطيل عناصر الواجهة مجرد توضيح وتجربة استخدام.
+- لا توجد Migration أو Seeder جديدة.
+
+### الاختبارات المضافة
+- منع غير Super Admin من منح أو سحب الصلاحيات الحساسة مباشرة للموظف.
+- منع غير Super Admin من منح أو إزالة الصلاحيات الحساسة من Role.
+- منع غير Super Admin من تعيين Role يمنح صلاحية حساسة لموظف.
+- التأكد من أن Super Admin يستطيع منح الصلاحية الحساسة مباشرة وعلى Role.
+- اختبارات RBAC السابقة مستمرة.
+
+### الملفات المعدلة
+- `app/Http/Controllers/UserController.php`
+- `app/Http/Controllers/RoleController.php`
+- `resources/js/pages/roles/permissions.tsx`
+- `tests/Feature/EmployeePermissionsPageTest.php`
+- `tests/Feature/EmployeeManagementTest.php`
+- `tests/Feature/RolePageTest.php`
+- `lang/ar.json`
+- `lang/en.json`
+
+### Commits
+- `ab7053e7dad7603d407004e1b5d050c188d98034` — حماية الصلاحيات المباشرة الحساسة.
+- `10de9250df216440a15226c5f3695d3c8af52f29` — حماية صلاحيات Role الحساسة.
+- `6b24375a6696577e9f68006111ed99514e290b33` — قفل عناصر الواجهة لغير Super Admin.
+- `68385ff8c01bf07c507c9afed9b47749995f898f` — تطبيق الحماية على التغييرات الفعلية فقط.
+- `096ac6c65b4565330891dca389c78a563b16de45` — اختبارات حماية الصلاحيات المباشرة.
+- `9db658b2d5359d41edfec9be67ad52a04a80ce27` — اختبارات حماية صلاحيات Role.
+- `8a34c6d11cdcaae1dfe8ac522576afad7d6f4969` و`08fa2c8b4f424ce91d476ca1ffa4f99ecb965940` — ترجمات.
+- `b9e3f9dc802075c317ded022e091747259c6232b` — منع إسناد Role مميز لغير Super Admin.
+- `f93d0f5d8e6c7a825f553e72a2da00d8cc896fa3` — اختبار إسناد Role مميز.
+- `008e86af977efbb8f3cfef320dbaa7d137d11e0d` و`5c730033a423fe031b85eb0c8ea5aae6a4c8a9e7` — اختبارات تأكيد قدرة Super Admin.
+
+### التحقق
+- تم التحقق من أن ملفي الترجمة JSON صالحان.
+- لم يتم تشغيل اختبارات Laravel أو `npm run build` محلياً لهذه التغييرات بعد.
+- يلزم تنفيذ أوامر التحقق أدناه قبل اعتماد المرحلة محلياً.
+- لا توجد Migration أو Seeder مطلوبة.
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+php artisan test --filter=EmployeeManagementTest
+php artisan test --filter=RolePageTest
+npm run build
+```
