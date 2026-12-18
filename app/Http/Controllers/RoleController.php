@@ -94,6 +94,33 @@ class RoleController extends Controller
 
 
     /**
+     * Delete an unused custom role.
+     */
+    public function destroy(Role $role, ActivityLogService $activityLog): RedirectResponse
+    {
+        abort_if($role->is_system, 403);
+
+        if ($role->users()->exists() || $role->primaryUsers()->exists()) {
+            return to_route('roles.index')
+                ->with('error', 'A role assigned to employees cannot be deleted.');
+        }
+
+        DB::transaction(function () use ($role, $activityLog): void {
+            $activityLog->record(
+                'role.deleted',
+                $role,
+                ['name' => $role->name, 'slug' => $role->slug],
+                'Custom role deleted',
+            );
+
+            $role->permissions()->detach();
+            $role->delete();
+        });
+
+        return to_route('roles.index')->with('success', 'Role deleted successfully.');
+    }
+
+    /**
      * Show the permission matrix for a role.
      */
     public function editPermissions(Request $request, Role $role): Response
