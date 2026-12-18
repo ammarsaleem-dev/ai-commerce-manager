@@ -236,7 +236,7 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                         <td className="max-w-sm px-5 py-4 text-gray-600 dark:text-gray-400">{role.description ? t(role.description) : '—'}</td>
                                         {(auth?.can_update_roles || auth?.can_delete_roles) && <td className="px-5 py-4">
                                             <div className="flex flex-col items-start gap-2">
-                                                <Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link>
+                                                {auth?.can_update_roles && <Link href={`/roles/${role.id}/permissions`} className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400">{t('Manage Permissions')}</Link>}
                                                 {!role.is_system && (
                                                     <>
                                                     {auth?.can_update_roles && (
@@ -245,15 +245,17 @@ export default function RolesIndex({ roles, filters, summary, auth }: RolesPageP
                                                             {t('Edit')}
                                                         </button>
                                                     )}
-                                                    {auth?.can_delete_roles && role.users_count === 0 && role.primary_users_count === 0 ? (
-                                                        <button type="button" onClick={() => deleteRole(role)}
-                                                            className="font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
-                                                            {t('Delete')}
-                                                        </button>
-                                                    ) : (
-                                                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                                                            {t('Cannot delete a role assigned to employees.')}
-                                                        </span>
+                                                    {auth?.can_delete_roles && (
+                                                        role.users_count === 0 && role.primary_users_count === 0 ? (
+                                                            <button type="button" onClick={() => deleteRole(role)}
+                                                                className="font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                                                {t('Delete')}
+                                                            </button>
+                                                        ) : (
+                                                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                                                                {t('Cannot delete a role assigned to employees.')}
+                                                            </span>
+                                                        )
                                                     )}
                                                     </>
                                                 )}
