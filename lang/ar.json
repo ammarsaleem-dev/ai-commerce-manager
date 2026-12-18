@@ -324,5 +324,15 @@
     "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "يتطلب منح Allow صلاحية permissions.assign، ويتطلب Deny أو إزالة القاعدة المباشرة صلاحية permissions.revoke.",
     "Employee Permissions Updated": "تحديث صلاحيات الموظف",
     "Only Super Admin can change sensitive permissions such as granting or revoking permissions.": "المسؤول الأعلى فقط يمكنه تعديل الصلاحيات الحساسة مثل منح الصلاحيات أو سحبها.",
-    "Only Super Admin can change this permission.": "المسؤول الأعلى فقط يمكنه تعديل هذه الصلاحية."
+    "Only Super Admin can change this permission.": "المسؤول الأعلى فقط يمكنه تعديل هذه الصلاحية.",
+    "Change Password": "تغيير كلمة المرور",
+    "Update your account password securely.": "حدّث كلمة مرور حسابك بأمان.",
+    "Back to Dashboard": "العودة إلى لوحة التحكم",
+    "Current Password": "كلمة المرور الحالية",
+    "New Password": "كلمة المرور الجديدة",
+    "Confirm New Password": "تأكيد كلمة المرور الجديدة",
+    "Password policy reminder": "استخدم 12 خانة على الأقل، مع أحرف كبيرة وصغيرة ورقم ورمز. لا يمكن إعادة استخدام كلمات المرور الخمس الأخيرة.",
+    "Update Password": "تحديث كلمة المرور",
+    "Password changed successfully.": "تم تغيير كلمة المرور بنجاح.",
+    "You cannot reuse any of your last five passwords.": "لا يمكنك إعادة استخدام أي من كلمات المرور الخمس الأخيرة."
 }
