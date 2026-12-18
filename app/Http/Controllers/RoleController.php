@@ -57,6 +57,9 @@ class RoleController extends Controller
     public function editPermissions(Request $request, Role $role): Response
     {
         $this->ensureRoleCanBeManaged($request, $role);
+        $isSuperAdmin = $request->user()?->roles()->where('slug', 'super-admin')->exists()
+            || $request->user()?->primaryRole()->where('slug', 'super-admin')->exists();
+
         $permissions = Permission::query()
             ->orderBy('module')
             ->orderBy('action')
@@ -69,9 +72,11 @@ class RoleController extends Controller
                 'description' => $permission->description,
                 'effect' => $role->permissions
                     ->firstWhere('id', $permission->id)?->pivot?->effect,
+                'is_sensitive' => in_array($permission->name, ['permissions.assign', 'permissions.revoke'], true),
             ]);
 
         return Inertia::render('roles/permissions', [
+            'isSuperAdmin' => (bool) $isSuperAdmin,
             'role' => [
                 'id' => $role->id,
                 'name' => $role->name,
@@ -104,6 +109,30 @@ class RoleController extends Controller
                 $permission->id => $permission->pivot->effect,
             ])
             ->all();
+
+        $sensitivePermissionIds = Permission::query()
+            ->whereIn('name', ['permissions.assign', 'permissions.revoke'])
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $requestedSensitive = collect($validated['permissions'])
+            ->filter(fn (array $rule) => in_array((int) $rule['id'], $sensitivePermissionIds, true))
+            ->mapWithKeys(fn (array $rule) => [(int) $rule['id'] => $rule['effect']])
+            ->all();
+
+        $sensitiveRulesChanged = false;
+        foreach ($sensitivePermissionIds as $permissionId) {
+            if (($before[$permissionId] ?? null) !== ($requestedSensitive[$permissionId] ?? null)) {
+                $sensitiveRulesChanged = true;
+                break;
+            }
+        }
+
+        $isSuperAdmin = $request->user()?->roles()->where('slug', 'super-admin')->exists()
+            || $request->user()?->primaryRole()->where('slug', 'super-admin')->exists();
+
+        abort_if($sensitiveRulesChanged && ! $isSuperAdmin, 403);
 
         $sync = collect($validated['permissions'])
             ->mapWithKeys(fn (array $rule) => [
