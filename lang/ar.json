@@ -312,5 +312,13 @@
     "Direct Permission": "الصلاحية المباشرة",
     "Role Permissions": "صلاحيات الأدوار",
     "Expires": "تنتهي في",
-    "No role rule": "لا توجد قاعدة من الأدوار"
+    "No role rule": "لا توجد قاعدة من الأدوار",
+    "Manage direct and role-based permissions for this employee.": "إدارة الصلاحيات المباشرة والصلاحيات الموروثة من الأدوار لهذا الموظف.",
+    "Not Set removes the direct rule and lets assigned roles determine the result.": "اختيار غير محدد يزيل القاعدة المباشرة ويترك الأدوار المسندة تحدد النتيجة.",
+    "Current Effective Result": "النتيجة الفعلية الحالية",
+    "Direct Rule": "القاعدة المباشرة",
+    "Optional Expiration": "تاريخ انتهاء اختياري",
+    "Role Rules": "قواعد الأدوار",
+    "Save Direct Permissions": "حفظ الصلاحيات المباشرة",
+    "Employee permissions updated successfully.": "تم تحديث صلاحيات الموظف بنجاح."
 }
