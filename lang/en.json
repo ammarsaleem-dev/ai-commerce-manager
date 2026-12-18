@@ -322,5 +322,7 @@
     "Save Direct Permissions": "Save Direct Permissions",
     "Employee permissions updated successfully.": "Employee permissions updated successfully.",
     "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.": "Allow requires permissions.assign. Deny and removing a direct rule require permissions.revoke.",
-    "Employee Permissions Updated": "Employee Permissions Updated"
+    "Employee Permissions Updated": "Employee Permissions Updated",
+    "Only Super Admin can change sensitive permissions such as granting or revoking permissions.": "Only Super Admin can change sensitive permissions such as granting or revoking permissions.",
+    "Only Super Admin can change this permission.": "Only Super Admin can change this permission."
 }
