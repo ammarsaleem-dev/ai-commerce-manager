@@ -48,6 +48,8 @@ class EmployeeInvitationController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
+            $this->ensureInvitationDoesNotEscalatePrivileges($invitation);
+
             $alreadyRegistered = User::query()
                 ->where('username', $invitation->username)
                 ->orWhere('email', $invitation->email)
@@ -89,6 +91,31 @@ class EmployeeInvitationController extends Controller
     }
 
     /**
+     * A stale invitation must not grant sensitive permission-management powers
+     * if its role became privileged after the invitation was issued.
+     */
+    private function ensureInvitationDoesNotEscalatePrivileges(EmployeeInvitation $invitation): void
+    {
+        $roleGrantsSensitivePermission = DB::table('permission_role')
+            ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
+            ->where('permission_role.role_id', $invitation->role_id)
+            ->whereIn('permissions.name', ['permissions.assign', 'permissions.revoke'])
+            ->where('permission_role.effect', 'allow')
+            ->exists();
+
+        if (! $roleGrantsSensitivePermission) {
+            return;
+        }
+
+        $inviterIsSuperAdmin = User::query()
+            ->whereKey($invitation->invited_by)
+            ->whereHas('roles', fn ($query) => $query->where('slug', 'super-admin'))
+            ->exists();
+
+        abort_unless($inviterIsSuperAdmin, 404);
+    }
+
+    /**
      * Find a pending, unexpired invitation that does not conflict with an account.
      */
     private function findUsableInvitation(string $token): EmployeeInvitation
@@ -99,6 +126,8 @@ class EmployeeInvitationController extends Controller
             ->whereNull('accepted_at')
             ->where('expires_at', '>', now())
             ->firstOrFail();
+
+        $this->ensureInvitationDoesNotEscalatePrivileges($invitation);
 
         $alreadyRegistered = User::query()
             ->where('username', $invitation->username)
