@@ -85,6 +85,10 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->middleware('permission:users.create')
         ->name('users.invitations.store');
 
+    Route::get('/users/{employee}/permissions', [UserController::class, 'permissions'])
+        ->middleware('permission:users.update')
+        ->name('users.permissions.show');
+
     Route::get('/users/{employee}/edit', [UserController::class, 'edit'])
         ->middleware('permission:users.update')
         ->name('users.edit');
