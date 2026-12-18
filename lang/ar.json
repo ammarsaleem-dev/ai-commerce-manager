@@ -300,5 +300,17 @@
     "deactivate": "تعطيل",
     "assign": "إسناد",
     "revoke": "إلغاء",
-    "update_status": "تحديث الحالة"
+    "update_status": "تحديث الحالة",
+    "Employee Permissions": "صلاحيات الموظف",
+    "View Permissions": "عرض الصلاحيات",
+    "View direct and role-based permissions for this employee.": "عرض الصلاحيات المباشرة والصلاحيات الموروثة من الأدوار لهذا الموظف.",
+    "Assigned Roles": "الأدوار المسندة",
+    "Permission Evaluation": "آلية احتساب الصلاحية",
+    "Direct Deny takes priority over Direct Allow. If there is no direct rule, any role Deny overrides role Allow.": "المنع المباشر له الأولوية على السماح المباشر. وعند عدم وجود قاعدة مباشرة، يتغلب أي منع من الأدوار على السماح.",
+    "This page is read-only. No permission changes can be made here.": "هذه الصفحة للعرض فقط، ولا يمكن تغيير الصلاحيات من خلالها.",
+    "Effective": "النتيجة الفعلية",
+    "Direct Permission": "الصلاحية المباشرة",
+    "Role Permissions": "صلاحيات الأدوار",
+    "Expires": "تنتهي في",
+    "No role rule": "لا توجد قاعدة من الأدوار"
 }
