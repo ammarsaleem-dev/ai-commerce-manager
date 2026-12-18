@@ -52,6 +52,48 @@ class RoleController extends Controller
 
 
     /**
+     * Update the name and description of a custom role.
+     */
+    public function update(
+        Request $request,
+        Role $role,
+        ActivityLogService $activityLog,
+    ): RedirectResponse {
+        abort_if($role->is_system, 403);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100', 'unique:roles,name,' . $role->id],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $old = [
+            'name' => $role->name,
+            'description' => $role->description,
+        ];
+
+        $new = [
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+        ];
+
+        if ($old !== $new) {
+            DB::transaction(function () use ($role, $new, $old, $activityLog): void {
+                $role->update($new);
+
+                $activityLog->record(
+                    'role.updated',
+                    $role,
+                    ['old' => $old, 'new' => $new],
+                    'Custom role updated',
+                );
+            });
+        }
+
+        return to_route('roles.index')->with('success', 'Role updated successfully.');
+    }
+
+
+    /**
      * Show the permission matrix for a role.
      */
     public function editPermissions(Request $request, Role $role): Response
