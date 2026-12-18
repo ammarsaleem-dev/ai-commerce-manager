@@ -206,6 +206,27 @@ class EmployeePermissionsPageTest extends TestCase
         $this->assertNull($log->properties['new']['orders.view']);
     }
 
+    public function test_super_admin_can_grant_sensitive_direct_permissions(): void
+    {
+        $actor = $this->actor();
+        $employee = $this->employee();
+        $permission = $this->permission('permissions.assign');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => null],
+                ],
+            ])
+            ->assertRedirect(route('users.permissions.show', $employee));
+
+        $this->assertDatabaseHas('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+            'effect' => 'allow',
+        ]);
+    }
+
     public function test_allow_rule_requires_permissions_assign(): void
     {
         $actor = $this->actor(canAssign: false);
