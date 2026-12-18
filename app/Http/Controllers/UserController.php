@@ -274,7 +274,7 @@ class UserController extends Controller
             }
 
             $newExpiry = ! empty($rule['expires_at'])
-                ? Carbon::parse($rule['expires_at'])->format('Y-m-d H:i:s')
+                ? Carbon::parse($rule['expires_at'])->utc()->format('Y-m-d H:i:s')
                 : null;
 
             return $old === null
