@@ -214,7 +214,7 @@ class UserController extends Controller
                 'description' => $permission->description,
                 'direct_effect' => $direct?->effect,
                 'direct_expires_at' => $direct?->expires_at
-                    ? Carbon::parse($direct->expires_at)->format('Y-m-d\\TH:i')
+                    ? Carbon::parse($direct->expires_at, 'UTC')->toISOString()
                     : null,
                 'role_rules' => $roleRules,
                 'effective_effect' => $effective,
