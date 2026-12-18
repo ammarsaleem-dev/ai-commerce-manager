@@ -312,5 +312,13 @@
     "Direct Permission": "Direct Permission",
     "Role Permissions": "Role Permissions",
     "Expires": "Expires",
-    "No role rule": "No role rule"
+    "No role rule": "No role rule",
+    "Manage direct and role-based permissions for this employee.": "Manage direct and inherited role permissions for this employee.",
+    "Not Set removes the direct rule and lets assigned roles determine the result.": "Not Set removes the direct rule and lets assigned roles determine the result.",
+    "Current Effective Result": "Current Effective Result",
+    "Direct Rule": "Direct Rule",
+    "Optional Expiration": "Optional Expiration",
+    "Role Rules": "Role Rules",
+    "Save Direct Permissions": "Save Direct Permissions",
+    "Employee permissions updated successfully.": "Employee permissions updated successfully."
 }
