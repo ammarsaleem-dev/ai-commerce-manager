@@ -20,7 +20,7 @@ interface PermissionRecord {
 interface PermissionInput {
     id: number;
     effect: EditableEffect;
-    expires_at: string;
+    expires_at: string | null;
 }
 interface Props {
     employee: {
@@ -34,13 +34,23 @@ interface Props {
     permissions: PermissionRecord[];
 }
 
+function toLocalDateTime(timestamp: string): string {
+    const date = new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+
+    return localDate.toISOString().slice(0, 16);
+}
+
 export default function EmployeePermissions({ employee, permissions }: Props) {
     const { t } = useTranslation();
-    const { data, setData, put, processing, errors } = useForm<{ permissions: PermissionInput[] }>({
+    const { data, setData, put, transform, processing, errors } = useForm<{ permissions: PermissionInput[] }>({
         permissions: permissions.map((permission) => ({
             id: permission.id,
             effect: permission.direct_effect ?? 'not_set',
-            expires_at: permission.direct_expires_at ?? '',
+            expires_at: permission.direct_expires_at ? toLocalDateTime(permission.direct_expires_at) : '',
         })),
     });
 
@@ -69,6 +79,13 @@ export default function EmployeePermissions({ employee, permissions }: Props) {
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
+        transform((formData) => ({
+            ...formData,
+            permissions: formData.permissions.map((rule) => ({
+                ...rule,
+                expires_at: rule.expires_at ? new Date(rule.expires_at).toISOString() : null,
+            })),
+        }));
         put(`/users/${employee.id}/permissions`, { preserveScroll: true });
     };
 
