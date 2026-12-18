@@ -300,5 +300,17 @@
     "deactivate": "Deactivate",
     "assign": "Assign",
     "revoke": "Revoke",
-    "update_status": "Update Status"
+    "update_status": "Update Status",
+    "Employee Permissions": "Employee Permissions",
+    "View Permissions": "View Permissions",
+    "View direct and role-based permissions for this employee.": "View this employee's direct and inherited role permissions.",
+    "Assigned Roles": "Assigned Roles",
+    "Permission Evaluation": "Permission Evaluation",
+    "Direct Deny takes priority over Direct Allow. If there is no direct rule, any role Deny overrides role Allow.": "Direct Deny takes priority over Direct Allow. If there is no direct rule, any role Deny overrides role Allow.",
+    "This page is read-only. No permission changes can be made here.": "This page is read-only. Permissions cannot be changed here.",
+    "Effective": "Effective",
+    "Direct Permission": "Direct Permission",
+    "Role Permissions": "Role Permissions",
+    "Expires": "Expires",
+    "No role rule": "No role rule"
 }
