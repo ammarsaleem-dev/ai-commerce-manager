@@ -244,6 +244,22 @@ class EmployeePermissionsPageTest extends TestCase
             'user_id' => $employee->id,
             'permission_id' => $permission->id,
         ]);
+
+        $employee->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'not_set', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+            'effect' => 'allow',
+        ]);
     }
 
     public function test_direct_permission_update_is_audited_only_when_a_rule_changes(): void
@@ -279,6 +295,25 @@ class EmployeePermissionsPageTest extends TestCase
                 ],
             ])
             ->assertSessionHasErrors('permissions.0.expires_at');
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+        ]);
+    }
+
+    public function test_direct_permission_update_requires_users_update_permission(): void
+    {
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $this->actingAs(User::factory()->create())
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
 
         $this->assertDatabaseMissing('user_permissions', [
             'user_id' => $employee->id,
