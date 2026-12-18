@@ -32,7 +32,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             can_view_activity_logs?: boolean;
             can_view_roles?: boolean;
         };
-        flash?: { success?: string };
+        flash?: { success?: string; error?: string };
     };
     const user = props.auth?.user;
     const flash = props.flash;
@@ -156,6 +156,11 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                         {flash?.success && (
                             <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300" role="status">
                                 {t(flash.success)}
+                            </div>
+                        )}
+                        {flash?.error && (
+                            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300" role="alert">
+                                {t(flash.error)}
                             </div>
                         )}
                         {children}
