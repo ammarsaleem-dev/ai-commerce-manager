@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\DeliveryCompany;
 use App\Models\DeliveryRate;
 use App\Models\Order;
+use App\Models\OrderStatusHistory;
 use App\Models\Shipment;
 use App\Models\ShipmentStatusHistory;
 use Illuminate\Http\RedirectResponse;
@@ -146,6 +147,11 @@ class ShipmentController extends Controller
         ]);
 
         DB::transaction(function () use ($shipment, $validated) {
+            // Lock the order first to keep lock ordering consistent with shipment creation.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($shipment->order_id);
+
             $lockedShipment = Shipment::query()
                 ->lockForUpdate()
                 ->findOrFail($shipment->id);
@@ -171,6 +177,37 @@ class ShipmentController extends Controller
                 'notes' => $validated['notes'] ?? null,
                 'changed_by' => auth()->id(),
             ]);
+
+            $orderStatus = match ($validated['status']) {
+                'picked_up' => 'shipped',
+                'delivered' => 'completed',
+                'returned' => 'returned',
+                default => null,
+            };
+
+            if ($orderStatus !== null) {
+                $expectedOrderStatus = match ($orderStatus) {
+                    'shipped' => 'ready_to_ship',
+                    'completed', 'returned' => 'shipped',
+                };
+
+                if ($lockedOrder->status !== $expectedOrderStatus) {
+                    throw ValidationException::withMessages([
+                        'status' => 'لا تتوافق حالة الطلب الحالية مع تحديث حالة الشحنة.',
+                    ]);
+                }
+
+                $previousOrderStatus = $lockedOrder->status;
+                $lockedOrder->update(['status' => $orderStatus]);
+
+                OrderStatusHistory::create([
+                    'order_id' => $lockedOrder->id,
+                    'old_status' => $previousOrderStatus,
+                    'new_status' => $orderStatus,
+                    'notes' => $validated['notes'] ?? 'تم تحديث حالة الطلب تلقائياً وفقاً لحالة الشحنة.',
+                    'changed_by' => auth()->id(),
+                ]);
+            }
         });
 
         return redirect()
