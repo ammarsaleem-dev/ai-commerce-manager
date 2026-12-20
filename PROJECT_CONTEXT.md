@@ -3849,3 +3849,10 @@ git pull
 php artisan test --filter=EmployeePermissionsPageTest
 ```
 
+### تصحيح صياغة اختبار EmployeePermissionsPageTest (2026-12-20)
+
+بعد سحب الاختبارات محلياً ظهر `ParseError` بسبب تهريب زائد للشرطة العكسية في مسارات `Illuminate\\Support` داخل ثلاثة أسطر من الاختبارين الجديدين. تم تصحيح مسارات `Carbon` و`DB` في GitHub دون تغيير منطق التطبيق.
+
+Commit التصحيح: `1e8319e3157bcadb96f1dcc8c8b82eaceb89001e`.
+
+يجب إعادة سحب التحديث وتشغيل اختبار `EmployeePermissionsPageTest`؛ لا يزال التحقق المحلي النهائي بانتظار نتيجة المستخدم.
