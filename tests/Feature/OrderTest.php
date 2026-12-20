@@ -138,3 +138,28 @@ test('it rejects an order status transition that is not allowed', function () {
 
     expect(OrderStatusHistory::where('order_id', $order->id)->count())->toBe(0);
 });
+
+
+test('it prevents manually setting shipment-managed order statuses', function () {
+    $order = Order::create([
+        'order_number' => 'ORD-TEST-MANAGED-STATUS',
+        'channel' => 'manual',
+        'status' => 'ready_to_ship',
+        'customer_name' => 'Test Customer',
+        'customer_phone' => '07700000000',
+        'currency' => 'IQD',
+        'subtotal' => 10000,
+        'discount_total' => 0,
+        'delivery_fee' => 0,
+        'grand_total' => 10000,
+    ]);
+
+    $response = $this->from(route('orders.show', $order))
+        ->patch(route('orders.status.update', $order), ['status' => 'shipped']);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('status');
+
+    expect($order->fresh()->status)->toBe('ready_to_ship')
+        ->and(OrderStatusHistory::where('order_id', $order->id)->count())->toBe(0);
+});
