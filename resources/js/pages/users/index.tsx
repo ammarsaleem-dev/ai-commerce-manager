@@ -53,6 +53,9 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
     const canDeactivateUsers = Boolean(
         (page.props as { auth?: { can_deactivate_users?: boolean } }).auth?.can_deactivate_users,
     );
+    const auth = (page.props as { auth?: { can_create_users?: boolean; can_update_users?: boolean } }).auth;
+    const canCreateUsers = Boolean(auth?.can_create_users);
+    const canUpdateUsers = Boolean(auth?.can_update_users);
     const invitationUrl = flash?.invitation_url ?? '';
     const [search, setSearch] = useState(filters.search ?? '');
     const [copied, setCopied] = useState(false);
@@ -140,8 +143,11 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                 </p>
             </div>
 
+            {canCreateUsers && (
             <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <div className="mb-5">
+                )}
+
+            <div className="mb-5">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                         {t('Invite Employee')}
                     </h2>
@@ -312,6 +318,7 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                 user.primary_role?.slug !== 'super-admin' &&
                                                 (isSuperAdmin || user.primary_role?.slug !== 'admin') && (
                                                     <div className="flex flex-wrap items-center gap-2">
+{canUpdateUsers && (
                                                         <Link
                                                             href={`/users/${user.id}/permissions`}
                                                             className="inline-flex items-center rounded-lg border border-violet-200 px-3 py-1.5 text-sm font-medium text-violet-700 transition hover:bg-violet-50 dark:border-violet-900 dark:text-violet-300 dark:hover:bg-violet-950/40"
@@ -324,6 +331,7 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                         >
                                                             {t('Edit')}
                                                         </Link>
+                                                        )}
                                                         {canDeactivateUsers && (
                                                             <button
                                                                 type="button"
