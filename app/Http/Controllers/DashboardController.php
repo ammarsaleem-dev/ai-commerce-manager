@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Customer;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Supplier;
 use Inertia\Inertia;
@@ -18,7 +19,7 @@ class DashboardController extends Controller
                 'products' => Product::count(),
                 'categories' => Category::count(),
                 'suppliers' => Supplier::count(),
-                'orders' => 0,
+                'orders' => Order::count(),
                 'customers' => Customer::count(),
             ],
         ]);
