@@ -476,4 +476,58 @@ class EmployeePermissionsPageTest extends TestCase
             ->get(route('users.permissions.show', $admin))
             ->assertForbidden();
     }
+
+    public function test_mixed_permission_changes_require_both_capabilities_before_any_write(): void
+    {
+        $actor = $this->actor(canAssign: true, canRevoke: false);
+        $employee = $this->employee();
+        $allowPermission = $this->permission('products.view');
+        $denyPermission = $this->permission('products.delete');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $allowPermission->id, 'effect' => 'allow', 'expires_at' => null],
+                    ['id' => $denyPermission->id, 'effect' => 'deny', 'expires_at' => null],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $allowPermission->id,
+        ]);
+        $this->assertDatabaseMissing('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $denyPermission->id,
+        ]);
+        $this->assertDatabaseMissing('activity_logs', [
+            'event' => 'employee.permissions_updated',
+            'subject_id' => $employee->id,
+        ]);
+    }
+
+    public function test_changing_existing_allow_to_deny_requires_revoke_not_assign(): void
+    {
+        $actor = $this->actor(canAssign: false, canRevoke: true);
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $employee->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'deny', 'expires_at' => null],
+                ],
+            ])
+            ->assertRedirect(route('users.permissions.show', $employee));
+
+        $this->assertDatabaseHas('user_permissions', [
+            'user_id' => $employee->id,
+            'permission_id' => $permission->id,
+            'effect' => 'deny',
+        ]);
+    }
+
 }
