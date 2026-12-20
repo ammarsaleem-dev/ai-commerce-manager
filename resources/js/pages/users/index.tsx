@@ -50,6 +50,9 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
     const { t } = useTranslation();
     const page = usePage();
     const flash = (page.props as unknown as UsersPageProps).flash;
+    const canDeactivateUsers = Boolean(
+        (page.props as { auth?: { can_deactivate_users?: boolean } }).auth?.can_deactivate_users,
+    );
     const invitationUrl = flash?.invitation_url ?? '';
     const [search, setSearch] = useState(filters.search ?? '');
     const [copied, setCopied] = useState(false);
@@ -321,17 +324,19 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                         >
                                                             {t('Edit')}
                                                         </Link>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => handleAccountStatusChange(user)}
-                                                            className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
-                                                                user.is_active
-                                                                    ? 'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40'
-                                                                    : 'border-green-200 text-green-700 hover:bg-green-50 dark:border-green-900 dark:text-green-300 dark:hover:bg-green-950/40'
-                                                            }`}
-                                                        >
-                                                            {user.is_active ? t('Deactivate') : t('Reactivate')}
-                                                        </button>
+                                                        {canDeactivateUsers && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleAccountStatusChange(user)}
+                                                                className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
+                                                                    user.is_active
+                                                                        ? 'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40'
+                                                                        : 'border-green-200 text-green-700 hover:bg-green-50 dark:border-green-900 dark:text-green-300 dark:hover:bg-green-950/40'
+                                                                }`}
+                                                            >
+                                                                {user.is_active ? t('Deactivate') : t('Reactivate')}
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 )}
                                         </td>
