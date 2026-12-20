@@ -4105,6 +4105,7 @@ npm run build
 - بذلك أصبحت حماية مسارات وحدات العمل وإظهار عناصر الواجهة وفق الصلاحيات متحققاً منها محلياً.
 - لا توجد تغييرات قاعدة بيانات أو Migration ضمن هذه المرحلة.
 
+
 ## 50. ربط عداد الطلبات الفعلي في Dashboard (2026-12-20)
 
 بعد مراجعة `DashboardController` تبين أن عدد الطلبات ما زال قيمة ثابتة `0` رغم وجود نموذج الطلبات.
@@ -4123,18 +4124,41 @@ npm run build
 ### Commits
 
 - `ac5a93a63c26921e9f142a1ec8ead9a532605d2c` — ربط عدد الطلبات الفعلي في Dashboard.
-- `57c84514e0cea0156d54bc2de9d5d3fbe2851dcf` — اختبار عداد الطلبات في Dashboard.
+- `57c84514e0cea0156d54bc2de9d5d3fbe2851dcf` — اختبار عداد الطلبات.
 
-### الحالة المحلية
+### التحقق المحلي
 
-التغييرات منشورة على `feature/rbac-foundation`، ولم يتم سحبها أو اختبارها محلياً بعد. لا توجد Migration أو تغييرات في قاعدة البيانات، ولا حاجة إلى `npm run build` لأن التعديل Backend واختبار PHP فقط.
+أكد المستخدم نجاح اختبار `php artisan test --filter=ModuleRoutePermissionsTest` بعد سحب التعديل. لا توجد حاجة إلى `npm run build` لهذا التغيير الخلفي.
 
-التحقق المطلوب:
+## 51. منع إنشاء شحنة قبل جاهزية الطلب (2026-12-20)
+
+أثناء تدقيق دورة الطلبات والشحنات ظهر أن نقطة إنشاء الشحنة كانت تقبل أي حالة للطلب، بما فيها `new` أو `cancelled`. هذا يخالف تسلسل العمل المعتمد في حالات الطلب، حيث يجب أن يصل الطلب إلى `ready_to_ship` قبل إنشاء الشحنة.
+
+### ما تم تنفيذه
+
+- بعد قفل سجل الطلب داخل المعاملة، يتحقق `ShipmentController::store()` من أن حالة الطلب هي `ready_to_ship`.
+- إذا كانت الحالة مختلفة، يُرفض الطلب برسالة تحقق على الحقل `order` ولا يتم إنشاء شحنة أو سجل تاريخ.
+- أضيف اختبار Feature يثبت رفض إنشاء شحنة لطلب بحالة `new`، مع التأكد من عدم إنشاء أي سجل شحنة أو تاريخ.
+- لا توجد تغييرات React أو قاعدة بيانات أو Migration.
+
+### الملفات المعدلة
+
+- `app/Http/Controllers/ShipmentController.php`
+- `tests/Feature/ShipmentTest.php`
+
+### Commits
+
+- 48fc7129b0f3f0e56756a649fda1bfe16267c536 — فرض جاهزية الطلب قبل إنشاء الشحنة.
+- ed09f82ceea2886f3e5b0f39350aec3d08fa802b — اختبار رفض الشحنة المبكرة.
+
+### التحقق المحلي
+
+بانتظار سحب التغييرات وتشغيل:
 
 ```bash
 cd ~/Projects2/ai-commerce-manager
 git pull
-php artisan test --filter=ModuleRoutePermissionsTest
+php artisan test --filter=ShipmentTest
 ```
 
-لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+لا حاجة إلى `npm run build`، ولا توجد Migration. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
