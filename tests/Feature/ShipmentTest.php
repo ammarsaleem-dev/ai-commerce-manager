@@ -229,3 +229,25 @@ test('it does not allow changing a terminal shipment status', function () {
     expect($shipment->fresh()->status)->toBe('delivered')
         ->and($shipment->statusHistories()->count())->toBe(1);
 });
+
+test('it rejects shipment creation when the order is not ready to ship', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Premature Shipment Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+    $order->update(['status' => 'new']);
+
+    $response = $this->from(route('orders.show', $order))
+        ->post(route('shipments.store', $order), [
+            'delivery_company_id' => $company->id,
+            'shipping_fee' => 3000,
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('order');
+
+    expect(Shipment::query()->count())->toBe(0)
+        ->and(ShipmentStatusHistory::query()->count())->toBe(0);
+});
