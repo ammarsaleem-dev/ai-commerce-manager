@@ -3900,3 +3900,60 @@ php artisan test --filter=EmployeePermissionsPageTest
 ```
 
 لا تستخدم migrate:fresh أو migrate:refresh. لا تعتبر الاختبارات ناجحة حتى يؤكد المستخدم نتيجتها.
+
+## 46. تطبيق صلاحيات RBAC على مسارات وحدات العمل (2026-12-20)
+
+وافق المستخدم على حماية جميع مسارات وحدات العمل باستخدام صلاحيات دقيقة، مع اختبارات Feature.
+
+### ما تم تنفيذه على GitHub
+
+- إضافة `dashboard.view` إلى مسار لوحة التحكم.
+- حماية جميع مسارات المنتجات باستخدام `products.view/create/update` بحسب نوع العملية.
+- حماية جميع مسارات الموردين باستخدام `suppliers.view/create/update`.
+- حماية جميع مسارات التصنيفات باستخدام `categories.view/create/update/delete`.
+- استبدال `Route::resource` للعملاء بمسارات صريحة حتى يحصل العرض والإنشاء والتعديل والحذف على الصلاحيات الصحيحة: `customers.view/create/update/delete`. تم الإبقاء على دعم PUT وPATCH للتحديث.
+- حماية الطلبات باستخدام `orders.view` للعرض، و`orders.create` للإنشاء، و`orders.update_status` لتغيير الحالة.
+- حماية إنشاء الشحنات باستخدام `shipments.create` وتغيير الحالة باستخدام `shipments.update_status`.
+- حماية شركات التوصيل وأسعار التوصيل باستخدام صلاحيات الوحدتين `delivery_companies` و`delivery_rates`.
+- تغيير تعطيل وإعادة تفعيل الموظف لاستخدام الصلاحية المخصصة `users.deactivate` بدلاً من `users.update`.
+- مشاركة `auth.can_deactivate_users` من Inertia، وإخفاء زر تعطيل/إعادة تفعيل الموظف في الواجهة إذا لم يمتلك المستخدم الصلاحية.
+- إبقاء تسجيل الدخول والدعوات العامة وتغيير كلمة المرور وتسجيل الخروج خاضعة لطبقات الحماية الخاصة بها دون ربطها بصلاحيات وحدات العمل.
+
+### الاختبارات المضافة
+
+ملف `tests/Feature/ModuleRoutePermissionsTest.php`:
+- التحقق من أن كل مسار في وحدات العمل المحددة يحمل اسم الصلاحية المتوقعة.
+- التأكد من منع الموظف الذي لا يملك الصلاحية من فتح لوحة التحكم والمنتجات.
+- التأكد من السماح بالوصول عند امتلاك صلاحيات العرض المباشرة.
+- التأكد من أن مساري تعطيل وإعادة تفعيل الموظف يتطلبان `users.deactivate`.
+
+### الملفات المعدلة أو المضافة
+
+- `routes/web.php`
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/pages/users/index.tsx`
+- `tests/Feature/ModuleRoutePermissionsTest.php`
+
+### Commits
+
+- `af332f6a93a6b8e08a15bc8cd389190896af0bf7` — تطبيق صلاحيات وحدات العمل على المسارات.
+- `bdead2d3e926267688e5c73177309f29894d8e66` — استخدام صلاحية users.deactivate لمسارات حالة الحساب.
+- `8684294b62f42d828d67e9c45d0f04bed8abf3bb` — مشاركة صلاحية تعطيل الموظف عبر Inertia.
+- `dae98b2d28f177204e2f539260c92230ccfcb6ab` — إخفاء أزرار حالة الموظف دون الصلاحية.
+- `749c8d397ea23f78794be4a8f967e8b1e24a9250` — اختبارات حماية مسارات الوحدات.
+
+### حالة التحقق المحلي
+
+التغييرات منشورة على فرع `feature/rbac-foundation`، ولم يتم تأكيد سحبها أو تشغيل الاختبارات والبناء محلياً بعد. لا توجد Migration أو تغييرات في قاعدة البيانات.
+
+### التحقق المحلي المطلوب
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ModuleRoutePermissionsTest
+npm run build
+```
+
+بعد نجاح الاختبارات والبناء، تحقق من تسجيل الدخول بحساب موظف لا يمتلك `products.view`، ثم بحساب يمتلكها. يجب أن يُمنع الأول من صفحة المنتجات، ويسمح للثاني بالدخول. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+
