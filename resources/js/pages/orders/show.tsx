@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
 
@@ -75,9 +75,12 @@ const shipmentNextStatuses: Record<string, string[]> = {
     cancelled: [],
 };
 
-function ShipmentStatusEditor({ shipment }: { shipment: Shipment }) {
+function ShipmentStatusEditor({ shipment, canUpdate }: { shipment: Shipment; canUpdate: boolean }) {
     const { t } = useTranslation();
     const availableStatuses = shipmentNextStatuses[shipment.status] ?? [];
+
+    if (!canUpdate) return null;
+
     const statusForm = useForm({
         status: availableStatuses[0] ?? '',
         notes: '',
@@ -157,6 +160,10 @@ function ShipmentStatusEditor({ shipment }: { shipment: Shipment }) {
 
 export default function OrderShow({ order }: { order: Order }) {
     const { t } = useTranslation();
+    const auth = (usePage().props as { auth?: Record<string, boolean> }).auth;
+    const canCreateShipments = Boolean(auth?.can_shipments_create);
+    const canUpdateShipments = Boolean(auth?.can_shipments_update_status);
+    const canUpdateOrders = Boolean(auth?.can_orders_update_status);
     const nextStatuses: Record<string, string[]> = {
         new: ['awaiting_confirmation', 'confirmed', 'cancelled'],
         awaiting_confirmation: ['confirmed', 'cancelled'],
@@ -272,9 +279,11 @@ export default function OrderShow({ order }: { order: Order }) {
                         <h2 className="text-lg font-semibold text-gray-900 dark:text-white">{t('Shipments')}</h2>
                         <p className="mt-1 text-sm text-gray-500">{t('Shipment records linked to this order')}</p>
                     </div>
+                    {canCreateShipments && (
                     <Link href={`/orders/${order.id}/shipments/create`} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
                         + {t('Create Shipment')}
                     </Link>
+                )}
                 </div>
                 {order.shipments.length === 0 ? (
                     <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-950 dark:text-gray-400">{t('No shipments created for this order yet.')}</p>
@@ -308,13 +317,14 @@ export default function OrderShow({ order }: { order: Order }) {
                                         </ol>
                                     </div>
                                 )}
-                                <ShipmentStatusEditor key={`${shipment.id}-${shipment.status}`} shipment={shipment} />
+                                <ShipmentStatusEditor key={`${shipment.id}-${shipment.status}`} shipment={shipment} canUpdate={canUpdateShipments} />
                             </div>
                         ))}
                     </div>
                 )}
             </section>
 
+            {canUpdateOrders && (
             <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">{t('Update Order Status')}</h2>
                 {availableStatuses.length > 0 ? (
@@ -358,6 +368,7 @@ export default function OrderShow({ order }: { order: Order }) {
                     <p className="text-sm text-gray-500 dark:text-gray-400">{t('No further status changes allowed')}</p>
                 )}
             </section>
+            )}
 
             <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
                 <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">{t('Status History')}</h2>
