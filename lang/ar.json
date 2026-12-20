@@ -362,5 +362,14 @@
     "Cannot delete a role assigned to employees.": "لا يمكن حذف دور مرتبط بموظفين.",
     "A role assigned to employees cannot be deleted.": "لا يمكن حذف دور مرتبط بموظفين.",
     "Role deleted successfully.": "حذف الدور بنجاح.",
-    "Role Deleted": "حذف دور"
+    "Role Deleted": "حذف دور",
+    "Manage your shipments": "إدارة الشحنات",
+    "Search shipments...": "ابحث برقم التتبع أو الطلب أو المستلم أو شركة التوصيل...",
+    "Total Shipments": "إجمالي الشحنات",
+    "No shipments found": "لا توجد شحنات",
+    "Shipment Number": "رقم الشحنة",
+    "Recipient": "المستلم",
+    "Shipment Date": "تاريخ الشحنة",
+    "View Order": "عرض الطلب",
+    "Pending": "قيد الانتظار"
 }
