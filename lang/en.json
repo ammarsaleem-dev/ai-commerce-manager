@@ -362,5 +362,14 @@
     "Cannot delete a role assigned to employees.": "Cannot delete a role assigned to employees.",
     "A role assigned to employees cannot be deleted.": "A role assigned to employees cannot be deleted.",
     "Role deleted successfully.": "Role deleted successfully.",
-    "Role Deleted": "Role Deleted"
+    "Role Deleted": "Role Deleted",
+    "Manage your shipments": "Manage your shipments",
+    "Search shipments...": "Search by tracking number, order, recipient or delivery company...",
+    "Total Shipments": "Total Shipments",
+    "No shipments found": "No shipments found",
+    "Shipment Number": "Shipment Number",
+    "Recipient": "Recipient",
+    "Shipment Date": "Shipment Date",
+    "View Order": "View Order",
+    "Pending": "Pending"
 }
