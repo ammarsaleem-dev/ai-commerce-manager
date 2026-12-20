@@ -1,0 +1,137 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Permission;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+class ModuleRoutePermissionsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_every_business_module_route_declares_its_expected_permission(): void
+    {
+        $expected = [
+            'dashboard' => 'dashboard.view',
+
+            'products.index' => 'products.view',
+            'products.create' => 'products.create',
+            'products.store' => 'products.create',
+            'products.edit' => 'products.update',
+            'products.update' => 'products.update',
+
+            'suppliers.index' => 'suppliers.view',
+            'suppliers.create' => 'suppliers.create',
+            'suppliers.store' => 'suppliers.create',
+            'suppliers.edit' => 'suppliers.update',
+            'suppliers.update' => 'suppliers.update',
+
+            'categories.index' => 'categories.view',
+            'categories.create' => 'categories.create',
+            'categories.store' => 'categories.create',
+            'categories.edit' => 'categories.update',
+            'categories.update' => 'categories.update',
+            'categories.destroy' => 'categories.delete',
+
+            'customers.index' => 'customers.view',
+            'customers.create' => 'customers.create',
+            'customers.store' => 'customers.create',
+            'customers.edit' => 'customers.update',
+            'customers.update' => 'customers.update',
+            'customers.destroy' => 'customers.delete',
+
+            'orders.index' => 'orders.view',
+            'orders.show' => 'orders.view',
+            'orders.create' => 'orders.create',
+            'orders.store' => 'orders.create',
+            'orders.status.update' => 'orders.update_status',
+
+            'shipments.create' => 'shipments.create',
+            'shipments.store' => 'shipments.create',
+            'shipments.status.update' => 'shipments.update_status',
+
+            'delivery-companies.index' => 'delivery_companies.view',
+            'delivery-companies.create' => 'delivery_companies.create',
+            'delivery-companies.store' => 'delivery_companies.create',
+            'delivery-companies.edit' => 'delivery_companies.update',
+            'delivery-companies.update' => 'delivery_companies.update',
+
+            'delivery-rates.index' => 'delivery_rates.view',
+            'delivery-rates.create' => 'delivery_rates.create',
+            'delivery-rates.store' => 'delivery_rates.create',
+            'delivery-rates.edit' => 'delivery_rates.update',
+            'delivery-rates.update' => 'delivery_rates.update',
+        ];
+
+        foreach ($expected as $routeName => $permission) {
+            $route = Route::getRoutes()->getByName($routeName);
+
+            $this->assertNotNull($route, "Route [{$routeName}] must exist.");
+            $this->assertContains(
+                "permission:{$permission}",
+                $route->gatherMiddleware(),
+                "Route [{$routeName}] must require [{$permission}].",
+            );
+        }
+    }
+
+    public function test_employee_without_module_permissions_cannot_open_dashboard_or_products(): void
+    {
+        $employee = User::factory()->create();
+
+        $this->actingAs($employee)
+            ->get(route('dashboard'))
+            ->assertForbidden();
+
+        $this->actingAs($employee)
+            ->get(route('products.index'))
+            ->assertForbidden();
+    }
+
+    public function test_employee_with_view_permissions_can_open_dashboard_and_products(): void
+    {
+        $employee = User::factory()->create();
+
+        $employee->directPermissions()->attach(
+            Permission::firstOrCreate(
+                ['name' => 'dashboard.view'],
+                ['module' => 'dashboard', 'action' => 'view'],
+            ),
+            ['effect' => 'allow'],
+        );
+
+        $employee->directPermissions()->attach(
+            Permission::firstOrCreate(
+                ['name' => 'products.view'],
+                ['module' => 'products', 'action' => 'view'],
+            ),
+            ['effect' => 'allow'],
+        );
+
+        $this->actingAs($employee)
+            ->get(route('dashboard'))
+            ->assertOk();
+
+        $this->actingAs($employee)
+            ->get(route('products.index'))
+            ->assertOk();
+    }
+
+    public function test_employee_deactivation_routes_require_the_dedicated_permission(): void
+    {
+        $routes = [
+            'users.deactivate',
+            'users.reactivate',
+        ];
+
+        foreach ($routes as $routeName) {
+            $route = Route::getRoutes()->getByName($routeName);
+
+            $this->assertNotNull($route);
+            $this->assertContains('permission:users.deactivate', $route->gatherMiddleware());
+        }
+    }
+}
