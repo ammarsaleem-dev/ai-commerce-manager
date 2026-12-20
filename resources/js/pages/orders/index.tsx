@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
@@ -55,6 +55,8 @@ const channels: Record<string, string> = {
 
 export default function OrdersIndex({ orders, filters }: Props) {
     const { t } = useTranslation();
+    const auth = (usePage().props as { auth?: Record<string, boolean> }).auth;
+    const canCreate = Boolean(auth?.can_orders_create);
     const [search, setSearch] = useState(filters.search ?? '');
 
     const handleSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -93,12 +95,14 @@ export default function OrdersIndex({ orders, filters }: Props) {
                     </p>
                 </div>
 
-                <Link
+                {canCreate && (
+<Link
                     href="/orders/create"
                     className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
                 >
                     + {t('Create Order')}
                 </Link>
+)}
             </div>
 
             <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -142,12 +146,14 @@ export default function OrdersIndex({ orders, filters }: Props) {
                         <p className="mt-1 text-sm text-gray-500">
                             {t('Create your first order to get started')}
                         </p>
-                        <Link
+                        {canCreate && (
+<Link
                             href="/orders/create"
                             className="mt-4 inline-flex rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
                         >
                             + {t('Create Order')}
                         </Link>
+)}
                     </div>
                 ) : (
                     <>
