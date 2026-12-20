@@ -119,6 +119,36 @@ class HandleInertiaRequests extends Middleware
                 'can_delivery_rates_update' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'delivery_rates.update')
                     : false,
+                'can_view_dashboard' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'dashboard.view')
+                    : false,
+                'can_view_products' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'products.view')
+                    : false,
+                'can_view_suppliers' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'suppliers.view')
+                    : false,
+                'can_view_categories' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'categories.view')
+                    : false,
+                'can_view_customers' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'customers.view')
+                    : false,
+                'can_view_orders' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'orders.view')
+                    : false,
+                'can_view_shipments' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'shipments.view')
+                    : false,
+                'can_view_delivery_companies' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_companies.view')
+                    : false,
+                'can_view_delivery_rates' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_rates.view')
+                    : false,
+                'can_view_users' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'users.view')
+                    : false,
                 'can_view_activity_logs' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'activity_logs.view')
                     : false,
