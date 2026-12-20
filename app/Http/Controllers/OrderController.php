@@ -91,6 +91,18 @@ class OrderController extends Controller
                 ]);
             }
 
+            if ($validated['status'] === 'cancelled') {
+                $hasActiveShipment = $lockedOrder->shipments()
+                    ->whereNotIn('status', ['delivered', 'returned', 'cancelled'])
+                    ->exists();
+
+                if ($hasActiveShipment) {
+                    throw ValidationException::withMessages([
+                        'status' => 'يجب إلغاء الشحنة النشطة أولاً قبل إلغاء الطلب.',
+                    ]);
+                }
+            }
+
             $oldStatus = $lockedOrder->status;
             $lockedOrder->update([
                 'status' => $validated['status'],
