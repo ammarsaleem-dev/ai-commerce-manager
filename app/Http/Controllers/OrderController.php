@@ -20,9 +20,9 @@ class OrderController extends Controller
         'awaiting_confirmation' => ['confirmed', 'cancelled'],
         'confirmed' => ['preparing', 'cancelled'],
         'preparing' => ['ready_to_ship', 'cancelled'],
-        'ready_to_ship' => ['shipped', 'cancelled'],
-        'shipped' => ['completed', 'returned'],
-        'completed' => ['returned'],
+        'ready_to_ship' => ['cancelled'],
+        'shipped' => [],
+        'completed' => [],
         'cancelled' => [],
         'returned' => [],
     ];
