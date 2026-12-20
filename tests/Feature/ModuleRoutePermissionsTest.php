@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
 use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -222,6 +223,38 @@ class ModuleRoutePermissionsTest extends TestCase
                     $page->where("auth.{$prop}", true);
                 }
             });
+    }
+
+    public function test_dashboard_displays_the_actual_order_count(): void
+    {
+        $employee = User::factory()->create();
+
+        $permission = Permission::firstOrCreate(
+            ['name' => 'dashboard.view'],
+            ['module' => 'dashboard', 'action' => 'view'],
+        );
+
+        $employee->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        Order::create([
+            'order_number' => 'ORD-DASH-0001',
+            'channel' => 'manual',
+            'status' => 'new',
+            'customer_name' => 'Dashboard Customer',
+            'customer_phone' => '07700000000',
+            'currency' => 'IQD',
+            'subtotal' => 10000,
+            'discount_total' => 0,
+            'delivery_fee' => 0,
+            'grand_total' => 10000,
+        ]);
+
+        $this->actingAs($employee)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('stats.orders', 1)
+            );
     }
 
     public function test_employee_deactivation_routes_require_the_dedicated_permission(): void
