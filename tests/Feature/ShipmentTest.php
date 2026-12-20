@@ -10,7 +10,7 @@ use App\Models\User;
 beforeEach(function () {
     $user = User::factory()->create();
 
-    foreach (['shipments.create', 'shipments.update_status'] as $name) {
+    foreach (['shipments.create', 'shipments.update_status', 'orders.update_status'] as $name) {
         [$module, $action] = explode('.', $name, 2);
         $permission = Permission::firstOrCreate(
             ['name' => $name],
@@ -157,6 +157,60 @@ test('it rejects inactive delivery companies', function () {
     expect(ShipmentStatusHistory::query()->count())->toBe(0);
 });
 
+
+test('it prevents creating a second active shipment for the same order', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Duplicate Shipment Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $response = $this->from(route('orders.show', $order))
+        ->post(route('shipments.store', $order), [
+            'delivery_company_id' => $company->id,
+            'shipping_fee' => 3000,
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('order');
+
+    expect(Shipment::query()->where('order_id', $order->id)->count())->toBe(1)
+        ->and(ShipmentStatusHistory::query()->count())->toBe(1);
+});
+
+test('it prevents cancelling an order while its shipment is active', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Active Shipment Cancellation Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->where('order_id', $order->id)->firstOrFail();
+
+    $response = $this->from(route('orders.show', $order))
+        ->patch(route('orders.status.update', $order), [
+            'status' => 'cancelled',
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('status');
+
+    expect($order->fresh()->status)->toBe('ready_to_ship')
+        ->and($shipment->fresh()->status)->toBe('pending')
+        ->and($order->statusHistories()->count())->toBe(0);
+});
 
 test('it updates a shipment status and records its history', function () {
     $company = DeliveryCompany::create([
