@@ -4285,3 +4285,42 @@ php artisan test --filter=OrderTest
 ```
 
 لا تستخدم `migrate:fresh` أو `migrate:refresh`. لا تعتبر الاختبارات ناجحة حتى يؤكد المستخدم نتيجتها.
+
+
+## 54. تسجيل محاولات التوصيل الفاشلة وعرضها (2026-12-20)
+
+أظهر التدقيق أن جدول `shipment_attempts` ونموذج `ShipmentAttempt` موجودان مسبقاً لكن لم يكن هناك مسار عمل يسجل محاولات التوصيل الفاشلة أو يعرضها.
+
+### ما تم تنفيذه
+
+- عند تغيير حالة الشحنة إلى `delivery_failed`، يُطلب سبب فشل التوصيل.
+- يسجل النظام محاولة فاشلة في `shipment_attempts` مع رقم تسلسلي لكل شحنة، ووقت المحاولة، والسبب، والملاحظات، والمستخدم الذي سجلها.
+- إعادة المحاولة ثم فشلها مرة أخرى تنشئ رقماً تالياً دون استبدال السجل السابق.
+- تحميل محاولات التوصيل مع اسم الموظف في تفاصيل الطلب وعرضها ضمن بطاقة الشحنة.
+- تسجيل المحاولة وتحديث حالة الشحنة وتاريخ الحالة يتم داخل المعاملة نفسها؛ إذا فشل التحقق فلا ينشأ سجل محاولة جزئي.
+
+### الاختبارات
+
+- تسجيل محاولتين فاشلتين والتحقق من الترقيم المتسلسل وأسباب الفشل.
+- رفض الانتقال إلى `delivery_failed` دون سبب، مع التأكد من عدم تغيير الحالة أو إنشاء محاولة.
+
+### الملفات المعدلة
+
+- `app/Http/Controllers/ShipmentController.php`
+- `app/Http/Controllers/OrderController.php`
+- `resources/js/pages/orders/show.tsx`
+- `tests/Feature/ShipmentTest.php`
+
+لا توجد Migration جديدة؛ تم استخدام جدول `shipment_attempts` الموجود مسبقاً. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+
+### التحقق المحلي
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ShipmentTest
+php artisan test --filter=OrderTest
+npm run build
+```
+
+لا تعتبر الاختبارات أو البناء ناجحين حتى يؤكد المستخدم نتيجته.
