@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '../../layouts/app-layout';
 import { useTranslation } from '../../hooks/use-translation';
 
@@ -34,6 +34,8 @@ interface Props {
 
 export default function ShipmentCreate({ order, deliveryCompanies, deliveryRates }: Props) {
     const { t } = useTranslation();
+    const auth = (usePage().props as { auth?: { can_delivery_companies_create?: boolean } }).auth;
+    const canCreateDeliveryCompanies = Boolean(auth?.can_delivery_companies_create);
     const { data, setData, post, processing, errors } = useForm({
         delivery_company_id: deliveryCompanies[0]?.id.toString() ?? '',
         tracking_number: '',
@@ -86,7 +88,7 @@ export default function ShipmentCreate({ order, deliveryCompanies, deliveryRates
                     <h2 className="mb-4 text-lg font-semibold text-gray-900 dark:text-white">{t('Shipment Information')}</h2>
                     {deliveryCompanies.length === 0 ? (
                         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                            {t('No active delivery companies available')}. <Link href="/delivery-companies/create" className="font-semibold underline">{t('Add Delivery Company')}</Link>
+                            {t('No active delivery companies available')}. {canCreateDeliveryCompanies && <Link href="/delivery-companies/create" className="font-semibold underline">{t('Add Delivery Company')}</Link>}
                         </div>
                     ) : (
                         <>
