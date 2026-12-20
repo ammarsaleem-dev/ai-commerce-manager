@@ -257,6 +257,10 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->name('orders.store');
 
     // Shipments
+    Route::get('/shipments', [ShipmentController::class, 'index'])
+        ->middleware('permission:shipments.view')
+        ->name('shipments.index');
+
     Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'create'])
         ->middleware('permission:shipments.create')
         ->name('shipments.create');
