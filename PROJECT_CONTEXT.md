@@ -4324,3 +4324,36 @@ npm run build
 ```
 
 لا تعتبر الاختبارات أو البناء ناجحين حتى يؤكد المستخدم نتيجته.
+
+
+## 55. صفحة مركزية لإدارة الشحنات (2026-12-20)
+
+### ما تم تنفيذه على GitHub
+
+- إضافة مسار `GET /shipments` باسم `shipments.index` محمي بصلاحية `shipments.view`.
+- إضافة `ShipmentController::index()` لعرض الشحنات مع بيانات الطلب وشركة التوصيل، ودعم البحث برقم التتبع واسم المستلم ورقم هاتفه ورقم الطلب واسم شركة التوصيل، مع Pagination من 15 سجل.
+- إضافة صفحة `resources/js/pages/shipments/index.tsx` تعرض رقم الطلب والمستلم وشركة التوصيل ورقم التتبع والحالة وأجرة الشحن وتاريخ الإنشاء، مع رابط إلى تفاصيل الطلب.
+- تفعيل رابط Shipments في القائمة الجانبية.
+- إضافة ترجمات عربية وإنجليزية.
+- إضافة اختبار يثبت حماية المسار بصلاحية `shipments.view` وإرجاع صفحة Inertia الصحيحة.
+
+### الملفات المعدلة أو المضافة
+
+- `app/Http/Controllers/ShipmentController.php`
+- `routes/web.php`
+- `resources/js/layouts/app-layout.tsx`
+- `resources/js/pages/shipments/index.tsx`
+- `lang/ar.json`
+- `lang/en.json`
+- `tests/Feature/ModuleRoutePermissionsTest.php`
+
+### التحقق المحلي المطلوب
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ModuleRoutePermissionsTest
+npm run build
+```
+
+بعد النجاح، افتح `/shipments` وتأكد من ظهور الشحنات والبحث، وأن رابط الشحنة ينقلك إلى تفاصيل الطلب. لا توجد Migration جديدة.
