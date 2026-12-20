@@ -7,7 +7,19 @@ use App\Models\Shipment;
 use App\Models\ShipmentStatusHistory;
 use App\Models\User;
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $user = User::factory()->create();
+
+    foreach (['shipments.create', 'shipments.update_status'] as $name) {
+        [$module, $action] = explode('.', $name, 2);
+        $permission = Permission::firstOrCreate(
+            ['name' => $name],
+            ['module' => $module, 'action' => $action],
+        );
+
+        $user->directPermissions()->attach($permission, ['effect' => 'allow']);
+    }
+
+    $this->actingAs($user);
 });
 
 
