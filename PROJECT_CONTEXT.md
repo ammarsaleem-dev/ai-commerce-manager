@@ -3825,3 +3825,27 @@ npm run build
 
 لا تنتقل إلى ميزة أخرى قبل تأكيد الاختبارات والبناء والمعاينة.
 
+
+
+## 44. تدقيق صلاحيات الموظفين — اختبار تمديد صلاحية Allow (2026-12-20)
+
+أُعيد فحص منطق تحديث الصلاحيات المباشرة في `UserController`. اتضح أن تغيير تاريخ انتهاء قاعدة مباشرة من نوع `allow` كان يتطلب `permissions.assign` بالفعل؛ لأن التحقق يشمل كل قاعدة متغيرة يكون تأثيرها `allow`، حتى عندما لا يتغير نوع التأثير.
+
+لم تكن هناك حاجة إلى تعديل منطق الإنتاج. بدلاً من ذلك أضيف اختباران إلى `tests/Feature/EmployeePermissionsPageTest.php` لتثبيت السلوك:
+- رفض تمديد تاريخ انتهاء قاعدة `allow` عند غياب `permissions.assign`، مع التأكد من بقاء تاريخ الانتهاء القديم دون تغيير.
+- قبول تمديد التاريخ عند توفر `permissions.assign` حتى لو لم تتوفر `permissions.revoke`.
+
+الملفات المعدلة:
+- `tests/Feature/EmployeePermissionsPageTest.php`
+
+لا توجد تغييرات في ملفات التطبيق أو قاعدة البيانات، ولا توجد Migration أو حاجة إلى `npm run build`.
+
+التعديل منشور على GitHub في فرع `feature/rbac-foundation`. لم يتم سحبه أو تشغيل الاختبارات محلياً بعد.
+
+التحقق المحلي المطلوب:
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+```
+
