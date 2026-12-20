@@ -29,6 +29,16 @@ interface ShipmentHistory {
     created_at: string;
 }
 
+interface ShipmentAttempt {
+    id: number;
+    attempt_number: number;
+    attempted_at: string;
+    result: string;
+    failure_reason: string | null;
+    notes: string | null;
+    creator?: { name: string } | null;
+}
+
 interface Shipment {
     id: number;
     tracking_number: string | null;
@@ -38,6 +48,7 @@ interface Shipment {
     created_at: string;
     delivery_company: { name: string } | null;
     status_histories: ShipmentHistory[];
+    attempts: ShipmentAttempt[];
 }
 
 interface Order {
@@ -82,13 +93,14 @@ function ShipmentStatusEditor({ shipment, canUpdate }: { shipment: Shipment; can
     const statusForm = useForm({
         status: availableStatuses[0] ?? '',
         notes: '',
+        failure_reason: '',
     });
 
     const submitStatus = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         statusForm.patch(`/shipments/${shipment.id}/status`, {
             preserveScroll: true,
-            onSuccess: () => statusForm.reset('notes'),
+            onSuccess: () => statusForm.reset('notes', 'failure_reason'),
         });
     };
 
@@ -132,6 +144,24 @@ function ShipmentStatusEditor({ shipment, canUpdate }: { shipment: Shipment; can
                 </select>
                 {statusForm.errors.status && <p className="mt-1 text-sm text-red-600">{statusForm.errors.status}</p>}
             </div>
+            {statusForm.data.status === 'delivery_failed' && (
+                <div>
+                    <label htmlFor={`shipment-failure-reason-${shipment.id}`} className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        {t('Delivery Failure Reason')}
+                    </label>
+                    <input
+                        id={`shipment-failure-reason-${shipment.id}`}
+                        type="text"
+                        value={statusForm.data.failure_reason}
+                        onChange={(event) => statusForm.setData('failure_reason', event.target.value)}
+                        maxLength={255}
+                        required
+                        placeholder={t('Enter why delivery failed')}
+                        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-gray-700 dark:bg-gray-950 dark:text-white"
+                    />
+                    {statusForm.errors.failure_reason && <p className="mt-1 text-sm text-red-600">{statusForm.errors.failure_reason}</p>}
+                </div>
+            )}
             <div>
                 <label htmlFor={`shipment-notes-${shipment.id}`} className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
                     {t('Status Notes')}
@@ -303,6 +333,24 @@ export default function OrderShow({ order }: { order: Order }) {
                                     <div><p className="text-gray-500">{t('Shipping Fee')}</p><p className="mt-1 font-medium">{money(shipment.shipping_fee)}</p></div>
                                     <div><p className="text-gray-500">{t('Created At')}</p><p className="mt-1 font-medium">{date(shipment.created_at)}</p></div>
                                 </div>
+                                {shipment.attempts.length > 0 && (
+                                    <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
+                                        <p className="mb-2 text-xs font-semibold text-gray-500">{t('Delivery Attempts')}</p>
+                                        <ol className="space-y-2">
+                                            {shipment.attempts.map((attempt) => (
+                                                <li key={attempt.id} className="rounded-md bg-gray-50 px-3 py-2 text-xs dark:bg-gray-950">
+                                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                                        <span className="font-semibold text-red-600 dark:text-red-400">{t('Attempt')} #{attempt.attempt_number} · {t('Failed')}</span>
+                                                        <span className="text-gray-500">{date(attempt.attempted_at)}</span>
+                                                        {attempt.creator?.name && <span className="text-gray-500">{attempt.creator.name}</span>}
+                                                    </div>
+                                                    <p className="mt-1 text-gray-700 dark:text-gray-300">{attempt.failure_reason}</p>
+                                                    {attempt.notes && <p className="mt-1 text-gray-500">{attempt.notes}</p>}
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
                                 {shipment.status_histories.length > 0 && (
                                     <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-700">
                                         <p className="mb-2 text-xs font-semibold text-gray-500">{t('Shipment Status History')}</p>
