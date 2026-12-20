@@ -74,6 +74,16 @@ class ShipmentController extends Controller
                 ]);
             }
 
+            $hasActiveShipment = $lockedOrder->shipments()
+                ->whereNotIn('status', ['delivered', 'returned', 'cancelled'])
+                ->exists();
+
+            if ($hasActiveShipment) {
+                throw ValidationException::withMessages([
+                    'order' => 'يوجد طلب توصيل نشط لهذا الطلب. ألغِ الشحنة الحالية أولاً قبل إنشاء شحنة جديدة.',
+                ]);
+            }
+
             $company = DeliveryCompany::query()
                 ->where('is_active', true)
                 ->findOrFail($validated['delivery_company_id']);
