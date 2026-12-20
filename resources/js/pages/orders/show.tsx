@@ -79,8 +79,6 @@ function ShipmentStatusEditor({ shipment, canUpdate }: { shipment: Shipment; can
     const { t } = useTranslation();
     const availableStatuses = shipmentNextStatuses[shipment.status] ?? [];
 
-    if (!canUpdate) return null;
-
     const statusForm = useForm({
         status: availableStatuses[0] ?? '',
         notes: '',
@@ -104,6 +102,8 @@ function ShipmentStatusEditor({ shipment, canUpdate }: { shipment: Shipment; can
         returned: 'Shipment Returned',
         cancelled: 'Shipment Cancelled',
     };
+
+    if (!canUpdate) return null;
 
     if (availableStatuses.length === 0) {
         return (
