@@ -31,11 +31,23 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
             } | null;
             can_view_activity_logs?: boolean;
             can_view_roles?: boolean;
+            [permission: string]: boolean | { name?: string; username?: string } | null | undefined;
         };
         flash?: { success?: string; error?: string };
     };
     const user = props.auth?.user;
     const flash = props.flash;
+    const menuPermissions: Record<string, string> = {
+        Dashboard: 'can_view_dashboard',
+        Products: 'can_view_products',
+        Categories: 'can_view_categories',
+        Suppliers: 'can_view_suppliers',
+        'Delivery Companies': 'can_view_delivery_companies',
+        'Delivery Rates': 'can_view_delivery_rates',
+        Customers: 'can_view_customers',
+        Orders: 'can_view_orders',
+        Employees: 'can_view_users',
+    };
     const menuItems = [
         { label: 'Dashboard', icon: '📊' },
         { label: 'Products', icon: '📦' },
@@ -51,7 +63,10 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         ...(props.auth?.can_view_roles ? [{ label: 'Roles', icon: '🛡️' }] : []),
         ...(props.auth?.can_view_activity_logs ? [{ label: 'Activity Log', icon: '📋' }] : []),
         { label: 'Settings', icon: '⚙️' },
-    ];
+    ].filter((item) => {
+        const permission = menuPermissions[item.label];
+        return !permission || props.auth?.[permission] === true;
+    });
 
     const switchLanguage = () => {
         router.post(`/language/${locale === 'ar' ? 'en' : 'ar'}`);
