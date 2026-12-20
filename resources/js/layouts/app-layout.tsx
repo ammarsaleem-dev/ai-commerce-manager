@@ -97,6 +97,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
                                 'Delivery Rates': '/delivery-rates',
                                 Customers: '/customers',
                                 Orders: '/orders',
+                                Shipments: '/shipments',
                                 Employees: '/users',
                                 'Activity Log': '/activity-logs',
                                 Roles: '/roles',
