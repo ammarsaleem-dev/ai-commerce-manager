@@ -67,6 +67,12 @@ class ShipmentController extends Controller
                 ->lockForUpdate()
                 ->findOrFail($order->id);
 
+            if ($lockedOrder->status !== 'ready_to_ship') {
+                throw ValidationException::withMessages([
+                    'order' => 'لا يمكن إنشاء شحنة إلا للطلب الذي وصل إلى حالة جاهز للشحن.',
+                ]);
+            }
+
             $company = DeliveryCompany::query()
                 ->where('is_active', true)
                 ->findOrFail($validated['delivery_company_id']);
