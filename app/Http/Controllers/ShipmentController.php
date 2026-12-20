@@ -7,6 +7,7 @@ use App\Models\DeliveryRate;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\Shipment;
+use App\Models\ShipmentAttempt;
 use App\Models\ShipmentStatusHistory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -154,6 +155,7 @@ class ShipmentController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'string', Rule::in(array_keys(self::STATUS_TRANSITIONS))],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'failure_reason' => ['required_if:status,delivery_failed', 'nullable', 'string', 'max:255'],
         ]);
 
         DB::transaction(function () use ($shipment, $validated) {
@@ -187,6 +189,20 @@ class ShipmentController extends Controller
                 'notes' => $validated['notes'] ?? null,
                 'changed_by' => auth()->id(),
             ]);
+
+            if ($validated['status'] === 'delivery_failed') {
+                $attemptNumber = ((int) $lockedShipment->attempts()->max('attempt_number')) + 1;
+
+                ShipmentAttempt::create([
+                    'shipment_id' => $lockedShipment->id,
+                    'attempt_number' => $attemptNumber,
+                    'attempted_at' => now(),
+                    'result' => 'failed',
+                    'failure_reason' => $validated['failure_reason'],
+                    'notes' => $validated['notes'] ?? null,
+                    'created_by' => auth()->id(),
+                ]);
+            }
 
             $orderStatus = match ($validated['status']) {
                 'picked_up' => 'shipped',
