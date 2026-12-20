@@ -185,6 +185,8 @@ class ModuleRoutePermissionsTest extends TestCase
             'can_delivery_companies_update' => 'delivery_companies.update',
             'can_delivery_rates_create' => 'delivery_rates.create',
             'can_delivery_rates_update' => 'delivery_rates.update',
+            'can_create_users' => 'users.create',
+            'can_update_users' => 'users.update',
         ];
 
         $grant = function (string $name) use ($employee): void {
