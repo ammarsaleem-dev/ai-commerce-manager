@@ -71,6 +71,54 @@ class HandleInertiaRequests extends Middleware
                 'can_update_products' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'products.update')
                     : false,
+                'can_suppliers_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'suppliers.create')
+                    : false,
+                'can_suppliers_update' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'suppliers.update')
+                    : false,
+                'can_categories_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'categories.create')
+                    : false,
+                'can_categories_update' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'categories.update')
+                    : false,
+                'can_categories_delete' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'categories.delete')
+                    : false,
+                'can_customers_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'customers.create')
+                    : false,
+                'can_customers_update' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'customers.update')
+                    : false,
+                'can_customers_delete' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'customers.delete')
+                    : false,
+                'can_orders_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'orders.create')
+                    : false,
+                'can_orders_update_status' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'orders.update_status')
+                    : false,
+                'can_shipments_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'shipments.create')
+                    : false,
+                'can_shipments_update_status' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'shipments.update_status')
+                    : false,
+                'can_delivery_companies_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_companies.create')
+                    : false,
+                'can_delivery_companies_update' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_companies.update')
+                    : false,
+                'can_delivery_rates_create' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_rates.create')
+                    : false,
+                'can_delivery_rates_update' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'delivery_rates.update')
+                    : false,
                 'can_view_activity_logs' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'activity_logs.view')
                     : false,
