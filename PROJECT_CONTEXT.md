@@ -4162,3 +4162,21 @@ php artisan test --filter=ShipmentTest
 ```
 
 لا حاجة إلى `npm run build`، ولا توجد Migration. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+
+
+### تصحيح إعداد صلاحيات اختبارات الشحنات (2026-12-20)
+
+أبلغ المستخدم أن جميع اختبارات `ShipmentTest` أعادت 403 بعد إضافة حماية RBAC لمسارات الشحنات. أظهر التشخيص أن `beforeEach` كان يسجل الدخول بمستخدم عادي دون الصلاحيات المطلوبة؛ لذلك لم تكن الاختبارات تصل إلى منطق إنشاء الشحنة أو تحديث حالتها.
+
+تم تعديل `tests/Feature/ShipmentTest.php` ليُنشئ صلاحيتي `shipments.create` و`shipments.update_status` ويمنحهما مباشرة لمستخدم الاختبار قبل تنفيذ الحالات. لم يتم تغيير Middleware أو تخفيف حماية المسارات أو تغيير منطق التطبيق.
+
+Commit: 5f588f31c559a9f02ad14ea582ea0d34c19965ed — منح صلاحيات الشحنات لمستخدم الاختبار.
+
+التحقق المحلي المطلوب:
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ShipmentTest
+```
+
+لا توجد Migration أو تغييرات واجهة، ولا حاجة إلى `npm run build`.
