@@ -5,6 +5,7 @@ use App\Models\DeliveryRate;
 use App\Models\Order;
 use App\Models\Permission;
 use App\Models\Shipment;
+use App\Models\ShipmentAttempt;
 use App\Models\ShipmentStatusHistory;
 use App\Models\User;
 beforeEach(function () {
@@ -240,6 +241,87 @@ test('it updates a shipment status and records its history', function () {
         'to_status' => 'picked_up',
         'notes' => 'استلمت شركة التوصيل الشحنة.',
     ]);
+});
+
+test('it records each failed delivery attempt with a sequential number and reason', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Failed Attempt Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'picked_up',
+    ])->assertRedirect(route('orders.show', $order));
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'delivery_failed',
+        'failure_reason' => 'الزبون لم يكن متواجداً.',
+        'notes' => 'تم الاتصال بالزبون دون إجابة.',
+    ])->assertRedirect(route('orders.show', $order));
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'out_for_delivery',
+    ])->assertRedirect(route('orders.show', $order));
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'delivery_failed',
+        'failure_reason' => 'تعذر الوصول إلى العنوان.',
+    ])->assertRedirect(route('orders.show', $order));
+
+    expect(ShipmentAttempt::query()->where('shipment_id', $shipment->id)->count())->toBe(2);
+
+    $this->assertDatabaseHas('shipment_attempts', [
+        'shipment_id' => $shipment->id,
+        'attempt_number' => 1,
+        'result' => 'failed',
+        'failure_reason' => 'الزبون لم يكن متواجداً.',
+        'notes' => 'تم الاتصال بالزبون دون إجابة.',
+    ]);
+
+    $this->assertDatabaseHas('shipment_attempts', [
+        'shipment_id' => $shipment->id,
+        'attempt_number' => 2,
+        'result' => 'failed',
+        'failure_reason' => 'تعذر الوصول إلى العنوان.',
+    ]);
+});
+
+test('it requires a reason when a delivery attempt fails', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Missing Failure Reason Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ]);
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'picked_up']);
+
+    $response = $this->from(route('orders.show', $order))
+        ->patch(route('shipments.status.update', $shipment), [
+            'status' => 'delivery_failed',
+        ]);
+
+    $response->assertRedirect(route('orders.show', $order));
+    $response->assertSessionHasErrors('failure_reason');
+
+    expect($shipment->fresh()->status)->toBe('picked_up')
+        ->and(ShipmentAttempt::query()->count())->toBe(0);
 });
 
 test('it rejects a shipment status transition that is not allowed', function () {
