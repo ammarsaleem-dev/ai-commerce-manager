@@ -59,6 +59,7 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->name('account.password.update');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->middleware('permission:dashboard.view')
         ->name('dashboard');
 
     // Role management
@@ -126,93 +127,145 @@ Route::middleware(['auth', 'account.active'])->group(function () {
 
     // Products
     Route::get('/products', [ProductController::class, 'index'])
+        ->middleware('permission:products.view')
         ->name('products.index');
     Route::get('/products/create', [ProductController::class, 'create'])
+        ->middleware('permission:products.create')
         ->name('products.create');
     Route::post('/products', [ProductController::class, 'store'])
+        ->middleware('permission:products.create')
         ->name('products.store');
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])
+        ->middleware('permission:products.update')
         ->name('products.edit');
     Route::put('/products/{product}', [ProductController::class, 'update'])
+        ->middleware('permission:products.update')
         ->name('products.update');
 
     // Suppliers
     Route::get('/suppliers', [SupplierController::class, 'index'])
+        ->middleware('permission:suppliers.view')
         ->name('suppliers.index');
     Route::get('/suppliers/create', [SupplierController::class, 'create'])
+        ->middleware('permission:suppliers.create')
         ->name('suppliers.create');
     Route::post('/suppliers', [SupplierController::class, 'store'])
+        ->middleware('permission:suppliers.create')
         ->name('suppliers.store');
     Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
+        ->middleware('permission:suppliers.update')
         ->name('suppliers.edit');
     Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])
+        ->middleware('permission:suppliers.update')
         ->name('suppliers.update');
 
     // Delivery Companies
     Route::get('/delivery-companies', [DeliveryCompanyController::class, 'index'])
+        ->middleware('permission:delivery_companies.view')
         ->name('delivery-companies.index');
     Route::get('/delivery-companies/create', [DeliveryCompanyController::class, 'create'])
+        ->middleware('permission:delivery_companies.create')
         ->name('delivery-companies.create');
     Route::post('/delivery-companies', [DeliveryCompanyController::class, 'store'])
+        ->middleware('permission:delivery_companies.create')
         ->name('delivery-companies.store');
     Route::get('/delivery-companies/{deliveryCompany}/edit', [DeliveryCompanyController::class, 'edit'])
+        ->middleware('permission:delivery_companies.update')
         ->name('delivery-companies.edit');
     Route::put('/delivery-companies/{deliveryCompany}', [DeliveryCompanyController::class, 'update'])
+        ->middleware('permission:delivery_companies.update')
         ->name('delivery-companies.update');
 
     // Delivery Rates
     Route::get('/delivery-rates', [DeliveryRateController::class, 'index'])
+        ->middleware('permission:delivery_rates.view')
         ->name('delivery-rates.index');
     Route::get('/delivery-rates/create', [DeliveryRateController::class, 'create'])
+        ->middleware('permission:delivery_rates.create')
         ->name('delivery-rates.create');
     Route::post('/delivery-rates', [DeliveryRateController::class, 'store'])
+        ->middleware('permission:delivery_rates.create')
         ->name('delivery-rates.store');
     Route::get('/delivery-rates/{deliveryRate}/edit', [DeliveryRateController::class, 'edit'])
+        ->middleware('permission:delivery_rates.update')
         ->name('delivery-rates.edit');
     Route::put('/delivery-rates/{deliveryRate}', [DeliveryRateController::class, 'update'])
+        ->middleware('permission:delivery_rates.update')
         ->name('delivery-rates.update');
 
     // Categories
     Route::get('/categories', [CategoryController::class, 'index'])
+        ->middleware('permission:categories.view')
         ->name('categories.index');
     Route::get('/categories/create', [CategoryController::class, 'create'])
+        ->middleware('permission:categories.create')
         ->name('categories.create');
     Route::post('/categories', [CategoryController::class, 'store'])
+        ->middleware('permission:categories.create')
         ->name('categories.store');
     Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])
+        ->middleware('permission:categories.update')
         ->name('categories.edit');
     Route::put('/categories/{category}', [CategoryController::class, 'update'])
+        ->middleware('permission:categories.update')
         ->name('categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
+        ->middleware('permission:categories.delete')
         ->name('categories.destroy');
 
     // Customers
-    Route::resource('customers', CustomerController::class)
-        ->except(['show']);
+    Route::get('/customers', [CustomerController::class, 'index'])
+        ->middleware('permission:customers.view')
+        ->name('customers.index');
+    Route::get('/customers/create', [CustomerController::class, 'create'])
+        ->middleware('permission:customers.create')
+        ->name('customers.create');
+    Route::post('/customers', [CustomerController::class, 'store'])
+        ->middleware('permission:customers.create')
+        ->name('customers.store');
+    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])
+        ->middleware('permission:customers.update')
+        ->name('customers.edit');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])
+        ->middleware('permission:customers.update')
+        ->name('customers.update');
+    Route::patch('/customers/{customer}', [CustomerController::class, 'update'])
+        ->middleware('permission:customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])
+        ->middleware('permission:customers.delete')
+        ->name('customers.destroy');
 
     // Orders
     Route::get('/orders', [OrderController::class, 'index'])
+        ->middleware('permission:orders.view')
         ->name('orders.index');
 
     Route::get('/orders/create', [OrderController::class, 'create'])
+        ->middleware('permission:orders.create')
         ->name('orders.create');
 
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])
+        ->middleware('permission:orders.update_status')
         ->name('orders.status.update');
 
     Route::get('/orders/{order}', [OrderController::class, 'show'])
+        ->middleware('permission:orders.view')
         ->name('orders.show');
 
     Route::post('/orders', [OrderController::class, 'store'])
+        ->middleware('permission:orders.create')
         ->name('orders.store');
 
     // Shipments
     Route::get('/orders/{order}/shipments/create', [ShipmentController::class, 'create'])
+        ->middleware('permission:shipments.create')
         ->name('shipments.create');
 
     Route::post('/orders/{order}/shipments', [ShipmentController::class, 'store'])
+        ->middleware('permission:shipments.create')
         ->name('shipments.store');
 
     Route::patch('/shipments/{shipment}/status', [ShipmentController::class, 'updateStatus'])
+        ->middleware('permission:shipments.update_status')
         ->name('shipments.status.update');
 });
