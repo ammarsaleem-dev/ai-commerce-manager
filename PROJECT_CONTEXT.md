@@ -3957,3 +3957,51 @@ npm run build
 
 بعد نجاح الاختبارات والبناء، تحقق من تسجيل الدخول بحساب موظف لا يمتلك `products.view`، ثم بحساب يمتلكها. يجب أن يُمنع الأول من صفحة المنتجات، ويسمح للثاني بالدخول. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
 
+
+
+## 47. إظهار أزرار المنتجات حسب صلاحيات RBAC (2026-12-20)
+
+بعد تأكيد المستخدم نجاح اختبارات حماية المسارات والبناء، بدأ تدقيق توافق واجهة وحدات العمل مع الصلاحيات الفعلية.
+
+### ما تم تنفيذه على GitHub
+
+- إضافة القيمتين `auth.can_create_products` و`auth.can_update_products` إلى بيانات Inertia المشتركة، وتحسبان عبر `PermissionService`.
+- إظهار زر `Add Product` فقط عند امتلاك `products.create`.
+- إظهار زر `Edit` لكل منتج فقط عند امتلاك `products.update`.
+- تبقى حماية Laravel للمسارات هي الحماية الفعلية؛ إخفاء الأزرار تحسين للواجهة وليس بديلاً عن Backend authorization.
+
+### الاختبارات
+
+تم توسيع `tests/Feature/ModuleRoutePermissionsTest.php` للتحقق من أن صفحة المنتجات ترسل صلاحيات الإنشاء والتعديل بصورة صحيحة:
+- موظف يمتلك `products.view` فقط يحصل على false لصلاحيتي الإنشاء والتعديل.
+- بعد منحه `products.create` و`products.update` تصبح القيمتان true.
+
+### الملفات المعدلة
+
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/pages/products/index.tsx`
+- `tests/Feature/ModuleRoutePermissionsTest.php`
+
+### Commits
+
+- `b59cafe1e4105bc4694465b9b4cb64394f607ea1` — مشاركة صلاحيات عمليات المنتجات.
+- `c4818e6d4fb2dd7ff8050fd010bbc72682019086` — إخفاء أزرار المنتجات حسب الصلاحية.
+- `a886129195612ad1e45f68833d589d7e3ba54eb9` — إضافة اختبار صلاحيات واجهة المنتجات.
+- `f87748da68264bbace74ad205ea1fbbe4c375fff` — إضافة استيراد AssertableInertia للاختبار.
+
+### حالة التحقق المحلي
+
+التغييرات منشورة على `feature/rbac-foundation` ولم يتم سحبها أو اختبارها محلياً بعد. لا توجد Migration أو تغييرات في قاعدة البيانات.
+
+التحقق المطلوب:
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ModuleRoutePermissionsTest
+npm run build
+```
+
+بعد النجاح، سجّل الدخول بحساب موظف يملك `products.view` فقط وتأكد من عدم ظهور Add Product أو Edit، ثم امنحه صلاحيات الإنشاء والتعديل وتأكد من ظهورهما. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
+
+الخطوة التالية بعد التأكيد: تطبيق النمط نفسه على وحدات Suppliers ثم Categories وCustomers، ثم الطلبات والشحن والتوصيل، مع اختبار كل مجموعة.
