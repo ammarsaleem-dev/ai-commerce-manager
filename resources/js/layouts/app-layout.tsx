@@ -46,6 +46,7 @@ export default function AppLayout({ title, children }: AppLayoutProps) {
         'Delivery Rates': 'can_view_delivery_rates',
         Customers: 'can_view_customers',
         Orders: 'can_view_orders',
+        Shipments: 'can_view_shipments',
         Employees: 'can_view_users',
     };
     const menuItems = [
