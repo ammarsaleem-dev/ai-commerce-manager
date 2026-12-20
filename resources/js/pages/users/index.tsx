@@ -318,6 +318,7 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                 (isSuperAdmin || user.primary_role?.slug !== 'admin') && (
                                                     <div className="flex flex-wrap items-center gap-2">
 {canUpdateUsers && (
+                                                        <>
                                                         <Link
                                                             href={`/users/${user.id}/permissions`}
                                                             className="inline-flex items-center rounded-lg border border-violet-200 px-3 py-1.5 text-sm font-medium text-violet-700 transition hover:bg-violet-50 dark:border-violet-900 dark:text-violet-300 dark:hover:bg-violet-950/40"
@@ -330,6 +331,7 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                                                         >
                                                             {t('Edit')}
                                                         </Link>
+                                                        </>
                                                         )}
                                                         {canDeactivateUsers && (
                                                             <button
