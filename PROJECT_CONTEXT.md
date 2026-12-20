@@ -4180,3 +4180,17 @@ php artisan test --filter=ShipmentTest
 ```
 
 لا توجد Migration أو تغييرات واجهة، ولا حاجة إلى `npm run build`.
+
+
+### تصحيح استيراد Permission في اختبارات الشحنات (2026-12-20)
+
+أظهر تشغيل المستخدم للاختبارات أن الإعداد السابق كان يستخدم `Permission::firstOrCreate()` دون استيراد الصنف، لذلك ظهر الخطأ `Class "Permission" not found` قبل تنفيذ أي اختبار. أضيف الاستيراد الصحيح `use App\\Models\\Permission;` إلى أعلى `tests/Feature/ShipmentTest.php`. لم يتغير منطق التطبيق أو صلاحيات المسارات.
+
+Commit: f1c220082b61701d84225f1d44e24d514cb64a46 — إصلاح استيراد Permission في اختبارات الشحنات.
+
+التحقق المطلوب بعد السحب:
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ShipmentTest
+```
