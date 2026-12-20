@@ -144,10 +144,8 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
             </div>
 
             {canCreateUsers && (
-            <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                )}
-
-            <div className="mb-5">
+                <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                    <div className="mb-5">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                         {t('Invite Employee')}
                     </h2>
@@ -250,8 +248,9 @@ export default function UsersIndex({ users, roles, filters, isSuperAdmin, curren
                         </div>
                     </div>
                 )}
-            </div>
-
+                </div>
+            )}
+            
             <div className="mb-5">
                 <form onSubmit={handleSearch} className="flex max-w-lg gap-2">
                     <input
