@@ -247,6 +247,67 @@ class EmployeePermissionsPageTest extends TestCase
         ]);
     }
 
+    public function test_extending_direct_allow_expiration_requires_permissions_assign(): void
+    {
+        $actor = $this->actor(canAssign: false, canRevoke: true);
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+        $oldExpiry = now()->addDay()->startOfMinute();
+
+        $employee->directPermissions()->attach($permission, [
+            'effect' => 'allow',
+            'expires_at' => $oldExpiry,
+        ]);
+
+        $newExpiry = now()->addDays(10)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => $newExpiry],
+                ],
+            ])
+            ->assertForbidden();
+
+        $this->assertSame(
+            $oldExpiry->utc()->format('Y-m-d H:i:s'),
+            \\Illuminate\\Support\\Facades\\DB::table('user_permissions')
+                ->where('user_id', $employee->id)
+                ->where('permission_id', $permission->id)
+                ->value('expires_at'),
+        );
+    }
+
+    public function test_extending_direct_allow_expiration_succeeds_with_permissions_assign(): void
+    {
+        $actor = $this->actor(canAssign: true, canRevoke: false);
+        $employee = $this->employee();
+        $permission = $this->permission('products.view');
+
+        $employee->directPermissions()->attach($permission, [
+            'effect' => 'allow',
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $newExpiry = now()->addDays(10)->format('Y-m-d\\TH:i');
+
+        $this->actingAs($actor)
+            ->put(route('users.permissions.update', $employee), [
+                'permissions' => [
+                    ['id' => $permission->id, 'effect' => 'allow', 'expires_at' => $newExpiry],
+                ],
+            ])
+            ->assertRedirect(route('users.permissions.show', $employee));
+
+        $this->assertSame(
+            \\Illuminate\\Support\\Carbon::parse($newExpiry)->utc()->format('Y-m-d H:i:s'),
+            \\Illuminate\\Support\\Facades\\DB::table('user_permissions')
+                ->where('user_id', $employee->id)
+                ->where('permission_id', $permission->id)
+                ->value('expires_at'),
+        );
+    }
+
     public function test_deny_or_removal_requires_permissions_revoke(): void
     {
         $actor = $this->actor(canRevoke: false);
