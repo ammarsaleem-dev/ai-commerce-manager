@@ -118,11 +118,11 @@ Route::middleware(['auth', 'account.active'])->group(function () {
         ->name('users.update');
 
     Route::patch('/users/{employee}/deactivate', [UserController::class, 'deactivate'])
-        ->middleware('permission:users.update')
+        ->middleware('permission:users.deactivate')
         ->name('users.deactivate');
 
     Route::patch('/users/{employee}/reactivate', [UserController::class, 'reactivate'])
-        ->middleware('permission:users.update')
+        ->middleware('permission:users.deactivate')
         ->name('users.reactivate');
 
     // Products
