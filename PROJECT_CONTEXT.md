@@ -3856,3 +3856,47 @@ php artisan test --filter=EmployeePermissionsPageTest
 Commit التصحيح: `1e8319e3157bcadb96f1dcc8c8b82eaceb89001e`.
 
 يجب إعادة سحب التحديث وتشغيل اختبار `EmployeePermissionsPageTest`؛ لا يزال التحقق المحلي النهائي بانتظار نتيجة المستخدم.
+
+
+## 45. تقوية تحديث صلاحيات الموظفين ضد التزامن (2026-12-20)
+
+وافق المستخدم على معالجة احتمال Race Condition في UserController::updatePermissions().
+
+### ما تم تنفيذه على GitHub
+
+- نقل قراءة قواعد الصلاحيات الحالية، وحساب القواعد المتغيرة، والتحقق من صلاحيات permissions.assign وpermissions.revoke، وعمليات الكتابة، وتسجيل Activity Log إلى داخل DB::transaction() واحدة.
+- قفل سجل الموظف المستهدف باستخدام lockForUpdate() قبل قراءة قواعده؛ وهذا يجعل طلبات تحديث صلاحيات الموظف نفسه تتسلسل بدلاً من اتخاذ قرار بناءً على حالة قديمة.
+- قفل صفوف user_permissions الحالية للموظف باستخدام lockForUpdate().
+- إبقاء التحقق من الصلاحيات الحساسة داخل المعاملة بعد قراءة الحالة المقفلة.
+- تنسيق تاريخ الانتهاء إلى UTC عند المقارنة والحفظ.
+- إذا لم توجد تغييرات فعلية، تنتهي المعاملة دون تحديث أو إنشاء Activity Log.
+
+### الاختبارات المضافة
+
+في tests/Feature/EmployeePermissionsPageTest.php:
+- إرسال دفعة تجمع بين منح Allow وتعيين Deny دون امتلاك permissions.revoke يجب أن يُرفض الطلب بالكامل، وألا تُكتب أي قاعدة أو Activity Log.
+- تحويل قاعدة مباشرة موجودة من allow إلى deny يتطلب permissions.revoke ولا يتطلب permissions.assign.
+
+### الملفات المعدلة
+
+- app/Http/Controllers/UserController.php
+- tests/Feature/EmployeePermissionsPageTest.php
+
+### Commits
+
+- ca38e0ccf7ecaebb971e268a258cbe647a8d5e45 — قفل تحديث صلاحيات الموظف داخل المعاملة.
+- 4f285da1ad418804b62493cc621dcbe55b9b6b02 — اختبارات إضافية لمنطق التفويض.
+
+### حالة التحقق المحلي
+
+التعديلات منشورة على GitHub في feature/rbac-foundation. لم يتم تأكيد سحبها أو تشغيل الاختبارات محلياً بعد. لا توجد تغييرات React أو CSS أو قاعدة بيانات، ولا توجد Migration أو حاجة إلى npm run build.
+
+التحقق المحلي المطلوب:
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=EmployeePermissionsPageTest
+```
+
+لا تستخدم migrate:fresh أو migrate:refresh. لا تعتبر الاختبارات ناجحة حتى يؤكد المستخدم نتيجتها.
