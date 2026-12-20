@@ -264,3 +264,74 @@ test('it rejects shipment creation when the order is not ready to ship', functio
     expect(Shipment::query()->count())->toBe(0)
         ->and(ShipmentStatusHistory::query()->count())->toBe(0);
 });
+
+
+test('shipment pickup and delivery automatically synchronize the order status', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Order Sync Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ])->assertRedirect(route('orders.show', $order));
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $this->patch(route('shipments.status.update', $shipment), [
+        'status' => 'picked_up',
+    ])->assertRedirect(route('orders.show', $order));
+
+    expect($order->fresh()->status)->toBe('shipped');
+
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'in_transit']);
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'out_for_delivery']);
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'delivered'])
+        ->assertRedirect(route('orders.show', $order));
+
+    expect($order->fresh()->status)->toBe('completed');
+
+    $this->assertDatabaseHas('order_status_histories', [
+        'order_id' => $order->id,
+        'old_status' => 'ready_to_ship',
+        'new_status' => 'shipped',
+    ]);
+
+    $this->assertDatabaseHas('order_status_histories', [
+        'order_id' => $order->id,
+        'old_status' => 'shipped',
+        'new_status' => 'completed',
+    ]);
+});
+
+test('shipment return automatically marks the order as returned', function () {
+    $company = DeliveryCompany::create([
+        'name' => 'Return Sync Delivery',
+        'is_active' => true,
+    ]);
+
+    $order = makeShipmentTestOrder();
+
+    $this->post(route('shipments.store', $order), [
+        'delivery_company_id' => $company->id,
+        'shipping_fee' => 3000,
+    ]);
+
+    $shipment = Shipment::query()->firstOrFail();
+
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'picked_up']);
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'in_transit']);
+    $this->patch(route('shipments.status.update', $shipment), ['status' => 'returned'])
+        ->assertRedirect(route('orders.show', $order));
+
+    expect($order->fresh()->status)->toBe('returned');
+
+    $this->assertDatabaseHas('order_status_histories', [
+        'order_id' => $order->id,
+        'old_status' => 'shipped',
+        'new_status' => 'returned',
+    ]);
+});
