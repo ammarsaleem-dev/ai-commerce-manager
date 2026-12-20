@@ -65,6 +65,12 @@ class HandleInertiaRequests extends Middleware
                 'can_deactivate_users' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'users.deactivate')
                     : false,
+                'can_create_users' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'users.create')
+                    : false,
+                'can_update_users' => $request->user()
+                    ? app(PermissionService::class)->allows($request->user(), 'users.update')
+                    : false,
                 'can_create_products' => $request->user()
                     ? app(PermissionService::class)->allows($request->user(), 'products.create')
                     : false,
