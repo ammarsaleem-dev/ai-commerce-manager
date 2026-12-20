@@ -120,6 +120,46 @@ class ModuleRoutePermissionsTest extends TestCase
             ->assertOk();
     }
 
+    public function test_products_page_only_shows_actions_allowed_by_shared_permissions(): void
+    {
+        $employee = User::factory()->create();
+
+        $grant = function (string $name) use ($employee): void {
+            $permission = Permission::firstOrCreate(
+                ['name' => $name],
+                [
+                    'module' => 'products',
+                    'action' => explode('.', $name)[1],
+                ],
+            );
+
+            $employee->directPermissions()->syncWithoutDetaching([
+                $permission->id => ['effect' => 'allow'],
+            ]);
+        };
+
+        $grant('products.view');
+
+        $this->actingAs($employee)
+            ->get(route('products.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.can_create_products', false)
+                ->where('auth.can_update_products', false)
+            );
+
+        $grant('products.create');
+        $grant('products.update');
+
+        $this->actingAs($employee)
+            ->get(route('products.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.can_create_products', true)
+                ->where('auth.can_update_products', true)
+            );
+    }
+
     public function test_employee_deactivation_routes_require_the_dedicated_permission(): void
     {
         $routes = [
