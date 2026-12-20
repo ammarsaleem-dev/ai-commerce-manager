@@ -3,6 +3,7 @@
 use App\Models\DeliveryCompany;
 use App\Models\DeliveryRate;
 use App\Models\Order;
+use App\Models\Permission;
 use App\Models\Shipment;
 use App\Models\ShipmentStatusHistory;
 use App\Models\User;
