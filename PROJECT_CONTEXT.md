@@ -1,6 +1,6 @@
 # AI Commerce Manager — ملف سياق المشروع
 
-> آخر تحديث: 2026-12-16 (تأكيد نجاح واجهة تعطيل وإعادة تفعيل الموظف محلياً)
+> آخر تحديث: 2026-12-20 (تأكيد نجاح اختبارات RBAC والواجهة، وتحديث عداد الطلبات في Dashboard بانتظار التحقق المحلي)
 > الغرض: هذا الملف هو المرجع الأساسي لاستعادة سياق المشروع ومتابعة العمل في محادثات ChatGPT الجديدة.
 
 ---
@@ -4094,3 +4094,47 @@ npm run build
 - القائمة الجانبية.
 
 لا تستخدم `migrate:fresh` أو `migrate:refresh`. لا تعتبر الاختبارات أو البناء ناجحين حتى يؤكد المستخدم نتيجتهما.
+
+
+## 49. تأكيد نجاح توافق واجهة وحدات العمل مع RBAC محلياً (2026-12-20)
+
+أكد المستخدم نجاح الاختبار المحلي والبناء بعد سحب تحديث القسم 48.
+
+- اختبار `php artisan test --filter=ModuleRoutePermissionsTest` نجح حسب تأكيد المستخدم.
+- أمر `npm run build` نجح حسب تأكيد المستخدم.
+- بذلك أصبحت حماية مسارات وحدات العمل وإظهار عناصر الواجهة وفق الصلاحيات متحققاً منها محلياً.
+- لا توجد تغييرات قاعدة بيانات أو Migration ضمن هذه المرحلة.
+
+## 50. ربط عداد الطلبات الفعلي في Dashboard (2026-12-20)
+
+بعد مراجعة `DashboardController` تبين أن عدد الطلبات ما زال قيمة ثابتة `0` رغم وجود نموذج الطلبات.
+
+### التعديل المنشور على GitHub
+
+- إضافة استيراد `App\\Models\\Order`.
+- استبدال `'orders' => 0` بـ `'orders' => Order::count()`.
+- إضافة اختبار Feature يتحقق من ظهور العدد الفعلي للطلبات في `stats.orders` مع مستخدم يملك `dashboard.view`.
+
+### الملفات المعدلة
+
+- `app/Http/Controllers/DashboardController.php`
+- `tests/Feature/ModuleRoutePermissionsTest.php`
+
+### Commits
+
+- `ac5a93a63c26921e9f142a1ec8ead9a532605d2c` — ربط عدد الطلبات الفعلي في Dashboard.
+- `57c84514e0cea0156d54bc2de9d5d3fbe2851dcf` — اختبار عداد الطلبات في Dashboard.
+
+### الحالة المحلية
+
+التغييرات منشورة على `feature/rbac-foundation`، ولم يتم سحبها أو اختبارها محلياً بعد. لا توجد Migration أو تغييرات في قاعدة البيانات، ولا حاجة إلى `npm run build` لأن التعديل Backend واختبار PHP فقط.
+
+التحقق المطلوب:
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ModuleRoutePermissionsTest
+```
+
+لا تستخدم `migrate:fresh` أو `migrate:refresh`.
