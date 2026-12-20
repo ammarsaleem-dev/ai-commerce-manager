@@ -161,6 +161,67 @@ class ModuleRoutePermissionsTest extends TestCase
             );
     }
 
+
+    public function test_shared_module_action_permissions_are_calculated_for_the_employee(): void
+    {
+        $employee = User::factory()->create();
+
+        $permissions = [
+            'can_create_products' => 'products.create',
+            'can_update_products' => 'products.update',
+            'can_suppliers_create' => 'suppliers.create',
+            'can_suppliers_update' => 'suppliers.update',
+            'can_categories_create' => 'categories.create',
+            'can_categories_update' => 'categories.update',
+            'can_categories_delete' => 'categories.delete',
+            'can_customers_create' => 'customers.create',
+            'can_customers_update' => 'customers.update',
+            'can_customers_delete' => 'customers.delete',
+            'can_orders_create' => 'orders.create',
+            'can_orders_update_status' => 'orders.update_status',
+            'can_shipments_create' => 'shipments.create',
+            'can_shipments_update_status' => 'shipments.update_status',
+            'can_delivery_companies_create' => 'delivery_companies.create',
+            'can_delivery_companies_update' => 'delivery_companies.update',
+            'can_delivery_rates_create' => 'delivery_rates.create',
+            'can_delivery_rates_update' => 'delivery_rates.update',
+        ];
+
+        $grant = function (string $name) use ($employee): void {
+            [$module, $action] = explode('.', $name, 2);
+            $permission = Permission::firstOrCreate(
+                ['name' => $name],
+                ['module' => $module, 'action' => $action],
+            );
+
+            $employee->directPermissions()->syncWithoutDetaching([
+                $permission->id => ['effect' => 'allow'],
+            ]);
+        };
+
+        $grant('products.view');
+
+        $response = $this->actingAs($employee)->get(route('products.index'));
+        $response->assertOk()->assertInertia(function (Assert $page) use ($permissions) {
+            foreach ($permissions as $prop => $permission) {
+                $page->where("auth.{$prop}", false);
+            }
+        });
+
+        foreach ($permissions as $permission) {
+            $grant($permission);
+        }
+
+        $this->actingAs($employee)
+            ->get(route('products.index'))
+            ->assertOk()
+            ->assertInertia(function (Assert $page) use ($permissions) {
+                foreach ($permissions as $prop => $permission) {
+                    $page->where("auth.{$prop}", true);
+                }
+            });
+    }
+
     public function test_employee_deactivation_routes_require_the_dedicated_permission(): void
     {
         $routes = [
