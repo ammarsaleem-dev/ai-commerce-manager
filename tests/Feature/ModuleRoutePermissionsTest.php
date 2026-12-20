@@ -51,6 +51,7 @@ class ModuleRoutePermissionsTest extends TestCase
             'orders.store' => 'orders.create',
             'orders.status.update' => 'orders.update_status',
 
+            'shipments.index' => 'shipments.view',
             'shipments.create' => 'shipments.create',
             'shipments.store' => 'shipments.create',
             'shipments.status.update' => 'shipments.update_status',
@@ -254,6 +255,27 @@ class ModuleRoutePermissionsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('stats.orders', 1)
+            );
+    }
+
+    public function test_employee_with_shipment_view_permission_can_open_shipments_index(): void
+    {
+        $employee = User::factory()->create();
+
+        $permission = Permission::firstOrCreate(
+            ['name' => 'shipments.view'],
+            ['module' => 'shipments', 'action' => 'view'],
+        );
+
+        $employee->directPermissions()->attach($permission, ['effect' => 'allow']);
+
+        $this->actingAs($employee)
+            ->get(route('shipments.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('shipments/index')
+                ->has('shipments.data')
+                ->where('filters.search', null)
             );
     }
 
