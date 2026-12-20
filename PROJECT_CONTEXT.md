@@ -4005,3 +4005,92 @@ npm run build
 بعد النجاح، سجّل الدخول بحساب موظف يملك `products.view` فقط وتأكد من عدم ظهور Add Product أو Edit، ثم امنحه صلاحيات الإنشاء والتعديل وتأكد من ظهورهما. لا تستخدم `migrate:fresh` أو `migrate:refresh`.
 
 الخطوة التالية بعد التأكيد: تطبيق النمط نفسه على وحدات Suppliers ثم Categories وCustomers، ثم الطلبات والشحن والتوصيل، مع اختبار كل مجموعة.
+
+
+## 48. إكمال توافق واجهة وحدات العمل مع RBAC (2026-12-20)
+
+طلب المستخدم تنفيذ بقية تدقيق إظهار عناصر الواجهة وفق الصلاحيات دون طلب موافقة بين كل وحدة وأخرى.
+
+### ما تم تنفيذه على GitHub
+
+#### بيانات Inertia المشتركة
+تمت إضافة قيم الصلاحيات عبر `PermissionService::allows()` إلى `auth`:
+- صلاحيات العرض: dashboard, products, suppliers, categories, customers, orders, shipments, delivery_companies, delivery_rates, users.
+- صلاحيات العمليات: إنشاء وتعديل المنتجات والموردين والتصنيفات والعملاء وشركات التوصيل وأسعار التوصيل.
+- الطلبات: إنشاء الطلب وتغيير حالته.
+- الشحنات: إنشاء الشحنة وتغيير حالتها.
+- الموظفون: إنشاء الموظف وتعديله، إضافة إلى صلاحية التعطيل الموجودة مسبقاً.
+
+#### إظهار وإخفاء عناصر الواجهة
+- المنتجات: Add Product وEdit حسب الصلاحية.
+- الموردون: Add Supplier وEdit.
+- التصنيفات: Add Category وEdit وDelete.
+- العملاء: Add Customer وEdit وDelete.
+- الطلبات: Create Order في أعلى الصفحة وحالة القائمة الفارغة، وتغيير حالة الطلب في صفحة التفاصيل.
+- الشحنات: Create Shipment وتعديل حالة الشحنة.
+- شركات التوصيل: Add وEdit.
+- أسعار التوصيل: Add وEdit.
+- صفحة الموظفين: نموذج دعوة الموظف حسب users.create، وأزرار View Permissions وEdit حسب users.update، والتعطيل/إعادة التفعيل حسب users.deactivate.
+- نموذج إنشاء الشحنة لا يعرض رابط إضافة شركة توصيل إلا عند امتلاك delivery_companies.create.
+- القائمة الجانبية تخفي وحدات العمل التي لا يملك المستخدم صلاحية عرضها، بما فيها الموظفون والشحنات. وتستمر عناصر Roles وActivity Log بالاعتماد على صلاحياتها المشتركة الموجودة.
+
+إخفاء العناصر في React تحسين تجربة استخدام فقط؛ حماية Laravel Middleware على المسارات تبقى هي المرجع الأمني ولا تعتمد على الواجهة.
+
+### الاختبارات
+تم توسيع `tests/Feature/ModuleRoutePermissionsTest.php` لاختبار أن بيانات الصلاحيات المشتركة لجميع عمليات الوحدات تعكس قواعد الموظف المباشرة: false عند عدم امتلاك الصلاحية وtrue بعد منحها، بما في ذلك users.create وusers.update.
+
+### الملفات المعدلة
+- `app/Http/Middleware/HandleInertiaRequests.php`
+- `resources/js/layouts/app-layout.tsx`
+- `resources/js/pages/suppliers/index.tsx`
+- `resources/js/pages/categories/index.tsx`
+- `resources/js/pages/customers/index.tsx`
+- `resources/js/pages/orders/index.tsx`
+- `resources/js/pages/orders/show.tsx`
+- `resources/js/pages/shipments/create.tsx`
+- `resources/js/pages/delivery-companies/index.tsx`
+- `resources/js/pages/delivery-rates/index.tsx`
+- `resources/js/pages/users/index.tsx`
+- `tests/Feature/ModuleRoutePermissionsTest.php`
+
+### Commits
+- `0f81b81742f7a54b2348796906a630bf0b619be8` — مشاركة صلاحيات CRUD للوحدات.
+- `e1b0e2924e5f7f1a2a560db1e7a790269168e74a` — واجهة الموردين.
+- `fca05afc5afd639fe55ca4337bf3058fbdd89620` — واجهة التصنيفات.
+- `c69b4f3ec590504b2eb3e70ed87433b8cb7fe962` — واجهة العملاء.
+- `a82493bf4ff3c13a42d7a7e854f10ddd28e3a7df` — واجهة شركات التوصيل.
+- `0c4554351b66317a893e3e21e28f7c6f5a790295` — واجهة أسعار التوصيل.
+- `46d06e81833432499ddd062e9663f6aea6c93aa8` — واجهة إنشاء الطلبات.
+- `9905e11a49e0a0521633271075b95a411cdfcf41` — واجهة حالات الطلب والشحن.
+- `15f65826a57c55f5c4042082521d749759907ec6` — تثبيت ترتيب Hooks في محرر حالة الشحنة.
+- `3da87377154e9ab53a0f3e7878fce290ea65421b` — رابط إضافة شركة التوصيل في نموذج الشحنة.
+- `08e706b60ad182e07f6f8cb86802f09bd2fda7b5` — مشاركة صلاحيات العرض للقائمة الجانبية.
+- `3203aaf27e47640b54aab0099baba4ad253e83e4` — إخفاء روابط القائمة الجانبية غير المصرح بها.
+- `0f7b99fbc9dd0d8c5d66f695b6dd0ea7bf2fd241` — تطبيق صلاحية عرض الشحنات على القائمة الجانبية.
+- `c1f3d565e094a63c2fd7b3ddae437cea239d9ee3` — مشاركة صلاحيات إدارة الموظفين.
+- `dfcbbb3e7de5de1369296f8e14048a45e15f1eb6` — إخفاء نموذج دعوة الموظف وأزرار إدارته حسب الصلاحيات.
+- `fd70014b6f01a481f0417f7bbb35edf21d212f80` — تصحيح غلاف نموذج دعوة الموظف.
+- `02b6994f53838458cdc97f8bd70be9082d3d52c3` — تجميع روابط الموظف داخل JSX Fragment.
+- `f03f80f0ec21eeffe953d00522a6d83f0f5d1ea5` — اختبار صلاحيات CRUD المشتركة.
+- `07c3a9a77aa072309f2404aaf9d7b7077f48c18c` — إضافة صلاحيات إنشاء وتعديل الموظفين إلى الاختبار.
+
+### حالة التحقق المحلي
+جميع التعديلات منشورة على `feature/rbac-foundation`. لم يتم تشغيل اختبارات PHP أو بناء Vite محلياً بعد. لا توجد Migration أو تغييرات مطلوبة في قاعدة البيانات.
+
+التحقق المحلي:
+
+```bash
+cd ~/Projects2/ai-commerce-manager
+git pull
+php artisan test --filter=ModuleRoutePermissionsTest
+npm run build
+```
+
+بعد نجاح الاختبار والبناء، اختبر بحساب موظف محدود الصلاحيات:
+- صفحة الموردين والتصنيفات والعملاء.
+- إنشاء الطلب وتغيير حالته.
+- إنشاء الشحنة وتغيير حالتها.
+- صفحة الموظفين.
+- القائمة الجانبية.
+
+لا تستخدم `migrate:fresh` أو `migrate:refresh`. لا تعتبر الاختبارات أو البناء ناجحين حتى يؤكد المستخدم نتيجتهما.
