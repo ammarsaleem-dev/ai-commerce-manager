@@ -30,6 +30,36 @@ class ShipmentController extends Controller
         'cancelled' => [],
     ];
 
+    public function index(Request $request): Response
+    {
+        $search = $request->input('search');
+
+        $shipments = Shipment::query()
+            ->with([
+                'order:id,order_number',
+                'deliveryCompany:id,name',
+            ])
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('tracking_number', 'like', "%{$search}%")
+                        ->orWhere('recipient_name', 'like', "%{$search}%")
+                        ->orWhere('recipient_phone', 'like', "%{$search}%")
+                        ->orWhereHas('order', fn ($orderQuery) => $orderQuery
+                            ->where('order_number', 'like', "%{$search}%"))
+                        ->orWhereHas('deliveryCompany', fn ($companyQuery) => $companyQuery
+                            ->where('name', 'like', "%{$search}%"));
+                });
+            })
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return Inertia::render('shipments/index', [
+            'shipments' => $shipments,
+            'filters' => ['search' => $search],
+        ]);
+    }
+
     public function create(Order $order): Response
     {
         $deliveryCompanies = DeliveryCompany::query()
