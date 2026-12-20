@@ -271,7 +271,7 @@ class EmployeePermissionsPageTest extends TestCase
 
         $this->assertSame(
             $oldExpiry->utc()->format('Y-m-d H:i:s'),
-            \Illuminate\\Support\\Facades\\DB::table('user_permissions')
+            \Illuminate\Support\Facades\DB::table('user_permissions')
                 ->where('user_id', $employee->id)
                 ->where('permission_id', $permission->id)
                 ->value('expires_at'),
@@ -300,8 +300,8 @@ class EmployeePermissionsPageTest extends TestCase
             ->assertRedirect(route('users.permissions.show', $employee));
 
         $this->assertSame(
-            \Illuminate\\Support\\Carbon::parse($newExpiry)->utc()->format('Y-m-d H:i:s'),
-            \Illuminate\\Support\\Facades\\DB::table('user_permissions')
+            \Illuminate\Support\Carbon::parse($newExpiry)->utc()->format('Y-m-d H:i:s'),
+            \Illuminate\Support\Facades\DB::table('user_permissions')
                 ->where('user_id', $employee->id)
                 ->where('permission_id', $permission->id)
                 ->value('expires_at'),
