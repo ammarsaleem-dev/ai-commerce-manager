@@ -79,6 +79,12 @@ class OrderController extends Controller
 
             $allowedStatuses = self::STATUS_TRANSITIONS[$lockedOrder->status] ?? [];
 
+            if (in_array($validated['status'], ['shipped', 'completed', 'returned'], true)) {
+                throw ValidationException::withMessages([
+                    'status' => 'يتم تحديث هذه الحالة تلقائياً بناءً على حالة الشحنة، ولا يمكن تعديلها يدوياً.',
+                ]);
+            }
+
             if (! in_array($validated['status'], $allowedStatuses, true)) {
                 throw ValidationException::withMessages([
                     'status' => 'لا يمكن الانتقال من حالة الطلب الحالية إلى الحالة المحددة.',
